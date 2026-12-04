@@ -1,0 +1,42 @@
+# Quyết định kỹ thuật
+
+Trạng thái: `Đã chốt` · `Đề xuất` (dùng tạm, chờ chủ dự án xác nhận) · `Mở` (chưa chọn, không được tự chọn khi code) · `Hoãn` (cố ý chưa làm ở giai đoạn đầu).
+Quyết định sản phẩm (Q1, Q2, ...) nằm trong use case ở `docs/product/`.
+
+| # | Hạng mục | Quyết định | Trạng thái | Ghi chú |
+|---|---|---|---|---|
+| T1 | Cấu trúc repo | Một repo, thư mục riêng `backend/`, `web/`, `mobile/`, `infra/`, `docs/`; không chia sẻ code giữa web và mobile | Đã chốt | Q1 |
+| T2 | Backend | NestJS (TypeScript), Node.js 22 LTS | Đã chốt | |
+| T3 | CSDL | PostgreSQL, full-text search bằng `tsvector` + GIN, `unaccent`, `pg_trgm` | Đã chốt | Q17 |
+| T4 | Web | Next.js App Router | Đã chốt | |
+| T5 | Mobile | React Native với Expo (dev builds, EAS Build/Submit) | Đã chốt | |
+| T6 | Trình quản lý gói | pnpm, cài riêng từng thư mục | Đề xuất | |
+| T7 | ORM / migration | Drizzle ORM, migration SQL | Đề xuất | Chọn vì cần SQL thuần cho `tsvector`, trigger, `SELECT ... FOR UPDATE` trong ledger. Phương án khác: Prisma, TypeORM |
+| T8 | Hợp đồng API | OpenAPI sinh từ NestJS (`@nestjs/swagger`), client sinh bằng `openapi-typescript` (hoặc tương đương) | Đề xuất | |
+| T9 | Xác thực | JWT nội bộ (access ngắn hạn + refresh token xoay vòng); Google/Facebook/Apple chỉ xác minh một lần khi đăng nhập | Đã chốt | UC-AUTH-01..03 |
+| T10 | Liên kết tài khoản | Bảng `auth_identities`, gộp có xác nhận (phương án C) | Đã chốt | Q16 |
+| T11 | Lưu ảnh | Cloudflare R2, upload thẳng bằng presigned URL | Đề xuất | Kế thừa R2 từ hệ thống cũ |
+| T12 | Thanh toán web | PayOS (VietQR) | Đã chốt | |
+| T13 | Thanh toán app | Apple IAP + Google Play Billing; thư viện: RevenueCat hay `react-native-iap` | Mở | |
+| T14 | Ví | Một ví chung cho web và app; sổ cái ghi kênh nguồn; tiền là `bigint` VND | Đã chốt | Q2 |
+| T15 | Hoàn tiền | Không hoàn tiền nạp ví; xử lý hoàn từ store/chargeback bằng số dư âm + chặn mua | Đã chốt | Q18, Q19 chờ pháp lý |
+| T16 | Cache | Redis | Đề xuất | |
+| T17 | Job định kỳ | Chạy trong backend, có khoá phân tán (chỉ một instance chạy mỗi job) | Đề xuất | Chi tiết ở T28 |
+| T18 | Push notification | Expo Notifications (FCM/APNs) | Đề xuất | |
+| T19 | Cấu trúc URL công khai | Chưa chốt | Mở | Xem use case phần SEO |
+| T20 | Tìm kiếm bằng AI | UC-SEARCH-07 ở P2, UC-SEARCH-08 ở P3 | Mở | Q17 |
+| T21 | Theme giao diện | Theo theme dự án cũ (logo, thang màu primary/secondary/text/red/yellow, icon VIP, Roboto), bỏ gradient | Đã chốt | `docs/conventions/ui.md`; mobile dùng cùng giá trị token |
+| T22 | CSS cho web | Tailwind CSS 4, token trong `@theme` | Đề xuất | Dự án cũ cũng dùng Tailwind |
+| T23 | Icon chung | `lucide-react` (web); logo và icon VIP từ `docs/brand/` | Đề xuất | |
+| T24 | Hạ tầng | Web + backend trên VPS-APP; PostgreSQL trên VPS-DB riêng; nhà cung cấp **Nhân Hoà** | Đã chốt | `docs/architecture.md`, A1 |
+| T25 | Chạy dịch vụ | Docker Compose trên VPS-APP: caddy, web, api, worker, redis | Đề xuất | |
+| T26 | Reverse proxy | Caddy, chỉ nhận traffic từ Cloudflare | Đề xuất | |
+| T27 | Kết nối APP–DB | WireGuard mặc định; dùng mạng nội bộ của Nhân Hoà nếu có; Postgres TLS, không mở 5432 ra internet | Đề xuất | Chờ xác nhận với Nhân Hoà |
+| T28 | Job và hàng đợi | Tiến trình `worker` riêng (cùng code NestJS), BullMQ trên Redis, khoá phân tán | Đề xuất | Thay cho T17 |
+| T29 | Gọi API từ web | Trình duyệt → route handler Next.js (cookie httpOnly) → `api` qua mạng nội bộ; mobile gọi thẳng `api.nhadepqua.com.vn` | Đề xuất | |
+| T30 | CI/CD | GitHub Actions → GHCR → SSH + docker compose; bí mật SOPS + age (như dự án cũ); migration chạy trước khi cập nhật `api` | Đề xuất | |
+| T31 | Sao lưu | WAL + bản đầy đủ hằng ngày sang bucket R2 riêng; thử khôi phục hằng tháng | Đề xuất | |
+| T32 | CDN, DNS | Cloudflare (DNS, TLS, CDN, WAF), ảnh trên R2 qua `images.nhadepqua.com.vn` | Đã chốt | A2 |
+| T33 | Giám sát | Hoãn. Tối thiểu: healthcheck, tự khởi động lại, email khi sao lưu lỗi. Sau này: Sentry + uptime + cảnh báo tài nguyên | Hoãn | A5 |
+| T34 | Email giao dịch | Google Workspace (SMTP relay hoặc Gmail API) qua `MailService`; SPF/DKIM/DMARC; không dùng cho email hàng loạt | Đã chốt | A3 |
+| T35 | Staging | Chưa có; thử trên máy dev và CI với DB sạch trước khi deploy | Hoãn | A4 |

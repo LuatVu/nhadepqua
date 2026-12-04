@@ -1,0 +1,47 @@
+# backend: NestJS + PostgreSQL
+
+Bổ sung cho `../CLAUDE.md`. Đọc thêm `../docs/conventions/api.md`, `database.md`, `security.md`, `payments.md`.
+
+## Vai trò
+API duy nhất cho web, mobile và trang quản trị. Chứa toàn bộ logic nghiệp vụ, job định kỳ, xử lý webhook thanh toán, sinh sitemap, sinh OpenAPI.
+
+## Cấu trúc
+```
+src/
+  main.ts
+  app.module.ts
+  common/            guard, decorator (@CurrentUser, @Public, @Roles), filter lỗi chung, interceptor, pipe
+  config/            đọc và validate biến môi trường (fail ngay khi thiếu)
+  database/          kết nối, schema ORM, migrations/, seeds/
+  modules/
+    auth/            đăng nhập Google/Facebook/Apple, JWT, refresh token, auth_identities
+    users/           hồ sơ, xoá tài khoản
+    catalog/         tỉnh/phường, loại BĐS, cấp VIP, biểu phí (nguồn danh mục duy nhất)
+    posts/           tin đăng, tìm kiếm, full-text
+    projects/        dự án, landing page
+    wallet/          ví, ledger, nạp tiền (PayOS, Apple, Google)
+    packages/        gói, lượt, gói tự gia hạn
+    media/           presigned URL R2, kiểm tra ảnh
+    notifications/   push, email
+    seo/             sitemap, dữ liệu trang SEO
+    admin/           API quản trị
+    jobs/            job định kỳ (có khoá phân tán)
+test/                e2e, integration
+```
+Mỗi module: `*.module.ts`, `*.controller.ts`, `*.service.ts`, `dto/`, `*.repository.ts` (nếu cần truy vấn riêng), `*.spec.ts`.
+
+## Luật riêng
+- Controller mỏng; service chứa nghiệp vụ; truy cập DB qua repository hoặc ORM trong service, không truy vấn trong controller.
+- Module khác **không** ghi trực tiếp vào bảng ví/gói. Mọi trừ/cộng tiền, trừ lượt gói đi qua `wallet`/`packages` service.
+- Lỗi nghiệp vụ ném exception có `code` (ví dụ `InsufficientBalanceException`), filter chung chuyển thành định dạng lỗi chuẩn. Không trả `Map`/object lỗi tự chế từ service.
+- Không `catch` rồi nuốt lỗi; không trả `e.message` ra client.
+- Biến môi trường đọc qua module `config` có schema validate; không đọc `process.env` rải rác.
+- Job định kỳ: mỗi job có khoá phân tán, ghi lịch sử chạy (bắt đầu, kết thúc, số dòng, lỗi), xử lý theo lô.
+- Thêm endpoint: dùng skill `new-api-endpoint`. Đổi schema: skill `db-migration`. Đụng tiền: skill `payment-flow`.
+
+## Lệnh (cập nhật khi khởi tạo dự án)
+- `pnpm install`
+- `pnpm start:dev`
+- `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm test:e2e`
+- `pnpm db:migrate` · `pnpm db:generate` (tạo migration mới)
+- `pnpm openapi:generate` (xuất `openapi.json` cho web và mobile)
