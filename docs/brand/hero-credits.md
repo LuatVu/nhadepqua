@@ -1,6 +1,6 @@
 # Ảnh mẫu khối hero trang chủ
 
-Ảnh trong `web/public/hero-samples/` lấy từ Unsplash, giấy phép **Unsplash License** (dùng thương mại miễn phí, không bắt buộc ghi nguồn nhưng nên ghi). Không dùng ảnh **Unsplash+** (`plus.unsplash.com`): cần trả phí.
+Ảnh trong `web/public/hero-samples/` lấy từ Unsplash, giấy phép **Unsplash License** (dùng thương mại miễn phí, không bắt buộc ghi nguồn). Nguồn chỉ ghi ở file này, không hiển thị trên giao diện. Không dùng ảnh **Unsplash+** (`plus.unsplash.com`): cần trả phí.
 
 | File | Nội dung | Tác giả | Trang ảnh |
 |---|---|---|---|

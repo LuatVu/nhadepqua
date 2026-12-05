@@ -37,10 +37,10 @@ describe("HeroSlideshow", () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it("shows the first slide and its credit", () => {
+  it("shows the first slide without a photo credit on screen", () => {
     render(<HeroSlideshow slides={slides} />);
     expect(screen.getByAltText("Ảnh 1")).toBeInTheDocument();
-    expect(screen.getByText("Ảnh: Tác giả 1 / Unsplash")).toBeInTheDocument();
+    expect(screen.queryByText(/Unsplash/)).toBeNull();
     expect(current()).toHaveAccessibleName("Ảnh nền 1: Ảnh 1");
   });
 

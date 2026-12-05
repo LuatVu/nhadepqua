@@ -127,7 +127,7 @@ Nhãn VIP: nền trắng, bo tròn, icon 20 px + chữ 13 px đậm. Không dùn
 - Nền là **bộ ảnh tự chuyển** do quản trị viên quản lý (T38, UC-ADMIN-09); không có ảnh thì dùng nền brand (p500).
 - Trên ảnh phủ một lớp màu đặc `--color-hero-overlay` (không gradient) để chữ trắng đủ tương phản.
 - Ảnh đầu có trong HTML server (LCP, `priority`); chuyển ảnh 6 giây bằng mờ dần; có nút dừng/tiếp tục và chấm chọn ảnh (có `aria-label`); dừng khi rê chuột hoặc tab ẩn; không tự chạy khi người dùng bật `prefers-reduced-motion`.
-- Ghi nguồn ảnh (tác giả) nhỏ ở góc dưới trái.
+- Không hiển thị nguồn ảnh/tác giả trên giao diện; nguồn ảnh ghi trong tài liệu mã nguồn (`docs/brand/hero-credits.md`). Trường `credit` của `hero_slides` chỉ để quản trị viên lưu nguồn.
 - Form tìm kiếm nằm trên thẻ surface, `--shadow-pop`.
 
 ### Huy hiệu, chip

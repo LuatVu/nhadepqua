@@ -21,7 +21,9 @@ function subscribeReducedMotion(onChange: () => void) {
  *   and never auto-plays with prefers-reduced-motion (WCAG 2.2.2).
  * - A solid dark layer keeps the white heading readable (no gradient, ui.md).
  */
-export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
+export type Slide = Pick<HeroSlide, "id" | "imageUrl" | "alt">;
+
+export function HeroSlideshow({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -43,7 +45,6 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
   }, [playing, slides.length]);
 
   if (slides.length === 0) return null;
-  const current = slides[index];
 
   return (
     <div
@@ -64,10 +65,6 @@ export function HeroSlideshow({ slides }: { slides: HeroSlide[] }) {
         />
       ))}
       <div className="absolute inset-0 bg-hero-overlay" />
-
-      {current.credit ? (
-        <p className="absolute bottom-3 left-4 text-xs text-surface sm:left-6">{current.credit}</p>
-      ) : null}
 
       {slides.length > 1 ? (
         <div className="absolute bottom-2 right-3 flex items-center gap-1 sm:right-5">

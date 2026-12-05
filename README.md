@@ -25,6 +25,7 @@ Luật và quy ước cho người và AI làm việc trên repo: [`CLAUDE.md`](
 ./scripts/dev.sh db         # chỉ bật PostgreSQL + Redis
 ./scripts/dev.sh db-stop    # tắt PostgreSQL + Redis (giữ dữ liệu)
 ./scripts/dev.sh reset-db   # xoá CSDL local, tạo lại, chạy migration
+./scripts/dev.sh seed       # nạp tin demo và ảnh hero mẫu
 ./scripts/dev.sh check      # lint, typecheck, test cho backend và web
 ```
 
@@ -32,3 +33,7 @@ Script tự chuyển sang Node 24 (`.nvmrc`), tạo `.env` từ `.env.example` n
 Mobile (đang hoãn, decisions T36): `cd mobile && cp .env.example .env && pnpm install && pnpm start`.
 
 Mỗi thư mục cài đặt và build độc lập; không có code dùng chung giữa web và mobile (decisions T1).
+
+## Nguồn ảnh
+
+Ảnh mẫu khối hero trang chủ (`web/public/hero-samples/`) lấy từ Unsplash (Unsplash License, dùng thương mại miễn phí). Tác giả và đường dẫn từng ảnh: [docs/brand/hero-credits.md](docs/brand/hero-credits.md). Nguồn ảnh chỉ ghi trong mã nguồn, không hiển thị trên giao diện.

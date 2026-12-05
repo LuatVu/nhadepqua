@@ -34,7 +34,8 @@ async function HeroBackground() {
     console.error("hero slides unavailable", error);
     return []; // brand colour background
   });
-  return <HeroSlideshow slides={slides} />;
+  // Only what the slideshow shows: the credit stays out of the page (credits live in the README).
+  return <HeroSlideshow slides={slides.map(({ id, imageUrl, alt }) => ({ id, imageUrl, alt }))} />;
 }
 
 async function HeroSearch() {
