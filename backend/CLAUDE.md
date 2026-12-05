@@ -12,7 +12,7 @@ src/
   app.module.ts
   common/            guard, decorator (@CurrentUser, @Public, @Roles), filter lỗi chung, interceptor, pipe
   config/            đọc và validate biến môi trường (fail ngay khi thiếu)
-  database/          kết nối, schema ORM, migrations/, seeds/
+  database/          DataSource TypeORM, transformer chung (bigint/numeric), migrations/
   modules/
     auth/            đăng nhập Google/Facebook/Apple, JWT, refresh token, auth_identities
     users/           hồ sơ, xoá tài khoản
@@ -43,5 +43,6 @@ Mỗi module: `*.module.ts`, `*.controller.ts`, `*.service.ts`, `dto/`, `*.repos
 - `pnpm install`
 - `pnpm start:dev`
 - `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm test:e2e`
-- `pnpm db:migrate` · `pnpm db:generate` (tạo migration mới)
+- `pnpm migration:create <TenMoTa>` (tạo migration trống, viết SQL tay) · `pnpm migration:run` · `pnpm migration:revert`
+- Không bao giờ bật `synchronize` (xem `../docs/conventions/database.md`, phần TypeORM).
 - `pnpm openapi:generate` (xuất `openapi.json` cho web và mobile)

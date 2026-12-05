@@ -24,13 +24,23 @@ Trừ lượt gói cũng phải khoá dòng và có idempotency như trừ tiề
 
 ## Nạp tiền
 - **Web (PayOS):** tạo giao dịch `PENDING` → tạo link PayOS → webhook xác minh chữ ký, kiểm tra mã kết quả thành công và **số tiền khớp** → ghi bút toán `PAYOS` → `COMPLETED`. `orderCode` là khoá idempotency.
-- **iOS (IAP) / Android (Play Billing):** app gửi biên lai/purchase token → backend xác minh với Apple/Google → ghi bút toán theo bảng ánh xạ sản phẩm store → số tiền ví. Khoá idempotency: `transactionId` / `purchaseToken`.
+- **iOS (IAP) / Android (Play Billing) qua RevenueCat (decisions T13):**
+  - App cấu hình RevenueCat với `appUserID` = **`users.id` của hệ thống mình** (đăng nhập xong mới gọi `logIn`), không dùng ID ẩn danh, để giao dịch luôn gắn đúng người dùng.
+  - RevenueCat xác minh giao dịch với Apple/Google rồi gửi webhook tới `POST /api/v1/webhooks/revenuecat`. Backend kiểm tra header xác thực đã cấu hình trên RevenueCat, lưu `webhook_events` (khoá chống trùng = ID sự kiện RevenueCat), rồi xử lý.
+  - Với sự kiện cộng tiền / cấp gói: backend có thể gọi API của RevenueCat để đối chiếu thông tin người mua trước khi ghi sổ (khuyến nghị cho giao dịch giá trị lớn).
+  - Ghi `store_purchases` (khoá idempotency: mã giao dịch store mà RevenueCat cung cấp) → ghi bút toán theo bảng ánh xạ `store_products` → cộng ví hoặc tạo đơn gói.
+  - Sự kiện hoàn tiền / huỷ / hết hạn subscription từ RevenueCat: xử lý theo mục "Hoàn tiền" và "Gói".
+  - App **không tự cộng số dư**; chỉ hiển thị kết quả sau khi backend xử lý webhook (có thể hỏi lại backend vài giây sau khi mua).
 - Trong app không có nút hay link dẫn sang thanh toán PayOS.
 - Giao dịch `PENDING` quá hạn được job huỷ (UC-SYS-04).
 
 ## Gói
 - Mua một lần: web trừ ví; app mua qua store (sản phẩm tiêu hao, hạn do server quản lý).
 - Tự gia hạn: app dùng subscription của store, cập nhật theo webhook; web trừ ví mỗi kỳ, không đủ số dư thì ngừng gói và thông báo.
+- **Lượt cấp theo từng tháng (D5):** mua n tháng tạo n kỳ, mỗi kỳ có đủ lượt của gói; lượt của kỳ nào chỉ dùng trong kỳ đó, **không cộng dồn** sang tháng sau (D7).
+- **Làm tròn (D8):** mọi giá tính theo trọng số làm tròn tới 1.000đ gần nhất (từ 500đ làm tròn lên). Chỉ có một hàm tính giá dùng chung ở backend, có test.
+- **Giá theo trọng số (D6):** giá gói = giá gốc 1 tháng × số tháng × trọng số %; phí có thể tính theo trọng số của một phí khác (ví dụ gia hạn landing page = x% phí xuất bản). Trọng số do quản trị viên chỉnh. Giá và trọng số được chụp lại vào đơn lúc mua; không tính lại đơn cũ.
+- Server luôn tự tính giá từ bảng giá đang hiệu lực, không nhận giá từ client.
 
 ## Hoàn tiền
 - Chính sách: không hoàn tiền nạp ví (Q18). Điều khoản hiển thị trước khi mua.

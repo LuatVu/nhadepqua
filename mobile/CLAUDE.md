@@ -16,7 +16,7 @@ src/
   lib/
     api/            client sinh từ OpenAPI
     auth/           lưu token bằng expo-secure-store, làm mới token
-    iap/            In-App Purchase / Play Billing
+    iap/            RevenueCat (`react-native-purchases`): cấu hình, mua, khôi phục giao dịch
     format/         định dạng giá, SĐT, ngày (test theo docs/conventions/test-cases)
   messages/         chuỗi hiển thị tiếng Việt
 app.config.ts       cấu hình theo môi trường (không hard-code URL API)
@@ -26,7 +26,10 @@ app.config.ts       cấu hình theo môi trường (không hard-code URL API)
 - **Không dùng chung code với web** (Q1). Viết lại tiện ích cần thiết, dùng chung bộ ca kiểm thử ở `docs/conventions/test-cases/`.
 - Không tính phí, quyền, trạng thái ở app. Hiển thị theo backend.
 - Refresh token lưu trong `expo-secure-store`.
-- Thanh toán trong app **chỉ** qua Apple IAP / Google Play Billing. Không có nút, link hay chữ hướng người dùng sang thanh toán trên web/PayOS. App gửi biên lai lên backend để xác minh; không tự cộng số dư.
+- Thanh toán trong app **chỉ** qua Apple IAP / Google Play Billing, dùng **RevenueCat** (decisions T13). Không có nút, link hay chữ hướng người dùng sang thanh toán trên web/PayOS.
+- Gọi `Purchases.logIn(userId)` với `users.id` của hệ thống ngay sau khi đăng nhập; gọi `logOut` khi đăng xuất. Không mua khi chưa đăng nhập.
+- App không tự cộng số dư hay cấp gói: backend nhận webhook từ RevenueCat rồi mới ghi sổ; app tải lại số dư/gói từ backend sau khi mua.
+- Có nút "Khôi phục giao dịch" (Apple yêu cầu với gói đăng ký).
 - Đăng nhập: Google, Facebook, **Apple (bắt buộc trên iOS)**. Màn hình tài khoản phải có **xoá tài khoản** (Apple yêu cầu).
 - Deep link / Universal Links / App Links: link web của tin, dự án mở thẳng màn hình tương ứng.
 - Ảnh: nén trước khi upload, upload thẳng lên storage bằng presigned URL do backend cấp.

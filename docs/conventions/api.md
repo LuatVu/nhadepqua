@@ -5,7 +5,7 @@
 - Danh từ số nhiều, kebab-case: `/api/v1/posts`, `/api/v1/landing-pages`, `/api/v1/wallet/transactions`.
 - Tài nguyên của người dùng hiện tại: `/api/v1/me/...` (ví dụ `/me/posts`, `/me/wallet`). Không đặt `userId` trong path cho tài nguyên của chính mình.
 - Trang quản trị: `/api/v1/admin/...`, chỉ role quản trị truy cập.
-- Webhook: `/api/v1/webhooks/{payos|apple|google}`.
+- Webhook: `/api/v1/webhooks/{payos|revenuecat}` (app thanh toán qua RevenueCat, decisions T13).
 - Hành động không phải CRUD: động từ ở cuối, `POST /api/v1/me/posts/{id}/bump`, `/renew`, `/publish`.
 
 ## Phương thức và mã trạng thái

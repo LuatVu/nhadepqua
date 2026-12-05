@@ -25,10 +25,10 @@ nhadepqua-platform/
 
 | Nội dung | Ở đâu |
 |---|---|
-| Nghiệp vụ, use case, quyết định sản phẩm | `docs/product/` (xem USE_CASES_V2) |
+| Nghiệp vụ, use case, quyết định sản phẩm | `docs/product/USE_CASES_V2.md` |
 | Quyết định kỹ thuật | `docs/decisions.md` |
 | Kiến trúc hệ thống, hạ tầng | `docs/architecture.md` |
-| Schema CSDL | `backend/` migrations, không sửa tay CSDL |
+| Schema CSDL | Thiết kế: `docs/database/`; sau khi triển khai: `backend/` migrations, không sửa tay CSDL |
 | Hợp đồng API | OpenAPI do backend sinh ra |
 | Danh mục (tỉnh/phường, loại BĐS, cấp VIP, biểu phí) | Backend (DB + API). Client không khai báo lại |
 

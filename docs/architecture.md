@@ -1,6 +1,6 @@
-# Kiến trúc hệ thống (đề xuất v0.1)
+# Kiến trúc hệ thống (v1.0)
 
-> Trạng thái: **Đề xuất**, chờ chủ dự án duyệt. Ràng buộc đã chốt: web + backend chạy trên **một VPS (VPS-APP)**, CSDL chạy trên **một VPS khác (VPS-DB)**, cả hai thuê ở **Nhân Hoà**; DNS/CDN qua **Cloudflare**; email gửi qua **Google**; chưa có staging và giám sát ở giai đoạn đầu (xem mục 12).
+> Trạng thái: **Đã chốt** (2026-12-05; các quyết định T24–T35 trong `decisions.md`). Ràng buộc đã chốt: web + backend chạy trên **một VPS (VPS-APP)**, CSDL chạy trên **một VPS khác (VPS-DB)**, cả hai thuê ở **Nhân Hoà**; DNS/CDN qua **Cloudflare**; email gửi qua **Google**; chưa có staging và giám sát ở giai đoạn đầu (xem mục 12).
 > Các quyết định trong file này được ghi vào `decisions.md` (T24–T33).
 
 ## 1. Sơ đồ tổng thể
@@ -23,8 +23,8 @@
  │  worker   NestJS (cùng code, chạy job + hàng đợi)   │        │ upload bằng
  │  redis    cache · rate limit · hàng đợi · khoá job  │        │ presigned URL
  └───────────────────────┬─────────────────────────────┘        │
-                         │ mạng riêng (private network)          │
-                         │ hoặc WireGuard, Postgres qua TLS      │
+                         │ mạng nội bộ Nhân Hoà                  │
+                         │ IP nội bộ VPS-DB:5432 (TLS khuyến nghị)│
                          ▼                                       │
  ┌──────────────── VPS-DB ─────────────────────────────┐        │
  │  PostgreSQL 16+ (unaccent, pg_trgm)                 │        │
@@ -32,7 +32,7 @@
  │  sao lưu: WAL + bản đầy đủ hằng ngày ───────────────┼────────┘ (bucket backup riêng, khác bucket ảnh)
  └─────────────────────────────────────────────────────┘
 
- Dịch vụ ngoài: Google/Facebook/Apple (đăng nhập) · Expo Push (FCM/APNs) · email · Sentry · giám sát uptime
+ Dịch vụ ngoài: Google/Facebook/Apple (đăng nhập) · RevenueCat (IAP/Play Billing) · Expo Push (FCM/APNs) · email Google · Sentry · giám sát uptime
 ```
 
 ## 2. Thành phần trên VPS-APP
@@ -49,8 +49,13 @@ Mỗi dịch vụ có healthcheck; Compose giới hạn RAM/CPU để `web` (SSR
 
 ## 3. VPS-DB
 - PostgreSQL chạy trực tiếp trên VPS (hoặc Docker có volume riêng), **chỉ lắng nghe trên IP riêng**, không mở cổng 5432 ra internet.
-- Kết nối từ VPS-APP: mặc định dùng **WireGuard** giữa hai VPS (chạy được với mọi nhà cung cấp, chỉ cần IP công khai). Nếu Nhân Hoà cấp mạng nội bộ (private LAN) cho hai VPS cùng trung tâm dữ liệu thì dùng mạng đó thay WireGuard. Bật TLS cho Postgres; `pg_hba.conf` chỉ cho IP của VPS-APP trong đường hầm/mạng riêng; tường lửa VPS-DB chỉ mở cổng WireGuard (UDP) cho IP công khai của VPS-APP.
-- Khi thuê: yêu cầu Nhân Hoà đặt hai VPS **cùng trung tâm dữ liệu**, hỏi rõ có mạng nội bộ, có snapshot/sao lưu máy, và băng thông giữa hai máy.
+- Kết nối từ VPS-APP: qua **mạng nội bộ của Nhân Hoà** (đã xác nhận có), `api`/`worker` trỏ thẳng tới `IP-nội-bộ-VPS-DB:5432`. Không dùng WireGuard.
+- Dù là mạng nội bộ, vẫn giữ các lớp bảo vệ sau (ít tốn công):
+  - Postgres `listen_addresses` chỉ gồm IP nội bộ (và `localhost`), **không** lắng nghe trên IP công khai.
+  - `pg_hba.conf` chỉ cho IP nội bộ của VPS-APP, xác thực `scram-sha-256`.
+  - Tường lửa VPS-DB: cổng 5432 chỉ mở cho IP nội bộ của VPS-APP; phía IP công khai chỉ mở SSH.
+  - Khuyến nghị bật TLS cho Postgres (`hostssl`), vì không chắc mạng nội bộ của nhà cung cấp tách riêng hoàn toàn với khách hàng khác.
+- Khi thuê: yêu cầu Nhân Hoà đặt hai VPS **cùng trung tâm dữ liệu**, hỏi có snapshot/sao lưu máy, và băng thông giữa hai máy.
 - Người dùng CSDL tách quyền: `app` (đọc/ghi bảng nghiệp vụ, không DDL), `migrator` (chạy migration), `readonly` (báo cáo, tra cứu).
 - Extension: `unaccent`, `pg_trgm`, `pgcrypto` (nếu cần).
 - PgBouncer: chưa cần ở MVP (một VPS-APP, số kết nối nhỏ); thêm khi chạy nhiều bản `api`/`worker`.
@@ -65,7 +70,7 @@ Mỗi dịch vụ có healthcheck; Compose giới hạn RAM/CPU để `web` (SSR
 
 **Upload ảnh:** client xin presigned URL từ `api` → tải ảnh thẳng lên R2 → báo `api` để kiểm tra và gắn vào tin. Ảnh không đi qua VPS.
 
-**Thanh toán:** PayOS/Apple/Google gọi webhook vào `api.nhadepqua.com.vn/api/v1/webhooks/...` → `api` xác minh, ghi sổ cái trong transaction → đẩy việc phụ (gửi thông báo) vào hàng đợi cho `worker`.
+**Thanh toán:** PayOS (web) và RevenueCat (thay mặt Apple/Google cho app) gọi webhook vào `api.nhadepqua.com.vn/api/v1/webhooks/{payos|revenuecat}` → `api` xác minh, ghi sổ cái trong transaction → đẩy việc phụ (gửi thông báo) vào hàng đợi cho `worker`.
 
 **Job định kỳ:** `worker` chạy lịch (BullMQ repeatable job), mỗi job lấy khoá Redis trước khi chạy, ghi lịch sử vào bảng `job_runs`.
 
@@ -133,7 +138,7 @@ Hai VPS **phải ở cùng khu vực/trung tâm dữ liệu** (độ trễ giữ
 ## 12. Câu hỏi và trả lời
 | # | Câu hỏi | Trả lời | Hệ quả |
 |---|---|---|---|
-| A1 | Nhà cung cấp VPS? | **Nhân Hoà** | Mặc định nối hai VPS bằng WireGuard; nếu Nhân Hoà có mạng nội bộ thì dùng mạng đó. Cần hỏi Nhân Hoà: cùng trung tâm dữ liệu, mạng nội bộ, snapshot (mục 3) |
+| A1 | Nhà cung cấp VPS? | **Nhân Hoà**, có mạng nội bộ giữa các VPS | Nối qua IP nội bộ, không cần WireGuard; vẫn giới hạn Postgres theo IP nội bộ, tường lửa, khuyến nghị TLS (mục 3) |
 | A2 | Dùng Cloudflare cho domain? | **Có** | DNS, TLS, CDN, WAF qua Cloudflare; VPS-APP chỉ nhận IP Cloudflare; ảnh qua R2 |
 | A3 | Email giao dịch? | **Email của Google** | Gửi qua Google Workspace, có giới hạn số lượng/ngày; cấu hình SPF/DKIM/DMARC; `MailService` để đổi sau (mục 4) |
 | A4 | Môi trường staging? | **Chưa cần**, làm sau | Migration và tính năng mới phải chạy thử trên máy dev và CI (DB sạch) trước khi deploy production; cẩn thận hơn với thay đổi tiền và schema |
