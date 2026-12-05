@@ -50,6 +50,7 @@ Next.js 16 (App Router, `cacheComponents`), React 19, Tailwind CSS 4, TypeScript
 - `pnpm lint` · `pnpm typecheck` (chạy `next typegen` rồi `tsc`)
 - `pnpm test`: Vitest + Testing Library (file `src/**/*.test.tsx`). Server Component async không test được bằng Vitest: dùng e2e.
 - `pnpm test:e2e`: Playwright (thư mục `e2e/`), tự build và chạy bản standalone, test cả giao diện desktop và mobile. Lần đầu: `pnpm exec playwright install chromium`.
-- Chưa có: `pnpm api:generate`; thêm khi làm use case đầu tiên.
+- `pnpm api:generate`: sinh `src/lib/api/schema.d.ts` từ `../backend/openapi.json` (chạy `pnpm openapi:generate` ở backend trước). Dữ liệu công khai đọc qua `src/lib/api/public.ts` (hàm `"use cache"`), gọi bên dưới `<Suspense>` để `next build` không cần backend.
+- e2e cần backend + `pnpm seed:dev` cho phần có dữ liệu; thiếu backend thì các test đó tự bỏ qua.
 - Docker image: `web/Dockerfile` (build trên CI, deploy bằng `infra/app/deploy.sh`).
 - Biến môi trường: `.env.example` → `.env.local`.

@@ -1,0 +1,28 @@
+/**
+ * First path segments served by fixed app routes. proxy.ts skips them; every other
+ * single segment goes through the backend resolver (seo.md "Thứ tự xử lý").
+ * A test checks this list against the folders in src/app.
+ */
+export const STATIC_SEGMENTS = [
+  "khong-tim-thay",
+  "da-go",
+  "sitemap.xml",
+  "sitemaps",
+  "robots.txt",
+  "favicon.ico",
+] as const;
+
+/** Prefixes owned by flat listing/object URLs (seo.md "Tiền tố dành riêng"). */
+export const RESERVED_PREFIXES = [
+  "mua-ban-",
+  "cho-thue-",
+  "mau-",
+  "du-an",
+  "moi-gioi",
+  "doanh-nghiep",
+  "nha-thiet-ke",
+] as const;
+
+export function isStaticSegment(segment: string): boolean {
+  return (STATIC_SEGMENTS as readonly string[]).includes(segment);
+}

@@ -1,0 +1,42 @@
+import { Controller, Get, Query } from '@nestjs/common';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ResolveQuery,
+  ResolveResponseDto,
+  SitemapEntriesResponseDto,
+  SitemapIndexResponseDto,
+  SitemapPostsQuery,
+} from './seo.dto.js';
+import { SeoService } from './seo.service.js';
+
+@ApiTags('seo')
+@Controller('seo')
+export class SeoController {
+  constructor(private readonly seo: SeoService) {}
+
+  @Get('resolve')
+  @ApiOperation({
+    summary: 'Xác định một đường dẫn công khai: trang danh sách, tin, chuyển hướng, 410 hay 404',
+  })
+  async resolve(@Query() query: ResolveQuery): Promise<ResolveResponseDto> {
+    return { data: await this.seo.resolve(query.path) };
+  }
+
+  @Get('sitemap')
+  @ApiOperation({ summary: 'Số chunk sitemap tin đăng' })
+  async sitemapIndex(): Promise<SitemapIndexResponseDto> {
+    return { data: { postChunks: await this.seo.sitemapPostChunks() } };
+  }
+
+  @Get('sitemap/listings')
+  @ApiOperation({ summary: 'Trang danh sách đủ số tin để index' })
+  async sitemapListings(): Promise<SitemapEntriesResponseDto> {
+    return { data: await this.seo.sitemapListings() };
+  }
+
+  @Get('sitemap/posts')
+  @ApiOperation({ summary: 'Một chunk (45.000 URL) tin đang hiển thị' })
+  async sitemapPosts(@Query() query: SitemapPostsQuery): Promise<SitemapEntriesResponseDto> {
+    return { data: await this.seo.sitemapPosts(query.chunk ?? 0) };
+  }
+}

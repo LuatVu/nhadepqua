@@ -124,7 +124,10 @@ Nhãn VIP: nền trắng, bo tròn, icon 20 px + chữ 13 px đậm. Không dùn
 - Cả thẻ là một link tới trang chi tiết (thẻ `<a>`), nút phụ trong thẻ (lưu tin) có `aria-label`.
 
 ### Khối hero trang chủ
-- Nền brand (p500), chữ trắng, logo trắng nếu đặt trên nền này.
+- Nền là **bộ ảnh tự chuyển** do quản trị viên quản lý (T38, UC-ADMIN-09); không có ảnh thì dùng nền brand (p500).
+- Trên ảnh phủ một lớp màu đặc `--color-hero-overlay` (không gradient) để chữ trắng đủ tương phản.
+- Ảnh đầu có trong HTML server (LCP, `priority`); chuyển ảnh 6 giây bằng mờ dần; có nút dừng/tiếp tục và chấm chọn ảnh (có `aria-label`); dừng khi rê chuột hoặc tab ẩn; không tự chạy khi người dùng bật `prefers-reduced-motion`.
+- Ghi nguồn ảnh (tác giả) nhỏ ở góc dưới trái.
 - Form tìm kiếm nằm trên thẻ surface, `--shadow-pop`.
 
 ### Huy hiệu, chip

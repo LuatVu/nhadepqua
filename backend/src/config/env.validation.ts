@@ -18,6 +18,11 @@ export const envValidationSchema = Joi.object({
   DB_SSL: Joi.boolean().default(false),
 
   SWAGGER_ENABLED: Joi.boolean().default(false),
+
+  // Public base URL of uploaded media (Cloudflare R2 bucket behind the CDN)
+  MEDIA_BASE_URL: Joi.string().uri().default('https://images.nhadepqua.com.vn/'),
+  // Media uploaded by the old system (province pictures)
+  LEGACY_MEDIA_BASE_URL: Joi.string().uri().default('https://images.nhadepqua.com.vn/'),
 });
 
 export interface Env {
@@ -30,4 +35,6 @@ export interface Env {
   DB_PASSWORD: string;
   DB_SSL: boolean;
   SWAGGER_ENABLED: boolean;
+  MEDIA_BASE_URL: string;
+  LEGACY_MEDIA_BASE_URL: string;
 }

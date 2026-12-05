@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   output: "standalone",
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // Media on Cloudflare R2 behind the CDN (MEDIA_BASE_URL / LEGACY_MEDIA_BASE_URL of the API)
+    remotePatterns: [{ protocol: "https", hostname: "images.nhadepqua.com.vn" }],
+  },
   turbopack: {
     rules: {
       "*.css": {

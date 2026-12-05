@@ -26,8 +26,9 @@ Mục tiêu kinh doanh chính của v2 là **tăng traffic SEO**. Mọi trang c�
 | Loại + tỉnh + phường | `/mua-ban-can-ho-chung-cu-ha-noi-phuong-ba-dinh` |
 | Cho thuê | `/cho-thue-nha-rieng-da-nang-phuong-hai-chau` |
 | Phân trang | `?trang=2` (canonical tự trỏ về chính trang đó) |
-| Bộ lọc phụ (giá, diện tích, phòng ngủ, sắp xếp) | query string, `noindex`, canonical về trang không lọc |
+| Bộ lọc phụ | query string `q`, `gia-tu`, `gia-den` (VND), `sap-xep` (`moi-nhat`, `gia-tang`, `gia-giam`, `dien-tich-giam`); `noindex`, canonical về trang không lọc |
 
+- Slug phường trùng nhau trong cùng tỉnh (khác nhau chỉ ở dấu, ví dụ Xã Bà Tô / Xã Ba Tơ) thì **cả hai** thêm hậu tố mã phường: `xa-ba-to-21484`, `xa-ba-to-21523` (migration `SeedLocations`).
 - **Đọc URL bằng bảng tra cứu sinh sẵn** từ danh mục (mọi tổ hợp hợp lệ, khoảng 60.000 dòng, cache trong bộ nhớ/Redis). Không tách chuỗi theo dấu `-`. Khi sinh bảng, hai tổ hợp ra cùng slug thì **dừng và báo lỗi**. Sinh lại khi danh mục đổi.
 - Tiền tố `mua-ban-` và `cho-thue-` **dành riêng** cho trang danh sách và chi tiết tin; không trang cố định nào được bắt đầu bằng hai tiền tố này (có test kiểm tra).
 
@@ -72,9 +73,15 @@ Các mã loại trên đã chốt (decisions T19). Thêm loại đối tượng 
 
 Bảng tra cứu gộp mọi trang lọc vào một chỗ; khi sinh bảng, hai tổ hợp ra cùng slug thì dừng và báo lỗi.
 
+### Cài đặt (đã làm, T37)
+- Backend: `GET /api/v1/seo/resolve?path=` trả `listing` / `post` / `redirect` / `gone` / `not_found` (bảng tra cứu ~60.000 slug dựng trong bộ nhớ khi danh mục đổi; `seo_redirects`; nhận dạng URL cũ).
+- Web: `src/proxy.ts` gọi resolve (cache 60 giây) rồi trả 301, hoặc HTML của `/khong-tim-thay` (404) và `/da-go` (410) kèm đúng mã. Trang `app/[slug]` chỉ render các trường hợp 200.
+- Trang cố định mới ở cấp gốc phải thêm vào `STATIC_SEGMENTS` (`web/src/lib/routes.ts`), có test kiểm tra.
+
 ### URL cũ (không chuyển dữ liệu, Q10)
 - Trang danh sách cũ: 301 sang URL phẳng tương ứng, ví dụ `/mua-ban-nha-dat/ha-noi/phuong-ba-dinh` → `/mua-ban-nha-dat-ha-noi-phuong-ba-dinh`.
-- Chi tiết tin và landing page cũ: 410.
+- Chi tiết tin và landing page cũ: 410. Nhận dạng: `/{slug}-{13 chữ số}`, `/post/{id}`, `/du-an/{id}`.
+- Đoạn phường trong URL cũ có thể thiếu tiền tố `phuong-`/`xa-`; chỉ chuyển hướng khi khớp đúng một phường, không đoán.
 
 ## Metadata (mỗi trang công khai)
 - `title` và `description` riêng, sinh từ dữ liệu trang (loại, khu vực, giá). Không để trùng giữa các trang.
@@ -86,9 +93,9 @@ Bảng tra cứu gộp mọi trang lọc vào một chỗ; khi sinh bảng, hai 
 | Trường hợp | Xử lý |
 |---|---|
 | Tin `PUBLISHED` | index |
-| Tin hết hạn | giữ trang, ghi rõ "đã hết hạn", `noindex` (hoặc 410, chốt khi làm) |
+| Tin hết hạn | giữ trang, ghi rõ "đã hết hạn", `noindex` (đã chốt, T39) |
 | Tin nháp / đã xoá / không tồn tại | 404 |
-| Trang danh sách có quá ít tin (ngưỡng chốt khi làm) | `noindex, follow`, không đưa vào sitemap |
+| Trang danh sách dưới 3 tin (T40) | `noindex, follow`, không đưa vào sitemap |
 | Trang có bộ lọc phụ | `noindex`, canonical về trang gốc |
 | Trang người dùng, quản trị, đăng tin | `noindex`, chặn trong `robots.txt` |
 
@@ -103,6 +110,7 @@ Bảng tra cứu gộp mọi trang lọc vào một chỗ; khi sinh bảng, hai 
 | Bài viết | `Article`, `BreadcrumbList` |
 
 ## Sitemap và robots
+- Đã làm: `/sitemap.xml` (index) → `/sitemaps/pages.xml`, `/sitemaps/listings.xml`, `/sitemaps/posts-{n}.xml` (45.000 URL/file), dữ liệu từ `GET /api/v1/seo/sitemap*`.
 - Sitemap index chia chunk (tối đa 50.000 URL/file), gồm: trang danh sách đủ điều kiện, chi tiết tin, dự án, trang môi giới/doanh nghiệp, bài viết. `lastmod` theo thời điểm cập nhật thật.
 - `robots.txt` chặn trang người dùng, quản trị, API, tham số tracking.
 

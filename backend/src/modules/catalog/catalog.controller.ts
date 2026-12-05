@@ -1,0 +1,59 @@
+import { Controller, Get, HttpStatus, Param } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { AppException } from '../../common/exceptions/app.exception.js';
+import { MediaUrlService } from '../../common/media-url.service.js';
+import {
+  PropertyTypeListResponseDto,
+  ProvinceListResponseDto,
+  WardListResponseDto,
+} from './catalog.dto.js';
+import { CatalogService } from './catalog.service.js';
+
+@ApiTags('catalog')
+@Controller('catalog')
+export class CatalogController {
+  constructor(
+    private readonly catalog: CatalogService,
+    private readonly media: MediaUrlService,
+  ) {}
+
+  /** Provinces in display order. */
+  @Get('provinces')
+  async provinces(): Promise<ProvinceListResponseDto> {
+    const { provinces } = await this.catalog.get();
+    return {
+      data: provinces.map((p) => ({
+        code: p.code,
+        name: p.name,
+        fullName: p.fullName,
+        slug: p.slug,
+        imageUrl: p.imageKey ? this.media.legacyUrl(p.imageKey) : null,
+      })),
+    };
+  }
+
+  /** Wards / communes / special zones of a province, sorted by name. */
+  @Get('provinces/:code/wards')
+  async wards(@Param('code') code: string): Promise<WardListResponseDto> {
+    const snapshot = await this.catalog.get();
+    if (!snapshot.provinceByCode.has(code)) {
+      throw new AppException('PROVINCE_NOT_FOUND', 'Không tìm thấy tỉnh/thành.', HttpStatus.NOT_FOUND);
+    }
+    return {
+      data: (snapshot.wardsByProvince.get(code) ?? []).map((w) => ({
+        code: w.code,
+        provinceCode: w.provinceCode,
+        name: w.name,
+        fullName: w.fullName,
+        slug: w.slug,
+      })),
+    };
+  }
+
+  /** Active property types in display order. */
+  @Get('property-types')
+  async propertyTypes(): Promise<PropertyTypeListResponseDto> {
+    const { propertyTypes } = await this.catalog.get();
+    return { data: propertyTypes.map(({ code, slug, label }) => ({ code, slug, label })) };
+  }
+}

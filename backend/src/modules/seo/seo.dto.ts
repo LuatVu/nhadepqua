@@ -1,0 +1,70 @@
+import { IsInt, IsOptional, IsString, Matches, MaxLength, Min } from 'class-validator';
+import { Type } from 'class-transformer';
+
+export class ResolveQuery {
+  /** Path without query string, starting with "/" */
+  @IsString() @MaxLength(500) @Matches(/^\//) path: string;
+}
+
+export class SitemapPostsQuery {
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) chunk?: number;
+}
+
+export class BreadcrumbDto {
+  name: string;
+  path: string;
+}
+
+export class ResolvedListingDto {
+  transactionType: string;
+  /** Property type code, null = all types */
+  propertyType: string | null;
+  provinceCode: string | null;
+  wardCode: string | null;
+  h1: string;
+  description: string;
+  breadcrumbs: BreadcrumbDto[];
+  /** Listing pages with fewer visible posts than this are noindex and left out of the sitemap */
+  indexMinPosts: number;
+}
+
+export class ResolvedPostDto {
+  publicId: number;
+  /** PUBLISHED or EXPIRED */
+  status: string;
+}
+
+/**
+ * What a public root path is (seo.md "Thứ tự xử lý"). The web proxy turns it into a status code:
+ * listing/post = 200, redirect = 301/308 to location, gone = 410, not_found = 404.
+ */
+export class ResolveResultDto {
+  kind: 'listing' | 'post' | 'redirect' | 'gone' | 'not_found';
+  canonicalPath?: string;
+  listing?: ResolvedListingDto;
+  post?: ResolvedPostDto;
+  location?: string;
+  statusCode?: number;
+}
+
+export class ResolveResponseDto {
+  data: ResolveResultDto;
+}
+
+export class SitemapEntryDto {
+  path: string;
+  lastModified: string;
+}
+
+export class SitemapIndexDto {
+  /** Number of post sitemap chunks (0..n-1) */
+  postChunks: number;
+}
+
+export class SitemapIndexResponseDto {
+  data: SitemapIndexDto;
+}
+
+export class SitemapEntriesResponseDto {
+  data: SitemapEntryDto[];
+}

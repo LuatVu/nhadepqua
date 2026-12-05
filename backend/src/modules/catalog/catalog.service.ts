@@ -1,0 +1,89 @@
+import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import {
+  PropertyTypeEntity,
+  ProvinceEntity,
+  VipLevelEntity,
+  WardEntity,
+} from './catalog.entities.js';
+
+export interface CatalogSnapshot {
+  provinces: ProvinceEntity[];
+  wards: WardEntity[];
+  propertyTypes: PropertyTypeEntity[];
+  vipLevels: VipLevelEntity[];
+  provinceByCode: Map<string, ProvinceEntity>;
+  wardByCode: Map<string, WardEntity>;
+  wardsByProvince: Map<string, WardEntity[]>;
+  propertyTypeByCode: Map<string, PropertyTypeEntity>;
+  /** Changes every reload, so dependants (URL lookup table) know when to rebuild. */
+  version: number;
+}
+
+const RELOAD_INTERVAL_MS = 10 * 60 * 1000;
+
+/**
+ * Catalog data (provinces, wards, property types, VIP levels) changes rarely, so it is
+ * kept in memory and reloaded every 10 minutes. Single source for every client (CLAUDE.md).
+ */
+@Injectable()
+export class CatalogService implements OnModuleInit {
+  private readonly logger = new Logger(CatalogService.name);
+  private snapshot: CatalogSnapshot | null = null;
+  private loadedAt = 0;
+  private loading: Promise<CatalogSnapshot> | null = null;
+  private version = 0;
+
+  constructor(
+    @InjectRepository(ProvinceEntity) private readonly provinces: Repository<ProvinceEntity>,
+    @InjectRepository(WardEntity) private readonly wards: Repository<WardEntity>,
+    @InjectRepository(PropertyTypeEntity)
+    private readonly propertyTypes: Repository<PropertyTypeEntity>,
+    @InjectRepository(VipLevelEntity) private readonly vipLevels: Repository<VipLevelEntity>,
+  ) {}
+
+  async onModuleInit(): Promise<void> {
+    await this.get();
+  }
+
+  async get(): Promise<CatalogSnapshot> {
+    if (this.snapshot && Date.now() - this.loadedAt < RELOAD_INTERVAL_MS) {
+      return this.snapshot;
+    }
+    this.loading ??= this.load().finally(() => {
+      this.loading = null;
+    });
+    return this.loading;
+  }
+
+  private async load(): Promise<CatalogSnapshot> {
+    const [provinces, wards, propertyTypes, vipLevels] = await Promise.all([
+      this.provinces.find({ order: { sortOrder: 'ASC', name: 'ASC' } }),
+      this.wards.find({ order: { name: 'ASC' } }),
+      this.propertyTypes.find({ where: { isActive: true }, order: { sortOrder: 'ASC' } }),
+      this.vipLevels.find({ order: { rank: 'DESC' } }),
+    ]);
+    const wardsByProvince = new Map<string, WardEntity[]>();
+    for (const ward of wards) {
+      const list = wardsByProvince.get(ward.provinceCode) ?? [];
+      list.push(ward);
+      wardsByProvince.set(ward.provinceCode, list);
+    }
+    this.version += 1;
+    this.snapshot = {
+      provinces,
+      wards,
+      propertyTypes,
+      vipLevels,
+      provinceByCode: new Map(provinces.map((p) => [p.code, p])),
+      wardByCode: new Map(wards.map((w) => [w.code, w])),
+      wardsByProvince,
+      propertyTypeByCode: new Map(propertyTypes.map((t) => [t.code, t])),
+      version: this.version,
+    };
+    this.loadedAt = Date.now();
+    this.logger.log(`Catalog loaded: ${provinces.length} provinces, ${wards.length} wards`);
+    return this.snapshot;
+  }
+}

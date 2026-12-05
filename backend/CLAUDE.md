@@ -49,4 +49,6 @@ NestJS 12 (ESM: import nội bộ có đuôi `.js`), TypeORM 1.x, Vitest, oxlint
 - `pnpm migration:create <TenMoTa>` (tạo migration trống, viết SQL tay) · `pnpm migration:run` · `pnpm migration:revert`
 - Không bao giờ bật `synchronize` (xem `../docs/conventions/database.md`, phần TypeORM).
 - `pnpm openapi:generate` (xuất `backend/openapi.json` cho web và mobile; cần CSDL dev đang chạy). Commit `openapi.json` cùng thay đổi API.
-- Migration chạy từ bản build (`dist/`), nên `migration:run` / `migration:revert` tự build trước.
+- Migration chạy từ bản build (`dist/`), nên `migration:run` / `migration:revert` tự biên dịch trước bằng `tsc` (không xoá `dist/`, an toàn khi API đang watch).
+- `pnpm seed:dev` (hoặc `./scripts/dev.sh seed`): dữ liệu demo cho máy dev (150 tin, ảnh hero mẫu); chạy lại thay tin demo, giữ ảnh hero đã sửa; từ chối chạy khi `NODE_ENV=production`. Biên dịch bằng `tsc` (không xoá `dist/`), chạy được khi API đang watch.
+- `pnpm build` xoá `dist/`: nếu `scripts/dev.sh` đang chạy API ở chế độ watch, sửa một file trong `src/` để nó build lại.

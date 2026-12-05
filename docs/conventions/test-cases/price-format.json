@@ -1,0 +1,19 @@
+[
+  { "input": { "price": 4200000000 }, "expected": "4,2 tỷ" },
+  { "input": { "price": 12500000000 }, "expected": "12,5 tỷ" },
+  { "input": { "price": 1050000000 }, "expected": "1,05 tỷ" },
+  { "input": { "price": 30000000000 }, "expected": "30 tỷ" },
+  { "input": { "price": 1250000000000 }, "expected": "1.250 tỷ" },
+  { "input": { "price": 999999999 }, "expected": "1 tỷ" },
+  { "input": { "price": 850000000 }, "expected": "850 triệu" },
+  { "input": { "price": 14500000 }, "expected": "14,5 triệu" },
+  { "input": { "price": 7250000 }, "expected": "7,25 triệu" },
+  { "input": { "price": 500000 }, "expected": "500 nghìn" },
+  { "input": { "price": 800 }, "expected": "800 đ" },
+  { "input": { "price": 0 }, "expected": "0 đ" },
+  { "input": { "price": null }, "expected": "Thoả thuận" },
+  { "input": { "price": 15000000, "unit": "month" }, "expected": "15 triệu/tháng" },
+  { "input": { "price": null, "unit": "month" }, "expected": "Thoả thuận" },
+  { "input": { "price": 62345678, "unit": "m2" }, "expected": "≈ 62,3 triệu/m²" },
+  { "input": { "price": 121849, "unit": "m2" }, "expected": "≈ 121,8 nghìn/m²" }
+]

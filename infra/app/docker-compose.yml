@@ -44,6 +44,8 @@ services:
       DB_PASSWORD: ${DB_APP_PASSWORD}
       DB_SSL: ${DB_SSL:-false}
       SWAGGER_ENABLED: "false"
+      MEDIA_BASE_URL: ${MEDIA_BASE_URL:-https://images.nhadepqua.com.vn/}
+      LEGACY_MEDIA_BASE_URL: ${LEGACY_MEDIA_BASE_URL:-https://images.nhadepqua.com.vn/}
     mem_limit: 1g
     cpus: 1.5
 

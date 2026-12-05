@@ -14,6 +14,7 @@
 #   ./scripts/dev.sh db            start PostgreSQL + Redis only
 #   ./scripts/dev.sh db-stop       stop PostgreSQL + Redis (data is kept)
 #   ./scripts/dev.sh reset-db      delete the local database, recreate it and run migrations
+#   ./scripts/dev.sh seed          load demo posts and sample hero slides (backend pnpm seed:dev)
 #   ./scripts/dev.sh check         lint, typecheck and tests for backend and web
 set -euo pipefail
 
@@ -277,7 +278,9 @@ case "$cmd" in
     [[ "$answer" =~ ^[Yy]$ ]] || { echo "Cancelled."; exit 0; }
     docker compose -f "$COMPOSE_FILE" down -v
     db_up; migrate; bold "Local database recreated." ;;
+  seed)     use_node; ensure_env backend .env; ensure_deps backend; db_up; migrate
+            (cd "$ROOT/backend" && pnpm seed:dev); bold "Demo data loaded." ;;
   check)    use_node; ensure_deps backend; ensure_deps web; db_up; migrate; check ;;
-  -h|--help|help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' ;;
+  -h|--help|help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//' ;;
   *)        fail "Unknown command: $cmd (see ./scripts/dev.sh help)" ;;
 esac

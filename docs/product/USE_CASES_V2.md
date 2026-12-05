@@ -154,6 +154,7 @@
 | UC-ADMIN-06 | Quản lý nội dung SEO (mô tả trang tỉnh/phường, banner) | W | Mới | P2 | Dàn ý |
 | UC-ADMIN-07 | Phân quyền nhân viên (admin, kiểm duyệt viên) | W | Mới | P2 | Dàn ý |
 | UC-ADMIN-08 | Quản lý danh mục: kiểu nhà, phong cách thiết kế, loại nội thất (thêm, sửa nhãn, sắp xếp, tắt/bật). Không xoá mục đang được dùng, chỉ tắt (D3) | W | Mới | MVP | Đã chốt (D3) |
+| UC-ADMIN-09 | Quản lý ảnh nền hero trang chủ: thêm ảnh (upload lên R2 hoặc đường dẫn https), chữ thay thế (bắt buộc), nguồn/tác giả, link tuỳ chọn, sắp xếp thứ tự, bật/tắt. Trang chủ hiện tối đa 10 ảnh đang bật, tự chuyển 6 giây (T38). Ảnh nên ngang, rộng ≥ 1920 px; chỉ dùng ảnh có quyền sử dụng thương mại | W | Mới | MVP | Đã chốt (T38). Đã làm: bảng `hero_slides`, `GET /hero-slides`, slideshow trên web. Chưa làm: màn hình quản trị (cần đăng nhập/phân quyền) |
 
 ### 2.13 SEO: Tối ưu tìm kiếm (chỉ Web)
 
@@ -314,6 +315,7 @@ Dùng khi chuyển một use case từ `Dàn ý` sang `Đang bàn` / `Đã chố
 | 2026-12-05 | Lượt gói không cộng dồn, hết tháng thì mất (D7). Giá tính theo trọng số làm tròn tới 1.000đ gần nhất (D8) | UC-PACKAGE-02/03, `../conventions/payments.md` |
 | 2026-12-05 | Lượt gói cấp theo từng tháng (D5). Giá gói (mọi kỳ hạn, gói tự gia hạn) và phí gia hạn landing page tính theo trọng số %, quản trị viên chỉnh (D6) | UC-PACKAGE-02/03, UC-PROJECT-03, UC-ADMIN-02 |
 | 2026-12-05 | Thiết kế CSDL: biểu phí và gói giữ nguyên hệ thống cũ, quản trị viên đổi trên giao diện (D1); số dư khuyến mãi hết hạn chung một ngày (D2); kiểu nhà, phong cách, loại nội thất là danh mục quản trị viên thêm bớt (D3); không lưu lịch sử chỉnh sửa tin (D4) | UC-ADMIN-02, UC-ADMIN-08, `../database/` |
+| 2026-12-05 | Đợt 1 web: trang chủ (hero ảnh tự chuyển, tìm kiếm, tin nổi bật, tỉnh thành), trang danh sách URL phẳng, chi tiết tin, sitemap, JSON-LD. Thêm UC-ADMIN-09 (ảnh nền hero). Chốt T37–T40 | UC-SEARCH-01, UC-SEO-01/04, UC-POST-05, UC-ADMIN-09 |
 | 2026-12-04 | Mẫu thiết kế phải được duyệt (Q23); bản vẽ miễn phí (Q25); đăng ký/duyệt nhà thiết kế để sau, MVP chỉ chủ dự án đăng mẫu (Q26); xem 3D và điểm nội thất 3D ở P2 (Q27); affiliate tạm dùng phương án (a), hoa hồng về tài khoản của nền tảng (Q24, xem lại cùng Q26) | Q23–Q27, UC-DESIGN-03/04/06/08/11, UC-AFF-03 |
 | 2026-12-04 | Thêm module DESIGN (mẫu thiết kế nhà: bản vẽ, render, 3D từ Blender) và AFFILIATE (điểm nội thất, link tiếp thị); thêm tác nhân Nhà thiết kế; câu hỏi Q23–Q27 | 2.15, 2.16, BR-D1, BR-D2, BR-A1 |
 | 2026-11-28 | Không làm đăng ký/đăng nhập SĐT + OTP ở MVP (Q4); xác thực SĐT để sau (Q21) | Q4, Q21 |

@@ -18,6 +18,450 @@
           "health"
         ]
       }
+    },
+    "/api/v1/catalog/provinces": {
+      "get": {
+        "operationId": "CatalogController_provinces",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProvinceListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Provinces in display order.",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/v1/catalog/provinces/{code}/wards": {
+      "get": {
+        "operationId": "CatalogController_wards",
+        "parameters": [
+          {
+            "name": "code",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WardListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Wards / communes / special zones of a province, sorted by name.",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/v1/catalog/property-types": {
+      "get": {
+        "operationId": "CatalogController_propertyTypes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropertyTypeListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Active property types in display order.",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
+    "/api/v1/posts": {
+      "get": {
+        "operationId": "PostsController_search",
+        "parameters": [
+          {
+            "name": "transactionType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SELL",
+                "RENT"
+              ]
+            }
+          },
+          {
+            "name": "propertyType",
+            "required": false,
+            "in": "query",
+            "description": "Property type code, e.g. CHCC",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "provinceCode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "wardCode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "priceMin",
+            "required": false,
+            "in": "query",
+            "description": "VND",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "priceMax",
+            "required": false,
+            "in": "query",
+            "description": "VND",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "areaMin",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "areaMax",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "bedroomsMin",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Free text, accents optional",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "default = VIP level then most recently bumped",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "default",
+                "newest",
+                "price",
+                "-price",
+                "area",
+                "-area"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tìm kiếm tin đăng đang hiển thị (UC-SEARCH-01)",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
+    "/api/v1/posts/featured": {
+      "get": {
+        "operationId": "PostsController_featured",
+        "parameters": [
+          {
+            "name": "transactionType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SELL",
+                "RENT"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 24,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostFeaturedResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tin nổi bật cho trang chủ: VIP trước, mới đẩy trước",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
+    "/api/v1/posts/{publicId}": {
+      "get": {
+        "operationId": "PostsController_detail",
+        "parameters": [
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostDetailResponseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "POST_NOT_FOUND"
+          }
+        },
+        "summary": "Chi tiết tin theo ID công khai (tin đang hiển thị hoặc đã hết hạn)",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
+    "/api/v1/seo/resolve": {
+      "get": {
+        "operationId": "SeoController_resolve",
+        "parameters": [
+          {
+            "name": "path",
+            "required": true,
+            "in": "query",
+            "description": "Path without query string, starting with \"/\"",
+            "schema": {
+              "maxLength": 500,
+              "pattern": "^\\/",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolveResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Xác định một đường dẫn công khai: trang danh sách, tin, chuyển hướng, 410 hay 404",
+        "tags": [
+          "seo"
+        ]
+      }
+    },
+    "/api/v1/seo/sitemap": {
+      "get": {
+        "operationId": "SeoController_sitemapIndex",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapIndexResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Số chunk sitemap tin đăng",
+        "tags": [
+          "seo"
+        ]
+      }
+    },
+    "/api/v1/seo/sitemap/listings": {
+      "get": {
+        "operationId": "SeoController_sitemapListings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapEntriesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Trang danh sách đủ số tin để index",
+        "tags": [
+          "seo"
+        ]
+      }
+    },
+    "/api/v1/seo/sitemap/posts": {
+      "get": {
+        "operationId": "SeoController_sitemapPosts",
+        "parameters": [
+          {
+            "name": "chunk",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapEntriesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Một chunk (45.000 URL) tin đang hiển thị",
+        "tags": [
+          "seo"
+        ]
+      }
+    },
+    "/api/v1/hero-slides": {
+      "get": {
+        "operationId": "HeroController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeroSlideListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Ảnh nền đang bật của khối hero trang chủ, theo thứ tự (UC-ADMIN-09)",
+        "tags": [
+          "hero"
+        ]
+      }
     }
   },
   "info": {
@@ -36,6 +480,733 @@
         "type": "http"
       }
     },
-    "schemas": {}
+    "schemas": {
+      "ProvinceDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Absolute image URL, or null"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "fullName",
+          "slug",
+          "imageUrl"
+        ]
+      },
+      "ProvinceListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProvinceDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "WardDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "provinceCode": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "provinceCode",
+          "name",
+          "fullName",
+          "slug"
+        ]
+      },
+      "WardListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WardDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PropertyTypeDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "slug",
+          "label"
+        ]
+      },
+      "PropertyTypeListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropertyTypeDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CodeLabelDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label"
+        ]
+      },
+      "PlaceRefDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "slug"
+        ]
+      },
+      "PostSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string",
+            "description": "Web path of the detail page, e.g. /ban-can-ho-2pn-pr10234"
+          },
+          "title": {
+            "type": "string"
+          },
+          "transactionType": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "propertyType": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true,
+            "description": "VND; per month when RENT; null = negotiable"
+          },
+          "areaM2": {
+            "type": "number"
+          },
+          "pricePerM2": {
+            "type": "number",
+            "nullable": true
+          },
+          "bedrooms": {
+            "type": "number",
+            "nullable": true
+          },
+          "bathrooms": {
+            "type": "number",
+            "nullable": true
+          },
+          "province": {
+            "$ref": "#/components/schemas/PlaceRefDto"
+          },
+          "ward": {
+            "$ref": "#/components/schemas/PlaceRefDto"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "vipLevel": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "bumpedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "publicId",
+          "path",
+          "title",
+          "transactionType",
+          "propertyType",
+          "price",
+          "areaM2",
+          "pricePerM2",
+          "bedrooms",
+          "bathrooms",
+          "province",
+          "ward",
+          "address",
+          "vipLevel",
+          "coverImageUrl",
+          "publishedAt",
+          "bumpedAt"
+        ]
+      },
+      "PageMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "pageSize": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "pageSize",
+          "total"
+        ]
+      },
+      "PostListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostSummaryDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "PostFeaturedResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PostImageDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "width",
+          "height",
+          "alt"
+        ]
+      },
+      "PostDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string",
+            "description": "Web path of the detail page, e.g. /ban-can-ho-2pn-pr10234"
+          },
+          "title": {
+            "type": "string"
+          },
+          "transactionType": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "propertyType": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true,
+            "description": "VND; per month when RENT; null = negotiable"
+          },
+          "areaM2": {
+            "type": "number"
+          },
+          "pricePerM2": {
+            "type": "number",
+            "nullable": true
+          },
+          "bedrooms": {
+            "type": "number",
+            "nullable": true
+          },
+          "bathrooms": {
+            "type": "number",
+            "nullable": true
+          },
+          "province": {
+            "$ref": "#/components/schemas/PlaceRefDto"
+          },
+          "ward": {
+            "$ref": "#/components/schemas/PlaceRefDto"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "vipLevel": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "bumpedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "PUBLISHED or EXPIRED (expired posts stay visible, noindex)"
+          },
+          "description": {
+            "type": "string"
+          },
+          "floors": {
+            "type": "number",
+            "nullable": true
+          },
+          "frontageM": {
+            "type": "number",
+            "nullable": true
+          },
+          "roadWidthM": {
+            "type": "number",
+            "nullable": true
+          },
+          "direction": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeLabelDto"
+              }
+            ]
+          },
+          "furniture": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeLabelDto"
+              }
+            ]
+          },
+          "legalStatus": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeLabelDto"
+              }
+            ]
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "contactName": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostImageDto"
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "publicId",
+          "path",
+          "title",
+          "transactionType",
+          "propertyType",
+          "price",
+          "areaM2",
+          "pricePerM2",
+          "bedrooms",
+          "bathrooms",
+          "province",
+          "ward",
+          "address",
+          "vipLevel",
+          "coverImageUrl",
+          "publishedAt",
+          "bumpedAt",
+          "status",
+          "description",
+          "floors",
+          "frontageM",
+          "roadWidthM",
+          "direction",
+          "furniture",
+          "legalStatus",
+          "latitude",
+          "longitude",
+          "contactName",
+          "contactPhone",
+          "images",
+          "expiresAt",
+          "updatedAt"
+        ]
+      },
+      "PostDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PostDetailDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "BreadcrumbDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "path"
+        ]
+      },
+      "ResolvedListingDto": {
+        "type": "object",
+        "properties": {
+          "transactionType": {
+            "type": "string"
+          },
+          "propertyType": {
+            "type": "string",
+            "nullable": true,
+            "description": "Property type code, null = all types"
+          },
+          "provinceCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "wardCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "h1": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "breadcrumbs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BreadcrumbDto"
+            }
+          },
+          "indexMinPosts": {
+            "type": "number",
+            "description": "Listing pages with fewer visible posts than this are noindex and left out of the sitemap"
+          }
+        },
+        "required": [
+          "transactionType",
+          "propertyType",
+          "provinceCode",
+          "wardCode",
+          "h1",
+          "description",
+          "breadcrumbs",
+          "indexMinPosts"
+        ]
+      },
+      "ResolvedPostDto": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "description": "PUBLISHED or EXPIRED"
+          }
+        },
+        "required": [
+          "publicId",
+          "status"
+        ]
+      },
+      "ResolveResultDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "listing",
+              "post",
+              "redirect",
+              "gone",
+              "not_found"
+            ]
+          },
+          "canonicalPath": {
+            "type": "string"
+          },
+          "listing": {
+            "$ref": "#/components/schemas/ResolvedListingDto"
+          },
+          "post": {
+            "$ref": "#/components/schemas/ResolvedPostDto"
+          },
+          "location": {
+            "type": "string"
+          },
+          "statusCode": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "ResolveResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ResolveResultDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SitemapIndexDto": {
+        "type": "object",
+        "properties": {
+          "postChunks": {
+            "type": "number",
+            "description": "Number of post sitemap chunks (0..n-1)"
+          }
+        },
+        "required": [
+          "postChunks"
+        ]
+      },
+      "SitemapIndexResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SitemapIndexDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SitemapEntryDto": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "lastModified": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "lastModified"
+        ]
+      },
+      "SitemapEntriesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SitemapEntryDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "HeroSlideDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true
+          },
+          "credit": {
+            "type": "string",
+            "nullable": true
+          },
+          "linkUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "imageUrl",
+          "alt",
+          "caption",
+          "credit",
+          "linkUrl"
+        ]
+      },
+      "HeroSlideListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeroSlideDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      }
+    }
   }
 }

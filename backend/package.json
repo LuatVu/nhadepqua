@@ -21,9 +21,10 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "migration:create": "sh -c \"typeorm migration:create src/database/migrations/$0\"",
-    "migration:run": "pnpm build && typeorm migration:run -d dist/database/data-source.js",
-    "migration:revert": "pnpm build && typeorm migration:revert -d dist/database/data-source.js",
-    "openapi:generate": "pnpm build && node dist/openapi.js"
+    "migration:run": "tsc -p tsconfig.build.json && typeorm migration:run -d dist/database/data-source.js",
+    "migration:revert": "tsc -p tsconfig.build.json && typeorm migration:revert -d dist/database/data-source.js",
+    "openapi:generate": "pnpm build && node dist/openapi.js",
+    "seed:dev": "tsc -p tsconfig.build.json && node dist/scripts/seed-dev.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
