@@ -10,27 +10,16 @@ Luật và quy ước cho người và AI làm việc trên repo: [`CLAUDE.md`](
 ## Chạy dev
 
 ```bash
-# 1. CSDL và Redis
-docker compose -f infra/docker-compose.dev.yml up -d --wait
-
-# 2. Backend: http://localhost:4000/api/v1/health
-cd backend
-cp .env.example .env
-pnpm install
-pnpm migration:run
-pnpm start:dev
-
-# 3. Web: http://localhost:3000
-cd ../web
-cp .env.example .env.local
-pnpm install
-pnpm dev
-
-# 4. Mobile (Expo)
-cd ../mobile
-cp .env.example .env
-pnpm install
-pnpm start
+./scripts/dev.sh            # CSDL + API + web; Ctrl+C dừng API và web
+./scripts/dev.sh web        # chỉ web (http://localhost:3000)
+./scripts/dev.sh api        # CSDL + API (http://localhost:4000/api/v1, Swagger: /api/docs)
+./scripts/dev.sh db         # chỉ bật PostgreSQL + Redis
+./scripts/dev.sh stop       # tắt PostgreSQL + Redis (giữ dữ liệu)
+./scripts/dev.sh reset-db   # xoá CSDL local, tạo lại, chạy migration
+./scripts/dev.sh check      # lint, typecheck, test cho backend và web
 ```
+
+Script tự chuyển sang Node 24 (`.nvmrc`), tạo `.env` từ `.env.example` nếu chưa có, cài thư viện khi lockfile thay đổi, bật Docker và chạy migration.
+Mobile (đang hoãn, decisions T36): `cd mobile && cp .env.example .env && pnpm install && pnpm start`.
 
 Mỗi thư mục cài đặt và build độc lập; không có code dùng chung giữa web và mobile (decisions T1).
