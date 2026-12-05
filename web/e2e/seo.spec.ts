@@ -50,6 +50,12 @@ test.describe("flat URL routing", () => {
     expect(html).toContain(`${href}"`);
   });
 
+  test("province listing links down to wards that have posts", async ({ request }) => {
+    const html = await (await request.get("/mua-ban-nha-dat-ha-noi")).text();
+    expect(html).toContain("Theo phường / xã");
+    expect(html).toMatch(/href="\/mua-ban-nha-dat-ha-noi-(phuong|xa)-[a-z0-9-]+"/);
+  });
+
   test("sitemap index lists listing and post sitemaps", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     expect(xml).toContain("/sitemaps/listings.xml");

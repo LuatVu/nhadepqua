@@ -91,6 +91,24 @@ export class PostsService {
       .getOne();
   }
 
+  /** Visible posts per ward of one province, most posts first (internal links on listing pages). */
+  async wardCounts(
+    transactionType: 'SELL' | 'RENT',
+    provinceCode: string,
+    propertyType?: string,
+  ): Promise<{ wardCode: string; total: number }[]> {
+    const qb = this.visible()
+      .select('p.ward_code', 'wardCode')
+      .addSelect('count(*)::int', 'total')
+      .andWhere('p.transaction_type = :tx', { tx: transactionType })
+      .andWhere('p.province_code = :province', { province: provinceCode })
+      .groupBy('p.ward_code')
+      .orderBy('total', 'DESC')
+      .addOrderBy('p.ward_code', 'ASC');
+    if (propertyType) qb.andWhere('p.property_type = :type', { type: propertyType });
+    return qb.getRawMany<{ wardCode: string; total: number }>();
+  }
+
   /** Visible post counts for every listing combination that has at least one post. */
   async listingCounts(): Promise<ListingCountRow[]> {
     const rows: {

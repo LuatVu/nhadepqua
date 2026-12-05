@@ -30,3 +30,11 @@ export class FeaturedPostsQuery {
   @IsOptional() @IsIn(['SELL', 'RENT']) transactionType?: 'SELL' | 'RENT';
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(24) limit?: number;
 }
+
+/** GET /posts/ward-counts: visible posts per ward of one province. */
+export class WardCountsQuery {
+  @IsIn(['SELL', 'RENT']) transactionType: 'SELL' | 'RENT';
+  @IsString() @MaxLength(10) provinceCode: string;
+  /** Property type code; omit for all types */
+  @IsOptional() @IsString() @MaxLength(40) propertyType?: string;
+}

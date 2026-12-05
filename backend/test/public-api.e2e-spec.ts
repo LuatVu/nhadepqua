@@ -70,6 +70,26 @@ describe('Public API (e2e)', () => {
     await request(app.getHttpServer()).get('/api/v1/posts').query({ transactionType: 'SELL' }).expect(200);
   });
 
+  it('counts visible posts per ward of a province', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/posts/ward-counts')
+      .query({ transactionType: 'SELL', provinceCode: '01' })
+      .expect(200);
+    expect(Array.isArray(res.body.data)).toBe(true);
+    for (const row of res.body.data) {
+      expect(row).toEqual({ wardCode: expect.any(String), total: expect.any(Number) });
+    }
+    const unknown = await request(app.getHttpServer())
+      .get('/api/v1/posts/ward-counts')
+      .query({ transactionType: 'SELL', provinceCode: '99' })
+      .expect(200);
+    expect(unknown.body.data).toEqual([]);
+    await request(app.getHttpServer())
+      .get('/api/v1/posts/ward-counts')
+      .query({ provinceCode: '01' })
+      .expect(400);
+  });
+
   it('returns the hero slides list', async () => {
     const res = await request(app.getHttpServer()).get('/api/v1/hero-slides').expect(200);
     expect(Array.isArray(res.body.data)).toBe(true);

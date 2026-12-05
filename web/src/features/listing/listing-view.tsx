@@ -3,7 +3,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Pagination } from "@/components/pagination";
 import { PostGrid } from "@/components/post-card";
 import type { Schemas } from "@/lib/api/client";
-import { getPropertyTypes, getProvinces, searchPosts } from "@/lib/api/public";
+import { getPropertyTypes, getProvinces, getWardCounts, getWards, searchPosts } from "@/lib/api/public";
 import { JsonLd, absoluteUrl, breadcrumbLd } from "@/lib/seo/json-ld";
 import { listingPath, type Tx } from "@/lib/seo/listing-url";
 import {
@@ -52,6 +52,9 @@ export async function ListingView({
   const province = provinces.find((p) => p.code === listing.provinceCode);
   const typeSlug = propertyTypes.find((t) => t.code === listing.propertyType)?.slug;
   const keep = { q: params.q, priceMin: params.priceMin, priceMax: params.priceMax, sort: params.sort };
+  // Province page (no ward yet): links down to the wards that have posts.
+  const wardLinks =
+    province && !listing.wardCode ? await wardsWithPosts(tx, province.code, listing.propertyType) : [];
 
   return (
     <main className="mx-auto w-full max-w-page flex-1 px-4 py-6 sm:px-6">
@@ -138,6 +141,21 @@ export async function ListingView({
             ))}
           </ul>
         </section>
+        {wardLinks.length > 0 && province ? (
+          <section>
+            <h2 className="mb-3 text-lg font-bold">Theo phường / xã</h2>
+            <WardLinkList links={wardLinks.slice(0, WARD_LINKS_SHOWN)} tx={tx} typeSlug={typeSlug} provinceSlug={province.slug} />
+            {wardLinks.length > WARD_LINKS_SHOWN ? (
+              // Still plain links in the HTML (crawlable); <details> only folds them.
+              <details className="mt-2">
+                <summary className="inline-flex min-h-10 cursor-pointer items-center font-medium text-action-hover">
+                  Xem thêm {wardLinks.length - WARD_LINKS_SHOWN} phường / xã
+                </summary>
+                <WardLinkList links={wardLinks.slice(WARD_LINKS_SHOWN)} tx={tx} typeSlug={typeSlug} provinceSlug={province.slug} />
+              </details>
+            ) : null}
+          </section>
+        ) : null}
         {!province ? (
           <section>
             <h2 className="mb-3 text-lg font-bold">Theo tỉnh thành</h2>
@@ -154,6 +172,50 @@ export async function ListingView({
         ) : null}
       </nav>
     </main>
+  );
+}
+
+const WARD_LINKS_SHOWN = 30;
+
+type WardLink = { slug: string; fullName: string; total: number };
+
+/** Wards of a province that have posts, most posts first, with their names. */
+async function wardsWithPosts(tx: Tx, provinceCode: string, propertyType: string | null): Promise<WardLink[]> {
+  const [counts, wards] = await Promise.all([
+    getWardCounts({ transactionType: tx, provinceCode, propertyType: propertyType ?? undefined }),
+    getWards(provinceCode),
+  ]);
+  const byCode = new Map((wards ?? []).map((w) => [w.code, w]));
+  return counts.flatMap(({ wardCode, total }) => {
+    const ward = byCode.get(wardCode);
+    return ward ? [{ slug: ward.slug, fullName: ward.fullName, total }] : [];
+  });
+}
+
+function WardLinkList({
+  links,
+  tx,
+  typeSlug,
+  provinceSlug,
+}: {
+  links: WardLink[];
+  tx: Tx;
+  typeSlug?: string;
+  provinceSlug: string;
+}) {
+  return (
+    <ul className="grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+      {links.map((ward) => (
+        <li key={ward.slug}>
+          <Link
+            href={listingPath({ tx, typeSlug, provinceSlug, wardSlug: ward.slug })}
+            className="text-text-secondary hover:text-action-hover hover:underline"
+          >
+            {ward.fullName} <span className="tabular-nums">({ward.total})</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }
 

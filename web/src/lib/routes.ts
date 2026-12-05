@@ -4,6 +4,7 @@
  * A test checks this list against the folders in src/app.
  */
 export const STATIC_SEGMENTS = [
+  "api",
   "khong-tim-thay",
   "da-go",
   "sitemap.xml",

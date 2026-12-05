@@ -67,9 +67,9 @@
 
 | Mã | Use case | Nền tảng | Nguồn | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
-| UC-SEARCH-01 | Trang chủ (tin nổi bật, tỉnh/thành, dự án) | W, A | Thay đổi (web render phía server) | MVP | Dàn ý |
+| UC-SEARCH-01 | Trang chủ (tin nổi bật, tỉnh/thành, dự án). Form tìm kiếm: mua bán/cho thuê, loại, tỉnh, **phường/xã** (tải theo tỉnh qua `/api/catalog/provinces/{code}/wards` của web), từ khoá; dẫn tới URL phẳng | W, A | Thay đổi (web render phía server) | MVP | Đã làm trên web (trừ khối dự án) |
 | UC-SEARCH-02 | Tìm kiếm + bộ lọc nâng cao (giá, diện tích, loại, tỉnh, phường, phòng ngủ, hướng...). Bộ lọc là đường tìm kiếm chính. Cải thiện tiếng Việt: tìm không dấu, từ đồng nghĩa, chịu lỗi chính tả. Dùng FULLTEXT của MariaDB ở MVP; nếu không đủ, chuyển sang Meilisearch hoặc Elasticsearch (quyết định ở Q17) | W, A | Kế thừa + cải thiện | MVP | Dàn ý |
-| UC-SEARCH-03 | Trang danh sách theo URL SEO (tỉnh / phường / loại) | W | Kế thừa + sửa SEO | MVP | Dàn ý |
+| UC-SEARCH-03 | Trang danh sách theo URL SEO (tỉnh / phường / loại). Trang cấp tỉnh có khối "Theo phường / xã": link tới các phường có tin kèm số tin (`GET /posts/ward-counts`), 30 phường đầu hiện sẵn, còn lại gập trong `<details>` | W | Kế thừa + sửa SEO | MVP | Đã làm |
 | UC-SEARCH-04 | Tìm kiếm trên bản đồ / tin gần tôi | W, A | Mới | P2 | Dàn ý |
 | UC-SEARCH-05 | Gợi ý từ khoá, lịch sử tìm kiếm | W, A | Mới | P2 | Dàn ý |
 | UC-SEARCH-06 | Lưu bộ lọc + nhận cảnh báo khi có tin mới | W, A | Mới | P2 | Dàn ý |

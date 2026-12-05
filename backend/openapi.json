@@ -297,6 +297,60 @@
         ]
       }
     },
+    "/api/v1/posts/ward-counts": {
+      "get": {
+        "operationId": "PostsController_wardCounts",
+        "parameters": [
+          {
+            "name": "transactionType",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "SELL",
+                "RENT"
+              ]
+            }
+          },
+          {
+            "name": "provinceCode",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "propertyType",
+            "required": false,
+            "in": "query",
+            "description": "Property type code; omit for all types",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WardCountListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Số tin đang hiển thị theo từng phường/xã của một tỉnh",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
     "/api/v1/posts/{publicId}": {
       "get": {
         "operationId": "PostsController_detail",
@@ -765,6 +819,36 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PostSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "WardCountDto": {
+        "type": "object",
+        "properties": {
+          "wardCode": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "wardCode",
+          "total"
+        ]
+      },
+      "WardCountListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Wards with at least one visible post, most posts first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WardCountDto"
             }
           }
         },

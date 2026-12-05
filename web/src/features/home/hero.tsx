@@ -19,7 +19,7 @@ export function Hero() {
           Tin đăng chính chủ và môi giới, cập nhật mỗi ngày tại 34 tỉnh thành.
         </p>
         <div className="mt-8 max-w-5xl">
-          <Suspense fallback={<div className="h-44 rounded-md bg-surface shadow-pop md:h-36" />}>
+          <Suspense fallback={<div className="h-[29rem] rounded-md bg-surface shadow-pop md:h-60 lg:h-40" />}>
             <HeroSearch />
           </Suspense>
         </div>

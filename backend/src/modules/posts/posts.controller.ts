@@ -5,8 +5,9 @@ import {
   PostDetailResponseDto,
   PostFeaturedResponseDto,
   PostListResponseDto,
+  WardCountListResponseDto,
 } from './dto/post.dto.js';
-import { FeaturedPostsQuery, PostSearchQuery } from './dto/post-search.dto.js';
+import { FeaturedPostsQuery, PostSearchQuery, WardCountsQuery } from './dto/post-search.dto.js';
 import { PostsService } from './posts.service.js';
 
 @ApiTags('posts')
@@ -24,6 +25,15 @@ export class PostsController {
   @ApiOperation({ summary: 'Tin nổi bật cho trang chủ: VIP trước, mới đẩy trước' })
   async featured(@Query() query: FeaturedPostsQuery): Promise<PostFeaturedResponseDto> {
     return { data: await this.posts.featured(query.transactionType, query.limit) };
+  }
+
+  // Declared before ':publicId' so "ward-counts" is not read as an ID.
+  @Get('ward-counts')
+  @ApiOperation({ summary: 'Số tin đang hiển thị theo từng phường/xã của một tỉnh' })
+  async wardCounts(@Query() query: WardCountsQuery): Promise<WardCountListResponseDto> {
+    return {
+      data: await this.posts.wardCounts(query.transactionType, query.provinceCode, query.propertyType),
+    };
   }
 
   @Get(':publicId')

@@ -16,6 +16,9 @@ export type PropertyType = Schemas["PropertyTypeDto"];
 export type HeroSlide = Schemas["HeroSlideDto"];
 export type ResolveResult = Schemas["ResolveResultDto"];
 export type PostSearchParams = NonNullable<operations["PostsController_search"]["parameters"]["query"]>;
+export type Ward = Schemas["WardDto"];
+export type WardCount = Schemas["WardCountDto"];
+export type WardCountsParams = operations["PostsController_wardCounts"]["parameters"]["query"];
 
 export async function getProvinces(): Promise<Province[]> {
   "use cache";
@@ -29,6 +32,29 @@ export async function getPropertyTypes(): Promise<PropertyType[]> {
   cacheLife("hours");
   cacheTag("catalog");
   return unwrap(await api.GET("/api/v1/catalog/property-types")).data;
+}
+
+/** Wards of a province sorted by name; null when the province does not exist. */
+export async function getWards(provinceCode: string): Promise<Ward[] | null> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  try {
+    return unwrap(
+      await api.GET("/api/v1/catalog/provinces/{code}/wards", { params: { path: { code: provinceCode } } }),
+    ).data;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+/** Visible posts per ward of a province, most posts first. */
+export async function getWardCounts(query: WardCountsParams): Promise<WardCount[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("posts");
+  return unwrap(await api.GET("/api/v1/posts/ward-counts", { params: { query } })).data;
 }
 
 export async function getHeroSlides(): Promise<HeroSlide[]> {

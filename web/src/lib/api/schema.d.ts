@@ -106,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/posts/ward-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Số tin đang hiển thị theo từng phường/xã của một tỉnh */
+        get: operations["PostsController_wardCounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/posts/{publicId}": {
         parameters: {
             query?: never;
@@ -283,6 +300,14 @@ export interface components {
         };
         PostFeaturedResponseDto: {
             data: components["schemas"]["PostSummaryDto"][];
+        };
+        WardCountDto: {
+            wardCode: string;
+            total: number;
+        };
+        WardCountListResponseDto: {
+            /** @description Wards with at least one visible post, most posts first */
+            data: components["schemas"]["WardCountDto"][];
         };
         PostImageDto: {
             url: string;
@@ -538,6 +563,30 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PostFeaturedResponseDto"];
+                };
+            };
+        };
+    };
+    PostsController_wardCounts: {
+        parameters: {
+            query: {
+                transactionType: "SELL" | "RENT";
+                provinceCode: string;
+                /** @description Property type code; omit for all types */
+                propertyType?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WardCountListResponseDto"];
                 };
             };
         };

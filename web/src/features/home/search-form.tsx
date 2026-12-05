@@ -6,6 +6,8 @@ import { useId, useState } from "react";
 import type { PropertyType, Province } from "@/lib/api/public";
 import { listingPath, type Tx } from "@/lib/seo/listing-url";
 
+type WardOption = { code: string; name: string; fullName: string; slug: string };
+
 const TABS: { tx: Tx; label: string }[] = [
   { tx: "SELL", label: "Mua bán" },
   { tx: "RENT", label: "Cho thuê" },
@@ -23,11 +25,34 @@ export function SearchForm({
   const id = useId();
   const [tx, setTx] = useState<Tx>("SELL");
   const [typeSlug, setTypeSlug] = useState("");
-  const [provinceSlug, setProvinceSlug] = useState("");
+  const [provinceCode, setProvinceCode] = useState("");
+  const [wardSlug, setWardSlug] = useState("");
   const [keyword, setKeyword] = useState("");
+  // Wards per province code, loaded on demand: "loading" | "error" | list.
+  const [wardsByProvince, setWardsByProvince] = useState<Record<string, WardOption[] | "loading" | "error">>({});
+
+  const provinceSlug = provinces.find((p) => p.code === provinceCode)?.slug ?? "";
+  const wards = provinceCode ? wardsByProvince[provinceCode] : undefined;
+
+  const chooseProvince = async (code: string) => {
+    setProvinceCode(code);
+    setWardSlug("");
+    if (!code || Array.isArray(wardsByProvince[code])) return;
+    setWardsByProvince((all) => ({ ...all, [code]: "loading" }));
+    try {
+      const response = await fetch(`/api/catalog/provinces/${code}/wards`);
+      if (!response.ok) throw new Error(`wards ${response.status}`);
+      const list = ((await response.json()) as { data: WardOption[] }).data;
+      list.sort((a, b) => a.name.localeCompare(b.name, "vi"));
+      setWardsByProvince((all) => ({ ...all, [code]: list }));
+    } catch {
+      // Search still works at province level.
+      setWardsByProvince((all) => ({ ...all, [code]: "error" }));
+    }
+  };
 
   const target = () => {
-    const path = listingPath({ tx, typeSlug, provinceSlug });
+    const path = listingPath({ tx, typeSlug, provinceSlug, wardSlug });
     const q = keyword.trim();
     return q ? `${path}?q=${encodeURIComponent(q)}` : path;
   };
@@ -61,7 +86,7 @@ export function SearchForm({
           </button>
         ))}
       </div>
-      <div className="grid gap-3 md:grid-cols-[1fr_1fr_1.4fr_auto]">
+      <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1.3fr_auto]">
         <div>
           <label htmlFor={`${id}-type`} className="mb-1 block text-sm text-text-secondary">
             Loại nhà đất
@@ -81,16 +106,45 @@ export function SearchForm({
           </label>
           <select
             id={`${id}-province`}
-            value={provinceSlug}
-            onChange={(e) => setProvinceSlug(e.target.value)}
+            value={provinceCode}
+            onChange={(e) => void chooseProvince(e.target.value)}
             className={field}
           >
             <option value="">Toàn quốc</option>
             {provinces.map((p) => (
-              <option key={p.code} value={p.slug}>
+              <option key={p.code} value={p.code}>
                 {p.name}
               </option>
             ))}
+          </select>
+        </div>
+        <div>
+          <label htmlFor={`${id}-ward`} className="mb-1 block text-sm text-text-secondary">
+            Phường / xã
+          </label>
+          <select
+            id={`${id}-ward`}
+            value={wardSlug}
+            onChange={(e) => setWardSlug(e.target.value)}
+            disabled={!Array.isArray(wards)}
+            className={`${field} disabled:bg-surface-muted disabled:text-text-secondary`}
+          >
+            <option value="">
+              {!provinceCode
+                ? "Chọn tỉnh trước"
+                : wards === "loading"
+                  ? "Đang tải…"
+                  : wards === "error"
+                    ? "Không tải được danh sách"
+                    : "Tất cả phường / xã"}
+            </option>
+            {Array.isArray(wards)
+              ? wards.map((w) => (
+                  <option key={w.code} value={w.slug}>
+                    {w.fullName}
+                  </option>
+                ))
+              : null}
           </select>
         </div>
         <div>

@@ -76,3 +76,13 @@ export class PostFeaturedResponseDto {
 export class PostDetailResponseDto {
   data: PostDetailDto;
 }
+
+export class WardCountDto {
+  wardCode: string;
+  total: number;
+}
+
+export class WardCountListResponseDto {
+  /** Wards with at least one visible post, most posts first */
+  data: WardCountDto[];
+}

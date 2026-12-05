@@ -43,4 +43,18 @@ test.describe("with backend data", () => {
     await expect(page).toHaveURL(/\/cho-thue-nha-dat-ha-noi$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cho thuê nhà đất tại Hà Nội");
   });
+
+  test("search down to a ward", async ({ page }) => {
+    await page.goto("/");
+    const ward = page.getByLabel("Phường / xã");
+    await expect(ward).toBeDisabled();
+    await page.getByLabel("Tỉnh / thành phố").selectOption({ label: "Hà Nội" });
+    await expect(ward).toBeEnabled();
+    await ward.selectOption({ label: "Phường Ba Đình" });
+    await page.getByRole("button", { name: "Tìm kiếm" }).click();
+    await expect(page).toHaveURL(/\/mua-ban-nha-dat-ha-noi-phuong-ba-dinh$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "Mua bán nhà đất tại Phường Ba Đình, Hà Nội",
+    );
+  });
 });
