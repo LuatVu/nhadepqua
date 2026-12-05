@@ -1,15 +1,23 @@
+import { Public } from '@nestjs/authentication';
 import { Controller, Get, HttpStatus, Param } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AppException } from '../../common/exceptions/app.exception.js';
 import { MediaUrlService } from '../../common/media-url.service.js';
 import {
+  PostOptionsResponseDto,
   PropertyTypeListResponseDto,
   ProvinceListResponseDto,
   WardListResponseDto,
 } from './catalog.dto.js';
+import {
+  DIRECTION_LABELS,
+  FURNITURE_LABELS,
+  LEGAL_STATUS_LABELS,
+} from './catalog.labels.js';
 import { CatalogService } from './catalog.service.js';
 
 @ApiTags('catalog')
+@Public()
 @Controller('catalog')
 export class CatalogController {
   constructor(
@@ -55,5 +63,19 @@ export class CatalogController {
   async propertyTypes(): Promise<PropertyTypeListResponseDto> {
     const { propertyTypes } = await this.catalog.get();
     return { data: propertyTypes.map(({ code, slug, label }) => ({ code, slug, label })) };
+  }
+
+  /** Fixed choices of the post form (direction, furniture, legal papers). */
+  @Get('post-options')
+  postOptions(): PostOptionsResponseDto {
+    const list = (labels: Record<string, string>) =>
+      Object.entries(labels).map(([code, label]) => ({ code, label }));
+    return {
+      data: {
+        directions: list(DIRECTION_LABELS),
+        furnitures: list(FURNITURE_LABELS),
+        legalStatuses: list(LEGAL_STATUS_LABELS),
+      },
+    };
   }
 }

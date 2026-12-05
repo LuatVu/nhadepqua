@@ -1,3 +1,4 @@
+import { Public } from '@nestjs/authentication';
 import { Controller, Get, HttpStatus, Param, ParseIntPipe, Query } from '@nestjs/common';
 import { ApiNotFoundResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AppException } from '../../common/exceptions/app.exception.js';
@@ -11,6 +12,7 @@ import { FeaturedPostsQuery, PostSearchQuery, WardCountsQuery } from './dto/post
 import { PostsService } from './posts.service.js';
 
 @ApiTags('posts')
+@Public()
 @Controller('posts')
 export class PostsController {
   constructor(private readonly posts: PostsService) {}

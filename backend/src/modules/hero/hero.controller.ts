@@ -1,3 +1,4 @@
+import { Public } from '@nestjs/authentication';
 import { Controller, Get } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
@@ -7,6 +8,7 @@ import { HeroSlideListResponseDto } from './hero.dto.js';
 import { HeroSlideEntity } from './hero-slide.entity.js';
 
 @ApiTags('hero')
+@Public()
 @Controller('hero-slides')
 export class HeroController {
   constructor(

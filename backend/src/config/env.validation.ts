@@ -23,6 +23,40 @@ export const envValidationSchema = Joi.object({
   MEDIA_BASE_URL: Joi.string().uri().default('https://images.nhadepqua.com.vn/'),
   // Media uploaded by the old system (province pictures)
   LEGACY_MEDIA_BASE_URL: Joi.string().uri().default('https://images.nhadepqua.com.vn/'),
+
+  // Internal JWT access token (HS256): at least 32 bytes, e.g. `openssl rand -base64 32`
+  JWT_ACCESS_SECRET: Joi.string().min(32).required(),
+  JWT_ACCESS_TTL: Joi.string().default('15m'),
+  JWT_REFRESH_TTL: Joi.string().default('30d'),
+  JWT_REFRESH_ABSOLUTE_TTL: Joi.string().default('180d'),
+  // Encrypts provider refresh tokens kept in the DB (Apple): 32 bytes, base64
+  TOKEN_ENCRYPTION_KEY: Joi.string().base64().required(),
+
+  // Social sign-in. Empty = that provider answers PROVIDER_NOT_CONFIGURED.
+  // Comma-separated client IDs accepted as the id_token audience (web, iOS, Android).
+  GOOGLE_CLIENT_IDS: Joi.string().allow('').default(''),
+  FACEBOOK_APP_ID: Joi.string().allow('').default(''),
+  FACEBOOK_APP_SECRET: Joi.string().allow('').default(''),
+  // Services ID (web) and bundle ID (iOS), comma-separated
+  APPLE_CLIENT_IDS: Joi.string().allow('').default(''),
+  APPLE_TEAM_ID: Joi.string().allow('').default(''),
+  APPLE_KEY_ID: Joi.string().allow('').default(''),
+  // Content of the .p8 key; "\n" may be written as literal \n
+  APPLE_PRIVATE_KEY: Joi.string().allow('').default(''),
+  // Development sign-in without a provider. Never allowed in production.
+  DEV_LOGIN_ENABLED: Joi.boolean().default(false),
+
+  // Object storage (Cloudflare R2, S3 API). Public bucket served at MEDIA_BASE_URL.
+  S3_ENDPOINT: Joi.string().uri().allow('').default(''),
+  S3_REGION: Joi.string().default('auto'),
+  S3_ACCESS_KEY_ID: Joi.string().allow('').default(''),
+  S3_SECRET_ACCESS_KEY: Joi.string().allow('').default(''),
+  S3_PUBLIC_BUCKET: Joi.string().allow('').default(''),
+}).custom((env: { NODE_ENV: string; DEV_LOGIN_ENABLED: boolean }) => {
+  if (env.NODE_ENV === 'production' && env.DEV_LOGIN_ENABLED) {
+    throw new Error('DEV_LOGIN_ENABLED must be false in production');
+  }
+  return env;
 });
 
 export interface Env {
@@ -37,4 +71,22 @@ export interface Env {
   SWAGGER_ENABLED: boolean;
   MEDIA_BASE_URL: string;
   LEGACY_MEDIA_BASE_URL: string;
+  JWT_ACCESS_SECRET: string;
+  JWT_ACCESS_TTL: string;
+  JWT_REFRESH_TTL: string;
+  JWT_REFRESH_ABSOLUTE_TTL: string;
+  TOKEN_ENCRYPTION_KEY: string;
+  GOOGLE_CLIENT_IDS: string;
+  FACEBOOK_APP_ID: string;
+  FACEBOOK_APP_SECRET: string;
+  APPLE_CLIENT_IDS: string;
+  APPLE_TEAM_ID: string;
+  APPLE_KEY_ID: string;
+  APPLE_PRIVATE_KEY: string;
+  DEV_LOGIN_ENABLED: boolean;
+  S3_ENDPOINT: string;
+  S3_REGION: string;
+  S3_ACCESS_KEY_ID: string;
+  S3_SECRET_ACCESS_KEY: string;
+  S3_PUBLIC_BUCKET: string;
 }

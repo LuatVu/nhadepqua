@@ -94,6 +94,28 @@
         ]
       }
     },
+    "/api/v1/catalog/post-options": {
+      "get": {
+        "operationId": "CatalogController_postOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostOptionsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Fixed choices of the post form (direction, furniture, legal papers).",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
     "/api/v1/posts": {
       "get": {
         "operationId": "PostsController_search",
@@ -516,6 +538,871 @@
           "hero"
         ]
       }
+    },
+    "/api/v1/auth/providers": {
+      "get": {
+        "operationId": "AuthController_providers",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthProvidersResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Phương thức đăng nhập đang bật và client ID công khai của chúng",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/social": {
+      "post": {
+        "description": "Xác minh token của nhà cung cấp một lần rồi cấp token nội bộ. Email trùng tài khoản khác: 409 ACCOUNT_LINK_REQUIRED (không tự gộp).",
+        "operationId": "AuthController_social",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SocialCredentialBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Đăng nhập Google / Facebook / Apple (UC-AUTH-01..03, 05)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/dev": {
+      "post": {
+        "operationId": "AuthController_dev",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DevSignInBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Đăng nhập thử khi phát triển (DEV_LOGIN_ENABLED, không có ở production)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenPairResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Đổi refresh token lấy cặp token mới (UC-AUTH-06). Dùng lại token cũ: 401, thu hồi cả phiên",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Đăng xuất thiết bị này (UC-AUTH-07)",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/auth/logout-all": {
+      "post": {
+        "operationId": "AuthController_logoutAll",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Đăng xuất mọi thiết bị (UC-AUTH-07). Access token đã cấp còn hạn tối đa 15 phút",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "operationId": "AccountController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hồ sơ của tôi (UC-PROFILE-01)",
+        "tags": [
+          "me"
+        ]
+      },
+      "patch": {
+        "operationId": "AccountController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMeBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sửa tên hiển thị, số điện thoại liên hệ, ảnh đại diện",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "AccountController_remove",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xoá tài khoản (UC-AUTH-08): ẩn danh dữ liệu, gỡ tin, đăng xuất mọi nơi",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/identities": {
+      "get": {
+        "operationId": "AccountController_identities",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Các phương thức đăng nhập đã liên kết (UC-AUTH-05)",
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "AccountController_link",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SocialCredentialBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Liên kết thêm Google / Facebook / Apple vào tài khoản đang đăng nhập",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/identities/{provider}": {
+      "delete": {
+        "operationId": "AccountController_unlink",
+        "parameters": [
+          {
+            "name": "provider",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gỡ một phương thức đăng nhập (phải còn ít nhất một)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/uploads": {
+      "post": {
+        "operationId": "UploadsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUploadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedUploadResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xin URL tải ảnh lên (PUT trực tiếp lên kho ảnh, hạn 10 phút)",
+        "tags": [
+          "uploads"
+        ]
+      }
+    },
+    "/api/v1/uploads/{id}/complete": {
+      "post": {
+        "operationId": "UploadsController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Báo đã tải xong: server kiểm tra dung lượng, định dạng thật và kích thước ảnh",
+        "tags": [
+          "uploads"
+        ]
+      }
+    },
+    "/api/v1/me/posts": {
+      "get": {
+        "operationId": "MyPostsController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "Effective status: a published post past expiresAt counts as EXPIRED",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PUBLISHED",
+                "HIDDEN",
+                "EXPIRED"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPostListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tin của tôi, lọc theo trạng thái (UC-POST-03)",
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "MyPostsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPostDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tạo tin nháp (UC-POST-01). Đăng bằng POST /me/posts/{id}/publish",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/posts/{id}": {
+      "get": {
+        "operationId": "MyPostsController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPostDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tin của tôi để sửa",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "MyPostsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPostDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sửa nội dung tin (UC-POST-02), không đổi trạng thái, không mất phí",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "MyPostsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xoá tin (xoá mềm, trang tin trả 410)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/posts/{id}/publish": {
+      "post": {
+        "operationId": "MyPostsController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPostDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Đăng tin nháp (BR-01): trừ 1 lượt tin thường. Hết lượt: 402 INSUFFICIENT_BALANCE, tin vẫn là nháp",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/posts/{id}/hide": {
+      "post": {
+        "operationId": "MyPostsController_hide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPostDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ẩn tin đang hiển thị (UC-POST-04), thời hạn vẫn tính",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/posts/{id}/show": {
+      "post": {
+        "operationId": "MyPostsController_show",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPostDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hiện lại tin đã ẩn (hết hạn trong lúc ẩn thì thành tin hết hạn)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/quota": {
+      "get": {
+        "operationId": "MyPostsController_quota",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lượt đăng tin còn lại theo gói (gói miễn phí: 5 tin thường mỗi tháng)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/favorites": {
+      "get": {
+        "operationId": "FavoritesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tin đã lưu còn hiển thị, mới lưu trước (UC-LISTING-04)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/favorites/ids": {
+      "get": {
+        "operationId": "FavoritesController_ids",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FavoriteIdsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ID công khai của mọi tin đã lưu (đánh dấu trái tim trên danh sách)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/favorites/{publicId}": {
+      "put": {
+        "operationId": "FavoritesController_add",
+        "parameters": [
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lưu tin (gọi lại không sao)",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "FavoritesController_remove",
+        "parameters": [
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bỏ lưu tin",
+        "tags": [
+          "me"
+        ]
+      }
     }
   },
   "info": {
@@ -646,6 +1533,60 @@
             "items": {
               "$ref": "#/components/schemas/PropertyTypeDto"
             }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "OptionDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label"
+        ]
+      },
+      "PostOptionsDto": {
+        "type": "object",
+        "properties": {
+          "directions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionDto"
+            }
+          },
+          "furnitures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionDto"
+            }
+          },
+          "legalStatuses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionDto"
+            }
+          }
+        },
+        "required": [
+          "directions",
+          "furnitures",
+          "legalStatuses"
+        ]
+      },
+      "PostOptionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PostOptionsDto"
           }
         },
         "required": [
@@ -1153,8 +2094,8 @@
           "kind": {
             "type": "string",
             "enum": [
-              "listing",
               "post",
+              "listing",
               "redirect",
               "gone",
               "not_found"
@@ -1290,6 +2231,913 @@
         "required": [
           "data"
         ]
+      },
+      "AuthProvidersDto": {
+        "type": "object",
+        "properties": {
+          "googleClientId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Web OAuth client ID, null when Google sign-in is off"
+          },
+          "facebookAppId": {
+            "type": "string",
+            "nullable": true
+          },
+          "appleClientId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Services ID for Sign in with Apple JS"
+          },
+          "devLogin": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "googleClientId",
+          "facebookAppId",
+          "appleClientId",
+          "devLogin"
+        ]
+      },
+      "AuthProvidersResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AuthProvidersDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SocialCredentialBody": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "enum": [
+              "GOOGLE",
+              "FACEBOOK",
+              "APPLE"
+            ],
+            "type": "string"
+          },
+          "token": {
+            "type": "string",
+            "description": "Google/Apple: id_token. Facebook: user access token.",
+            "minLength": 10,
+            "maxLength": 8192
+          },
+          "authorizationCode": {
+            "type": "string",
+            "description": "Apple: authorization code, exchanged for a refresh token (revoked on deletion)",
+            "maxLength": 2048
+          },
+          "displayName": {
+            "type": "string",
+            "description": "Apple sends the name to the client once, at first sign-in",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "provider",
+          "token"
+        ]
+      },
+      "MeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "null when no provider gave a verified email"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Contact phone shown on new posts by default"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "displayName",
+          "email",
+          "phone",
+          "avatarUrl",
+          "createdAt"
+        ]
+      },
+      "SignInDto": {
+        "type": "object",
+        "properties": {
+          "user": {
+            "$ref": "#/components/schemas/MeDto"
+          },
+          "isNewUser": {
+            "type": "boolean"
+          },
+          "accessToken": {
+            "type": "string",
+            "description": "Bearer token for the API"
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "Seconds until accessToken expires"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Single use: POST /auth/refresh returns a new pair"
+          }
+        },
+        "required": [
+          "user",
+          "isNewUser",
+          "accessToken",
+          "expiresIn",
+          "refreshToken"
+        ]
+      },
+      "SignInResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SignInDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "DevSignInBody": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 200,
+            "format": "email"
+          },
+          "displayName": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "email"
+        ]
+      },
+      "RefreshBody": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 512
+          }
+        },
+        "required": [
+          "refreshToken"
+        ]
+      },
+      "TokenPairDto": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string",
+            "description": "Bearer token for the API"
+          },
+          "expiresIn": {
+            "type": "number",
+            "description": "Seconds until accessToken expires"
+          },
+          "refreshToken": {
+            "type": "string",
+            "description": "Single use: POST /auth/refresh returns a new pair"
+          }
+        },
+        "required": [
+          "accessToken",
+          "expiresIn",
+          "refreshToken"
+        ]
+      },
+      "TokenPairResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TokenPairDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MeResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MeDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "UpdateMeBody": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "avatarUploadId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Upload id (purpose AVATAR) completed with POST /uploads/:id/complete",
+            "format": "uuid"
+          }
+        }
+      },
+      "IdentityDto": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "description": "GOOGLE | FACEBOOK | APPLE | DEV"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "description": "Email the provider gave (may be an Apple relay address)"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "provider",
+          "email",
+          "createdAt",
+          "lastUsedAt"
+        ]
+      },
+      "IdentityListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IdentityDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateUploadBody": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "POST_IMAGE",
+              "AVATAR"
+            ]
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "image/jpeg, image/png or image/webp (SVG is never accepted)",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp"
+            ]
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "Bytes, at most 10 MB",
+            "minimum": 1,
+            "maximum": 10485760
+          }
+        },
+        "required": [
+          "purpose",
+          "mimeType",
+          "sizeBytes"
+        ]
+      },
+      "CreatedUploadDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "description": "PUT the file here, with the Content-Type header below, before expiresAt"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "uploadUrl",
+          "headers",
+          "expiresAt"
+        ]
+      },
+      "CreatedUploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CreatedUploadDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "UploadDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "width",
+          "height"
+        ]
+      },
+      "UploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UploadDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MyPostSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string",
+            "description": "Public page (only reachable while PUBLISHED or EXPIRED)"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "description": "Effective status: DRAFT, PUBLISHED, HIDDEN or EXPIRED",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeLabelDto"
+              }
+            ]
+          },
+          "transactionType": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "propertyType": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true
+          },
+          "areaM2": {
+            "type": "number"
+          },
+          "province": {
+            "$ref": "#/components/schemas/PlaceRefDto"
+          },
+          "ward": {
+            "$ref": "#/components/schemas/PlaceRefDto"
+          },
+          "vipLevel": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "imageCount": {
+            "type": "number"
+          },
+          "favoriteCount": {
+            "type": "number"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "publicId",
+          "path",
+          "title",
+          "status",
+          "transactionType",
+          "propertyType",
+          "price",
+          "areaM2",
+          "province",
+          "ward",
+          "vipLevel",
+          "coverImageUrl",
+          "imageCount",
+          "favoriteCount",
+          "publishedAt",
+          "expiresAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "MyPostCountsDto": {
+        "type": "object",
+        "properties": {
+          "DRAFT": {
+            "type": "number"
+          },
+          "PUBLISHED": {
+            "type": "number"
+          },
+          "HIDDEN": {
+            "type": "number"
+          },
+          "EXPIRED": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "DRAFT",
+          "PUBLISHED",
+          "HIDDEN",
+          "EXPIRED"
+        ]
+      },
+      "MyPostListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyPostSummaryDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          },
+          "counts": {
+            "description": "Posts per effective status, for the tabs",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MyPostCountsDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "data",
+          "meta",
+          "counts"
+        ]
+      },
+      "PostBody": {
+        "type": "object",
+        "properties": {
+          "transactionType": {
+            "enum": [
+              "SELL",
+              "RENT"
+            ],
+            "type": "string"
+          },
+          "propertyType": {
+            "type": "string",
+            "description": "Property type code, e.g. CHCC",
+            "maxLength": 40
+          },
+          "title": {
+            "type": "string",
+            "minLength": 15,
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "minLength": 30,
+            "maxLength": 5000
+          },
+          "price": {
+            "type": "number",
+            "nullable": true,
+            "description": "VND (per month when RENT); null = negotiable",
+            "minimum": 0,
+            "maximum": 1000000000000000
+          },
+          "areaM2": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000000
+          },
+          "bedrooms": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100
+          },
+          "bathrooms": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100
+          },
+          "floors": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 200
+          },
+          "frontageM": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "roadWidthM": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "direction": {
+            "type": "string",
+            "nullable": true,
+            "description": "GET /catalog/post-options",
+            "enum": [
+              "DONG",
+              "TAY",
+              "NAM",
+              "BAC",
+              "DONG_BAC",
+              "TAY_BAC",
+              "DONG_NAM",
+              "TAY_NAM"
+            ]
+          },
+          "furniture": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "DAY_DU",
+              "CO_BAN",
+              "KHONG_NOI_THAT"
+            ]
+          },
+          "legalStatus": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "SO_DO_SO_HONG",
+              "HOP_DONG_MUA_BAN",
+              "DANG_CHO_SO",
+              "KHAC"
+            ]
+          },
+          "provinceCode": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "wardCode": {
+            "type": "string",
+            "description": "Must belong to provinceCode",
+            "maxLength": 10
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "description": "Street and house number, shown on the post",
+            "maxLength": 200
+          },
+          "contactName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "imageUploadIds": {
+            "description": "Completed POST_IMAGE uploads, in display order; the first is the cover",
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "transactionType",
+          "propertyType",
+          "title",
+          "description",
+          "areaM2",
+          "provinceCode",
+          "wardCode",
+          "contactName",
+          "contactPhone"
+        ]
+      },
+      "MyPostImageDto": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "nullable": true,
+            "description": "null for images that did not come through /uploads: sending the form again drops them"
+          },
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "uploadId",
+          "url",
+          "width",
+          "height"
+        ]
+      },
+      "MyPostDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "transactionType": {
+            "type": "string"
+          },
+          "propertyType": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number",
+            "nullable": true
+          },
+          "areaM2": {
+            "type": "number"
+          },
+          "bedrooms": {
+            "type": "number",
+            "nullable": true
+          },
+          "bathrooms": {
+            "type": "number",
+            "nullable": true
+          },
+          "floors": {
+            "type": "number",
+            "nullable": true
+          },
+          "frontageM": {
+            "type": "number",
+            "nullable": true
+          },
+          "roadWidthM": {
+            "type": "number",
+            "nullable": true
+          },
+          "direction": {
+            "type": "string",
+            "nullable": true
+          },
+          "furniture": {
+            "type": "string",
+            "nullable": true
+          },
+          "legalStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "provinceCode": {
+            "type": "string"
+          },
+          "wardCode": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactName": {
+            "type": "string"
+          },
+          "contactPhone": {
+            "type": "string"
+          },
+          "vipLevel": {
+            "type": "string"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyPostImageDto"
+            }
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "publicId",
+          "path",
+          "status",
+          "transactionType",
+          "propertyType",
+          "title",
+          "description",
+          "price",
+          "areaM2",
+          "bedrooms",
+          "bathrooms",
+          "floors",
+          "frontageM",
+          "roadWidthM",
+          "direction",
+          "furniture",
+          "legalStatus",
+          "provinceCode",
+          "wardCode",
+          "address",
+          "contactName",
+          "contactPhone",
+          "vipLevel",
+          "images",
+          "publishedAt",
+          "expiresAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "MyPostDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MyPostDetailDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "QuotaBalanceDto": {
+        "type": "object",
+        "properties": {
+          "packageCode": {
+            "type": "string"
+          },
+          "packageName": {
+            "type": "string"
+          },
+          "isFree": {
+            "type": "boolean"
+          },
+          "vipLevel": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "remaining": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "Free package: end of this calendar month (Vietnam time)"
+          }
+        },
+        "required": [
+          "packageCode",
+          "packageName",
+          "isFree",
+          "vipLevel",
+          "remaining",
+          "total",
+          "expiresAt"
+        ]
+      },
+      "QuotaResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotaBalanceDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "FavoriteIdsResponseDto": {
+        "type": "object",
+        "properties": {}
       }
     }
   }

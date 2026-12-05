@@ -11,6 +11,6 @@ import { PostsService } from './posts.service.js';
   imports: [TypeOrmModule.forFeature([PostEntity, PostImageEntity]), CatalogModule],
   controllers: [PostsController],
   providers: [PostsService, PostsMapper, MediaUrlService],
-  exports: [PostsService],
+  exports: [PostsService, PostsMapper],
 })
 export class PostsModule {}

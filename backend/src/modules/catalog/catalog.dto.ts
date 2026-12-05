@@ -32,3 +32,18 @@ export class WardListResponseDto {
 export class PropertyTypeListResponseDto {
   data: PropertyTypeDto[];
 }
+
+export class OptionDto {
+  code: string;
+  label: string;
+}
+
+export class PostOptionsDto {
+  directions: OptionDto[];
+  furnitures: OptionDto[];
+  legalStatuses: OptionDto[];
+}
+
+export class PostOptionsResponseDto {
+  data: PostOptionsDto;
+}

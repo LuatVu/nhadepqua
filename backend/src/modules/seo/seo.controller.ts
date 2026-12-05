@@ -1,3 +1,4 @@
+import { Public } from '@nestjs/authentication';
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
@@ -10,6 +11,7 @@ import {
 import { SeoService } from './seo.service.js';
 
 @ApiTags('seo')
+@Public()
 @Controller('seo')
 export class SeoController {
   constructor(private readonly seo: SeoService) {}
