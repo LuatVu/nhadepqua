@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Roboto } from "next/font/google";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { FavoritesProvider } from "@/features/favorites/favorites-provider";
 import "./globals.css";
 
 const roboto = Roboto({
@@ -27,9 +28,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi" className={`${roboto.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <SiteHeader />
-        {children}
-        <SiteFooter />
+        <FavoritesProvider>
+          <SiteHeader />
+          {children}
+          <SiteFooter />
+        </FavoritesProvider>
       </body>
     </html>
   );

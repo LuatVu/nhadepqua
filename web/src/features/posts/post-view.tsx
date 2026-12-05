@@ -1,6 +1,7 @@
 import { CircleAlert, MapPin, Phone } from "lucide-react";
 import Image from "next/image";
 import { Breadcrumbs } from "@/components/breadcrumbs";
+import { FavoriteButton } from "@/features/favorites/favorite-button";
 import { VipBadge } from "@/components/vip-badge";
 import { getPropertyTypes, type PostDetail } from "@/lib/api/public";
 import { formatArea, formatDate, formatPrice } from "@/lib/format/price";
@@ -167,6 +168,11 @@ export async function PostView({ post }: { post: PostDetail }) {
               <Phone size={20} aria-hidden="true" />
               Gọi {post.contactPhone}
             </a>
+            {post.status === "PUBLISHED" ? (
+              <div className="mt-3 [&>button]:w-full [&>button]:justify-center">
+                <FavoriteButton publicId={post.publicId} variant="inline" />
+              </div>
+            ) : null}
           </div>
         </aside>
       </div>

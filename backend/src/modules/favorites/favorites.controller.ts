@@ -1,21 +1,10 @@
 import { Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Put, Query } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Max, Min } from 'class-validator';
 import { PostListResponseDto } from '../posts/dto/post.dto.js';
 import type { UserEntity } from '../users/user.entities.js';
+import { FavoriteIdsResponseDto, FavoritesQuery } from './dto/favorites.dto.js';
 import { FavoritesService } from './favorites.service.js';
-
-export class FavoritesQuery {
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) page?: number;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(50) pageSize?: number;
-}
-
-export class FavoriteIdsResponseDto {
-  /** Public IDs of saved posts */
-  data: number[];
-}
 
 const publicIdPipe = new ParseIntPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND });
 

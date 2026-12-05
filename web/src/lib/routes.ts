@@ -11,7 +11,19 @@ export const STATIC_SEGMENTS = [
   "sitemaps",
   "robots.txt",
   "favicon.ico",
+  "dang-nhap",
+  "tai-khoan",
+  "dang-tin",
+  "quan-ly-tin",
+  "tin-da-luu",
 ] as const;
+
+/** Pages of the signed-in user: proxy.ts refreshes the session or sends to /dang-nhap. */
+export const SIGNED_IN_SEGMENTS = ["tai-khoan", "dang-tin", "quan-ly-tin", "tin-da-luu"] as const;
+
+export function isSignedInSegment(segment: string): boolean {
+  return (SIGNED_IN_SEGMENTS as readonly string[]).includes(segment);
+}
 
 /** Prefixes owned by flat listing/object URLs (seo.md "Tiền tố dành riêng"). */
 export const RESERVED_PREFIXES = [

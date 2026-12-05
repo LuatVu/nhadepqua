@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@n
 import { ConfigService } from '@nestjs/config';
 import { CurrentUser, Public } from '@nestjs/authentication';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
+import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { AppException } from '../../common/exceptions/app.exception.js';
 import { AppThrottlerGuard } from '../../common/throttle.guard.js';
 import type { Env } from '../../config/env.validation.js';
@@ -64,6 +64,8 @@ export class AuthController {
   @Public()
   @Post('dev')
   @HttpCode(200)
+  // Development only (refused in production); tests sign in many times from one IP.
+  @SkipThrottle()
   @ApiOperation({ summary: 'Đăng nhập thử khi phát triển (DEV_LOGIN_ENABLED, không có ở production)' })
   async dev(@Body() body: DevSignInBody): Promise<SignInResponseDto> {
     if (!this.config.get('DEV_LOGIN_ENABLED') || this.config.get('NODE_ENV') === 'production') {

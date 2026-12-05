@@ -3,13 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import type { PostSummary } from "@/lib/api/public";
 import { formatArea, formatDate, formatPrice } from "@/lib/format/price";
+import { FavoriteButton } from "@/features/favorites/favorite-button";
 import { VipBadge } from "./vip-badge";
 
 /** Listing card (ui.md "Thẻ tin đăng"): the whole card is one link to the detail page. */
 export function PostCard({ post, priority = false }: { post: PostSummary; priority?: boolean }) {
   const unit = post.transactionType.code === "RENT" ? "month" : "total";
   return (
-    <article className="overflow-hidden rounded-md border border-border bg-surface shadow-card">
+    <article className="relative overflow-hidden rounded-md border border-border bg-surface shadow-card">
       <Link href={post.path} className="group flex h-full flex-col">
         <div className="relative aspect-[4/3] bg-surface-muted">
           {post.coverImageUrl ? (
@@ -61,6 +62,10 @@ export function PostCard({ post, priority = false }: { post: PostSummary; priori
           </p>
         </div>
       </Link>
+      {/* Outside the link: a button inside an <a> is not valid. */}
+      <div className="absolute right-2 top-2">
+        <FavoriteButton publicId={post.publicId} />
+      </div>
     </article>
   );
 }

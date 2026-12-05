@@ -103,7 +103,8 @@ export class SeoService {
     // Only posts exist so far; md/da/mg/dn/tk pages come with their modules.
     if (code !== 'pr') return { kind: 'not_found' };
     const post = await this.posts.findPublicEntity(publicId);
-    if (!post) return { kind: 'not_found' };
+    // Deleted by its owner: gone for good (410). Hidden or draft: may come back (404).
+    if (!post) return (await this.posts.isDeleted(publicId)) ? { kind: 'gone' } : { kind: 'not_found' };
     const canonicalPath = postPath(post);
     if (slug !== post.slug) return { kind: 'redirect', location: canonicalPath, statusCode: 301 };
     return { kind: 'post', canonicalPath, post: { publicId: post.publicId, status: post.status } };

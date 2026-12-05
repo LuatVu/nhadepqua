@@ -52,3 +52,10 @@ NestJS 12 (ESM: import nội bộ có đuôi `.js`), TypeORM 1.x, Vitest, oxlint
 - Migration chạy từ bản build (`dist/`), nên `migration:run` / `migration:revert` tự biên dịch trước bằng `tsc` (không xoá `dist/`, an toàn khi API đang watch).
 - `pnpm seed:dev` (hoặc `./scripts/dev.sh seed`): dữ liệu demo cho máy dev (150 tin, ảnh hero mẫu); chạy lại thay tin demo, giữ ảnh hero đã sửa; từ chối chạy khi `NODE_ENV=production`. Biên dịch bằng `tsc` (không xoá `dist/`), chạy được khi API đang watch.
 - `pnpm build` xoá `dist/`: nếu `scripts/dev.sh` đang chạy API ở chế độ watch, sửa một file trong `src/` để nó build lại.
+
+## Đăng nhập, quyền (đợt 2)
+- `@nestjs/authentication` chạy guard toàn cục: endpoint công khai phải có `@Public()`. Người dùng hiện tại: `@CurrentUser() user: UserEntity` (nạp lại mỗi request, tài khoản khoá/xoá bị từ chối ngay).
+- Tài nguyên của người dùng: điều kiện `user_id` nằm trong câu truy vấn; không phải của mình thì 404.
+- Lượt gói chỉ đổi qua `PackagesService.consume()` (khoá dòng user, idempotency key), trong transaction của thao tác nghiệp vụ.
+- Endpoint nhạy cảm dùng `@UseGuards(AppThrottlerGuard)` + `@Throttle(...)`.
+- Test: `test/app.ts` có `devSignIn()`; kho refresh token có test hợp đồng của thư viện (`test/refresh-token-store.e2e-spec.ts`).

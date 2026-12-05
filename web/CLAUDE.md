@@ -31,6 +31,7 @@ src/
 - Không chọn giao diện mobile/desktop bằng JavaScript; responsive bằng CSS.
 - Gọi backend bằng client sinh từ OpenAPI. Không viết tay types của API, không gọi `fetch` thô rải rác.
 - Token: cookie `httpOnly`; client component không đọc token.
+- Trang cần đăng nhập nằm trong `app/(account)/` (noindex), thêm segment vào `SIGNED_IN_SEGMENTS` trong `src/lib/routes.ts`; `proxy.ts` lo làm mới token. Dữ liệu đọc ở server qua `src/lib/api/me.ts` + `withSession()`; client component gọi `bff` (`src/lib/api/bff.ts`, typed, đi qua `/api/bff`). Sau khi đổi trạng thái tin, BFF làm mới cache công khai (T41, T44).
 - Không tính phí, quyền, trạng thái ở web. Hiển thị theo dữ liệu backend trả về (ví dụ backend trả `bumpFee`, web chỉ hiển thị).
 - Một form dùng chung cho tạo và sửa (ví dụ tin đăng), không tách hai bản mobile/desktop.
 - Trang công khai mới: skill `seo-page`.

@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/post-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fixed choices of the post form (direction, furniture, legal papers). */
+        get: operations["CatalogController_postOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/posts": {
         parameters: {
             query?: never;
@@ -225,6 +242,356 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phương thức đăng nhập đang bật và client ID công khai của chúng */
+        get: operations["AuthController_providers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/social": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đăng nhập Google / Facebook / Apple (UC-AUTH-01..03, 05)
+         * @description Xác minh token của nhà cung cấp một lần rồi cấp token nội bộ. Email trùng tài khoản khác: 409 ACCOUNT_LINK_REQUIRED (không tự gộp).
+         */
+        post: operations["AuthController_social"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/dev": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đăng nhập thử khi phát triển (DEV_LOGIN_ENABLED, không có ở production) */
+        post: operations["AuthController_dev"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đổi refresh token lấy cặp token mới (UC-AUTH-06). Dùng lại token cũ: 401, thu hồi cả phiên */
+        post: operations["AuthController_refresh"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đăng xuất thiết bị này (UC-AUTH-07) */
+        post: operations["AuthController_logout"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đăng xuất mọi thiết bị (UC-AUTH-07). Access token đã cấp còn hạn tối đa 15 phút */
+        post: operations["AuthController_logoutAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hồ sơ của tôi (UC-PROFILE-01) */
+        get: operations["AccountController_me"];
+        put?: never;
+        post?: never;
+        /** Xoá tài khoản (UC-AUTH-08): ẩn danh dữ liệu, gỡ tin, đăng xuất mọi nơi */
+        delete: operations["AccountController_remove"];
+        options?: never;
+        head?: never;
+        /** Sửa tên hiển thị, số điện thoại liên hệ, ảnh đại diện */
+        patch: operations["AccountController_update"];
+        trace?: never;
+    };
+    "/api/v1/me/identities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Các phương thức đăng nhập đã liên kết (UC-AUTH-05) */
+        get: operations["AccountController_identities"];
+        put?: never;
+        /** Liên kết thêm Google / Facebook / Apple vào tài khoản đang đăng nhập */
+        post: operations["AccountController_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/identities/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Gỡ một phương thức đăng nhập (phải còn ít nhất một) */
+        delete: operations["AccountController_unlink"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Xin URL tải ảnh lên (PUT trực tiếp lên kho ảnh, hạn 10 phút) */
+        post: operations["UploadsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Báo đã tải xong: server kiểm tra dung lượng, định dạng thật và kích thước ảnh */
+        post: operations["UploadsController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tin của tôi, lọc theo trạng thái (UC-POST-03) */
+        get: operations["MyPostsController_list"];
+        put?: never;
+        /** Tạo tin nháp (UC-POST-01). Đăng bằng POST /me/posts/{id}/publish */
+        post: operations["MyPostsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/posts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tin của tôi để sửa */
+        get: operations["MyPostsController_detail"];
+        /** Sửa nội dung tin (UC-POST-02), không đổi trạng thái, không mất phí */
+        put: operations["MyPostsController_update"];
+        post?: never;
+        /** Xoá tin (xoá mềm, trang tin trả 410) */
+        delete: operations["MyPostsController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/posts/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đăng tin nháp (BR-01): trừ 1 lượt tin thường. Hết lượt: 402 INSUFFICIENT_BALANCE, tin vẫn là nháp */
+        post: operations["MyPostsController_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/posts/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ẩn tin đang hiển thị (UC-POST-04), thời hạn vẫn tính */
+        post: operations["MyPostsController_hide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/posts/{id}/show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hiện lại tin đã ẩn (hết hạn trong lúc ẩn thì thành tin hết hạn) */
+        post: operations["MyPostsController_show"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/quota": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lượt đăng tin còn lại theo gói (gói miễn phí: 5 tin thường mỗi tháng) */
+        get: operations["MyPostsController_quota"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tin đã lưu còn hiển thị, mới lưu trước (UC-LISTING-04) */
+        get: operations["FavoritesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/favorites/ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ID công khai của mọi tin đã lưu (đánh dấu trái tim trên danh sách) */
+        get: operations["FavoritesController_ids"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/favorites/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Lưu tin (gọi lại không sao) */
+        put: operations["FavoritesController_add"];
+        post?: never;
+        /** Bỏ lưu tin */
+        delete: operations["FavoritesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -257,6 +624,18 @@ export interface components {
         };
         PropertyTypeListResponseDto: {
             data: components["schemas"]["PropertyTypeDto"][];
+        };
+        OptionDto: {
+            code: string;
+            label: string;
+        };
+        PostOptionsDto: {
+            directions: components["schemas"]["OptionDto"][];
+            furnitures: components["schemas"]["OptionDto"][];
+            legalStatuses: components["schemas"]["OptionDto"][];
+        };
+        PostOptionsResponseDto: {
+            data: components["schemas"]["PostOptionsDto"];
         };
         CodeLabelDto: {
             code: string;
@@ -379,7 +758,7 @@ export interface components {
         };
         ResolveResultDto: {
             /** @enum {string} */
-            kind: "listing" | "post" | "redirect" | "gone" | "not_found";
+            kind: "post" | "listing" | "redirect" | "gone" | "not_found";
             canonicalPath?: string;
             listing?: components["schemas"]["ResolvedListingDto"];
             post?: components["schemas"]["ResolvedPostDto"];
@@ -413,6 +792,251 @@ export interface components {
         };
         HeroSlideListResponseDto: {
             data: components["schemas"]["HeroSlideDto"][];
+        };
+        AuthProvidersDto: {
+            /** @description Web OAuth client ID, null when Google sign-in is off */
+            googleClientId: string | null;
+            facebookAppId: string | null;
+            /** @description Services ID for Sign in with Apple JS */
+            appleClientId: string | null;
+            devLogin: boolean;
+        };
+        AuthProvidersResponseDto: {
+            data: components["schemas"]["AuthProvidersDto"];
+        };
+        SocialCredentialBody: {
+            /** @enum {string} */
+            provider: "GOOGLE" | "FACEBOOK" | "APPLE";
+            /** @description Google/Apple: id_token. Facebook: user access token. */
+            token: string;
+            /** @description Apple: authorization code, exchanged for a refresh token (revoked on deletion) */
+            authorizationCode?: string;
+            /** @description Apple sends the name to the client once, at first sign-in */
+            displayName?: string;
+        };
+        MeDto: {
+            id: string;
+            displayName: string;
+            /** @description null when no provider gave a verified email */
+            email: string | null;
+            /** @description Contact phone shown on new posts by default */
+            phone: string | null;
+            avatarUrl: string | null;
+            createdAt: string;
+        };
+        SignInDto: {
+            user: components["schemas"]["MeDto"];
+            isNewUser: boolean;
+            /** @description Bearer token for the API */
+            accessToken: string;
+            /** @description Seconds until accessToken expires */
+            expiresIn: number;
+            /** @description Single use: POST /auth/refresh returns a new pair */
+            refreshToken: string;
+        };
+        SignInResponseDto: {
+            data: components["schemas"]["SignInDto"];
+        };
+        DevSignInBody: {
+            /** Format: email */
+            email: string;
+            displayName?: string;
+        };
+        RefreshBody: {
+            refreshToken: string;
+        };
+        TokenPairDto: {
+            /** @description Bearer token for the API */
+            accessToken: string;
+            /** @description Seconds until accessToken expires */
+            expiresIn: number;
+            /** @description Single use: POST /auth/refresh returns a new pair */
+            refreshToken: string;
+        };
+        TokenPairResponseDto: {
+            data: components["schemas"]["TokenPairDto"];
+        };
+        MeResponseDto: {
+            data: components["schemas"]["MeDto"];
+        };
+        UpdateMeBody: {
+            displayName?: string;
+            phone?: string | null;
+            /**
+             * Format: uuid
+             * @description Upload id (purpose AVATAR) completed with POST /uploads/:id/complete
+             */
+            avatarUploadId?: string | null;
+        };
+        IdentityDto: {
+            /** @description GOOGLE | FACEBOOK | APPLE | DEV */
+            provider: string;
+            /** @description Email the provider gave (may be an Apple relay address) */
+            email: string | null;
+            createdAt: string;
+            lastUsedAt: string | null;
+        };
+        IdentityListResponseDto: {
+            data: components["schemas"]["IdentityDto"][];
+        };
+        CreateUploadBody: {
+            /** @enum {string} */
+            purpose: "POST_IMAGE" | "AVATAR";
+            /**
+             * @description image/jpeg, image/png or image/webp (SVG is never accepted)
+             * @enum {string}
+             */
+            mimeType: "image/jpeg" | "image/png" | "image/webp";
+            /** @description Bytes, at most 10 MB */
+            sizeBytes: number;
+        };
+        CreatedUploadDto: {
+            id: string;
+            /** @description PUT the file here, with the Content-Type header below, before expiresAt */
+            uploadUrl: string;
+            headers: {
+                [key: string]: string;
+            };
+            expiresAt: string;
+        };
+        CreatedUploadResponseDto: {
+            data: components["schemas"]["CreatedUploadDto"];
+        };
+        UploadDto: {
+            id: string;
+            url: string;
+            width: number;
+            height: number;
+        };
+        UploadResponseDto: {
+            data: components["schemas"]["UploadDto"];
+        };
+        MyPostSummaryDto: {
+            id: string;
+            publicId: number;
+            /** @description Public page (only reachable while PUBLISHED or EXPIRED) */
+            path: string;
+            title: string;
+            /** @description Effective status: DRAFT, PUBLISHED, HIDDEN or EXPIRED */
+            status: components["schemas"]["CodeLabelDto"];
+            transactionType: components["schemas"]["CodeLabelDto"];
+            propertyType: components["schemas"]["CodeLabelDto"];
+            price: number | null;
+            areaM2: number;
+            province: components["schemas"]["PlaceRefDto"];
+            ward: components["schemas"]["PlaceRefDto"];
+            vipLevel: components["schemas"]["CodeLabelDto"];
+            coverImageUrl: string | null;
+            imageCount: number;
+            favoriteCount: number;
+            publishedAt: string | null;
+            expiresAt: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        MyPostCountsDto: {
+            DRAFT: number;
+            PUBLISHED: number;
+            HIDDEN: number;
+            EXPIRED: number;
+        };
+        MyPostListResponseDto: {
+            data: components["schemas"]["MyPostSummaryDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+            /** @description Posts per effective status, for the tabs */
+            counts: components["schemas"]["MyPostCountsDto"];
+        };
+        PostBody: {
+            /** @enum {string} */
+            transactionType: "SELL" | "RENT";
+            /** @description Property type code, e.g. CHCC */
+            propertyType: string;
+            title: string;
+            description: string;
+            /** @description VND (per month when RENT); null = negotiable */
+            price?: number | null;
+            areaM2: number;
+            bedrooms?: number | null;
+            bathrooms?: number | null;
+            floors?: number | null;
+            frontageM?: number | null;
+            roadWidthM?: number | null;
+            /**
+             * @description GET /catalog/post-options
+             * @enum {string|null}
+             */
+            direction?: "DONG" | "TAY" | "NAM" | "BAC" | "DONG_BAC" | "TAY_BAC" | "DONG_NAM" | "TAY_NAM" | null;
+            /** @enum {string|null} */
+            furniture?: "DAY_DU" | "CO_BAN" | "KHONG_NOI_THAT" | null;
+            /** @enum {string|null} */
+            legalStatus?: "SO_DO_SO_HONG" | "HOP_DONG_MUA_BAN" | "DANG_CHO_SO" | "KHAC" | null;
+            provinceCode: string;
+            /** @description Must belong to provinceCode */
+            wardCode: string;
+            /** @description Street and house number, shown on the post */
+            address?: string | null;
+            contactName: string;
+            contactPhone: string;
+            /** @description Completed POST_IMAGE uploads, in display order; the first is the cover */
+            imageUploadIds?: string[];
+        };
+        MyPostImageDto: {
+            /** @description null for images that did not come through /uploads: sending the form again drops them */
+            uploadId: string | null;
+            url: string;
+            width: number | null;
+            height: number | null;
+        };
+        MyPostDetailDto: {
+            id: string;
+            publicId: number;
+            path: string;
+            status: components["schemas"]["CodeLabelDto"];
+            transactionType: string;
+            propertyType: string;
+            title: string;
+            description: string;
+            price: number | null;
+            areaM2: number;
+            bedrooms: number | null;
+            bathrooms: number | null;
+            floors: number | null;
+            frontageM: number | null;
+            roadWidthM: number | null;
+            direction: string | null;
+            furniture: string | null;
+            legalStatus: string | null;
+            provinceCode: string;
+            wardCode: string;
+            address: string | null;
+            contactName: string;
+            contactPhone: string;
+            vipLevel: string;
+            images: components["schemas"]["MyPostImageDto"][];
+            publishedAt: string | null;
+            expiresAt: string | null;
+            createdAt: string;
+            updatedAt: string;
+        };
+        MyPostDetailResponseDto: {
+            data: components["schemas"]["MyPostDetailDto"];
+        };
+        QuotaBalanceDto: {
+            packageCode: string;
+            packageName: string;
+            isFree: boolean;
+            vipLevel: components["schemas"]["CodeLabelDto"];
+            remaining: number;
+            total: number;
+            /** @description Free package: end of this calendar month (Vietnam time) */
+            expiresAt: string;
+        };
+        QuotaResponseDto: {
+            data: components["schemas"]["QuotaBalanceDto"][];
+        };
+        FavoriteIdsResponseDto: {
+            /** @description Public IDs of saved posts */
+            data: number[];
         };
     };
     responses: never;
@@ -503,6 +1127,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PropertyTypeListResponseDto"];
+                };
+            };
+        };
+    };
+    CatalogController_postOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostOptionsResponseDto"];
                 };
             };
         };
@@ -716,6 +1359,571 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HeroSlideListResponseDto"];
                 };
+            };
+        };
+    };
+    AuthController_providers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuthProvidersResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_social: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SocialCredentialBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_dev: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DevSignInBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SignInResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_refresh: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenPairResponseDto"];
+                };
+            };
+        };
+    };
+    AuthController_logout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_logoutAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AccountController_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AccountController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMeBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_identities: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityListResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_link: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SocialCredentialBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityListResponseDto"];
+                };
+            };
+        };
+    };
+    AccountController_unlink: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IdentityListResponseDto"];
+                };
+            };
+        };
+    };
+    UploadsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUploadBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedUploadResponseDto"];
+                };
+            };
+        };
+    };
+    UploadsController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadResponseDto"];
+                };
+            };
+        };
+    };
+    MyPostsController_list: {
+        parameters: {
+            query?: {
+                /** @description Effective status: a published post past expiresAt counts as EXPIRED */
+                status?: "DRAFT" | "PUBLISHED" | "HIDDEN" | "EXPIRED";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPostListResponseDto"];
+                };
+            };
+        };
+    };
+    MyPostsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPostDetailResponseDto"];
+                };
+            };
+        };
+    };
+    MyPostsController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPostDetailResponseDto"];
+                };
+            };
+        };
+    };
+    MyPostsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPostDetailResponseDto"];
+                };
+            };
+        };
+    };
+    MyPostsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyPostsController_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPostDetailResponseDto"];
+                };
+            };
+        };
+    };
+    MyPostsController_hide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPostDetailResponseDto"];
+                };
+            };
+        };
+    };
+    MyPostsController_show: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPostDetailResponseDto"];
+                };
+            };
+        };
+    };
+    MyPostsController_quota: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotaResponseDto"];
+                };
+            };
+        };
+    };
+    FavoritesController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostListResponseDto"];
+                };
+            };
+        };
+    };
+    FavoritesController_ids: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FavoriteIdsResponseDto"];
+                };
+            };
+        };
+    };
+    FavoritesController_add: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    FavoritesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

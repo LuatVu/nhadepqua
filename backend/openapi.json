@@ -1297,7 +1297,28 @@
     "/api/v1/me/favorites": {
       "get": {
         "operationId": "FavoritesController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -3137,7 +3158,18 @@
       },
       "FavoriteIdsResponseDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "data": {
+            "description": "Public IDs of saved posts",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
       }
     }
   }

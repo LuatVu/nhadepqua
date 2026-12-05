@@ -154,8 +154,13 @@ describe('Account and own posts (e2e)', () => {
       .expect(200);
     expect(edited.body.data).toMatchObject({ status: { code: 'PUBLISHED' }, path: `/ban-gap-can-ho-2-phong-ngu-view-ho-ba-dinh-pr${publicId}` });
 
+    // Hidden: may come back, so 404; deleted: gone for good, 410 (seo.md).
+    await http.post(`/api/v1/me/posts/${id}/hide`).set(as(owner.accessToken)).expect(200);
+    const path = edited.body.data.path;
+    expect((await http.get('/api/v1/seo/resolve').query({ path })).body.data.kind).toBe('not_found');
     await http.delete(`/api/v1/me/posts/${id}`).set(as(owner.accessToken)).expect(204);
     await http.get(`/api/v1/posts/${publicId}`).expect(404);
+    expect((await http.get('/api/v1/seo/resolve').query({ path })).body.data.kind).toBe('gone');
     await http.get(`/api/v1/me/posts/${id}`).set(as(owner.accessToken)).expect(404);
   });
 

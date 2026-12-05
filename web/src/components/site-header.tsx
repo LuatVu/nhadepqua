@@ -1,5 +1,7 @@
 import Image from "next/image";
+import { PencilLine } from "lucide-react";
 import Link from "next/link";
+import { UserMenu } from "@/features/auth/user-menu";
 
 const NAV = [
   { href: "/mua-ban-nha-dat", label: "Mua bán" },
@@ -33,6 +35,16 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
+        <div className="ml-auto flex items-center gap-2">
+          <UserMenu />
+          <Link
+            href="/dang-tin"
+            className="inline-flex min-h-11 items-center gap-2 rounded-sm bg-action px-4 font-medium text-surface hover:bg-action-hover"
+          >
+            <PencilLine size={20} aria-hidden="true" />
+            Đăng tin
+          </Link>
+        </div>
       </div>
     </header>
   );

@@ -1,14 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { apiOrigin } from "@/lib/api/client";
-import { isStaticSegment } from "@/lib/routes";
-import { ResolveCache, type Resolution } from "@/lib/seo/resolve-cache";
+import { clientIp } from "@/lib/auth/client-ip";
+import { ACCESS_COOKIE, REFRESH_COOKIE, clearSession, writeSession } from "@/lib/auth/cookies";
+import { refreshSession } from "@/lib/auth/refresh";
+import { isSignedInSegment, isStaticSegment } from "@/lib/routes";
+import { sharedResolveCache, type Resolution } from "@/lib/seo/resolve-cache";
 
 /*
  * Decides the HTTP status of public root paths before rendering (seo.md "Thứ tự xử lý").
  * With Cache Components the page streams with status 200 before its data is known, so
  * 301 / 404 / 410 must be chosen here from the backend resolver.
  */
-const cache = new ResolveCache();
+const cache = sharedResolveCache();
 
 /** This server itself, without going back out through Cloudflare/Caddy. */
 const selfOrigin = () => `http://127.0.0.1:${process.env.PORT ?? "3000"}`;
@@ -55,9 +58,33 @@ async function load(path: string): Promise<Resolution> {
   return ((await response.json()) as { data: Resolution }).data;
 }
 
+/**
+ * Signed-in pages: renew an expired access token with the refresh cookie before the page
+ * renders (a page cannot set cookies once it streams), else go to the sign-in page.
+ */
+async function signedIn(request: NextRequest): Promise<NextResponse> {
+  if (request.cookies.has(ACCESS_COOKIE)) return NextResponse.next();
+  const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
+  const tokens = refreshToken ? await refreshSession(refreshToken, clientIp(request.headers)) : null;
+  if (!tokens) {
+    const login = new URL("/dang-nhap", request.url);
+    login.searchParams.set("next", `${request.nextUrl.pathname}${request.nextUrl.search}`);
+    const response = NextResponse.redirect(login);
+    clearSession(response.cookies);
+    return response;
+  }
+  // The page reads the new token from the request; the browser stores it from the response.
+  request.cookies.set(ACCESS_COOKIE, tokens.accessToken);
+  request.cookies.set(REFRESH_COOKIE, tokens.refreshToken);
+  const response = NextResponse.next({ request: { headers: request.headers } });
+  writeSession(response.cookies, tokens);
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const first = pathname.split("/")[1] ?? "";
+  if (isSignedInSegment(first)) return signedIn(request);
   if (pathname === "/" || isStaticSegment(first)) return NextResponse.next();
 
   let result: Resolution;

@@ -98,3 +98,22 @@ export async function resolvePath(path: string): Promise<ResolveResult> {
   cacheTag("seo-resolve");
   return unwrap(await api.GET("/api/v1/seo/resolve", { params: { query: { path } } })).data;
 }
+
+export type PostOptions = Schemas["PostOptionsDto"];
+export type AuthProviders = Schemas["AuthProvidersDto"];
+
+/** Fixed choices of the post form (direction, furniture, legal papers). */
+export async function getPostOptions(): Promise<PostOptions> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  return unwrap(await api.GET("/api/v1/catalog/post-options")).data;
+}
+
+/** Sign-in methods switched on in the API, with their public client IDs. */
+export async function getAuthProviders(): Promise<AuthProviders> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("auth-providers");
+  return unwrap(await api.GET("/api/v1/auth/providers")).data;
+}

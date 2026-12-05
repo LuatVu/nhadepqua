@@ -70,6 +70,14 @@ export class PostsService {
     return rows.map((row) => this.mapper.summary(row, snapshot));
   }
 
+  /** A post its owner deleted (soft delete, BR-07). */
+  async isDeleted(publicId: number): Promise<boolean> {
+    return this.posts
+      .createQueryBuilder('p')
+      .where('p.public_id = :publicId AND p.deleted_at IS NOT NULL', { publicId })
+      .getExists();
+  }
+
   /** Published or expired post (expired pages stay visible with noindex); null otherwise. */
   async findPublic(publicId: number): Promise<PostDetailDto | null> {
     const post = await this.findPublicEntity(publicId);
