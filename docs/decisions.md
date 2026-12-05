@@ -35,8 +35,9 @@ Quyết định sản phẩm (Q1, Q2, ...) nằm trong use case ở `docs/produc
 | T28 | Job và hàng đợi | Tiến trình `worker` riêng (cùng code NestJS), BullMQ trên Redis, khoá phân tán | Đã chốt | Thay cho T17 |
 | T29 | Gọi API từ web | Trình duyệt → route handler Next.js (cookie httpOnly) → `api` qua mạng nội bộ; mobile gọi thẳng `api.nhadepqua.com.vn` | Đã chốt | |
 | T30 | CI/CD | GitHub Actions → GHCR → SSH + docker compose; bí mật SOPS + age (như dự án cũ); migration chạy trước khi cập nhật `api` | Đã chốt | |
-| T31 | Sao lưu | WAL + bản đầy đủ hằng ngày sang bucket R2 riêng; thử khôi phục hằng tháng | Đã chốt | |
+| T31 | Sao lưu | WAL + bản đầy đủ hằng ngày sang bucket R2 riêng; thử khôi phục hằng tháng | Đã chốt | **Đã làm:** bản đầy đủ hằng ngày (`infra/db/backup.sh`). **Chưa làm:** lưu WAL liên tục, cần trước khi có giao dịch tiền thật |
 | T32 | CDN, DNS | Cloudflare (DNS, TLS, CDN, WAF), ảnh trên R2 qua `images.nhadepqua.com.vn` | Đã chốt | A2 |
 | T33 | Giám sát | Hoãn. Tối thiểu: healthcheck, tự khởi động lại, email khi sao lưu lỗi. Sau này: Sentry + uptime + cảnh báo tài nguyên | Hoãn | A5 |
 | T34 | Email giao dịch | Google Workspace (SMTP relay hoặc Gmail API) qua `MailService`; SPF/DKIM/DMARC; không dùng cho email hàng loạt | Đã chốt | A3 |
 | T35 | Staging | Chưa có; thử trên máy dev và CI với DB sạch trước khi deploy | Hoãn | A4 |
+| T36 | Thứ tự triển khai | **Web trước, app sau.** Khung `mobile/` giữ nguyên, chưa phát triển tính năng; nghiên cứu Expo/EAS và phát hành app sau | Hoãn (app) | Use case có nền tảng A làm phần web trước |

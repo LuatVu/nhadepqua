@@ -99,6 +99,7 @@ Mỗi dịch vụ có healthcheck; Compose giới hạn RAM/CPU để `web` (SSR
 - Postgres: lưu WAL liên tục + bản sao lưu đầy đủ hằng ngày (pgBackRest hoặc WAL-G) sang **bucket R2 riêng cho backup** (khác tài khoản/khoá với bucket ảnh nếu có thể). Giữ 7 bản hằng ngày, 4 bản hằng tuần, 6 bản hằng tháng.
 - **Thử khôi phục mỗi tháng** trên một máy tạm; sao lưu chưa từng khôi phục thử coi như chưa có.
 - Mục tiêu: mất tối đa khoảng 5 phút dữ liệu (RPO), khôi phục trong khoảng 2 giờ (RTO).
+- **Hiện trạng (2026-12-05):** mới có bản đầy đủ hằng ngày (`infra/db/backup.sh`), nên tạm thời có thể mất tối đa khoảng 24 giờ dữ liệu. Lưu WAL liên tục phải xong trước khi nhận thanh toán thật. Cách cài đặt và khôi phục: `infra/README.md`.
 - Redis không cần sao lưu (dữ liệu tạm). Ảnh trên R2 bật versioning hoặc lifecycle để tránh xoá nhầm.
 
 ## 8. Bảo mật hạ tầng

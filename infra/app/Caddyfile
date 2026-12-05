@@ -1,0 +1,44 @@
+# Reverse proxy on VPS-APP (decisions T26). Traffic arrives only through Cloudflare (T32).
+# CLOUDFLARE_IPS comes from cloudflare-ips.env (refresh with update-cloudflare-ips.sh).
+# certs/: Cloudflare Origin CA certificate for nhadepqua.com.vn and *.nhadepqua.com.vn
+# (Cloudflare SSL/TLS mode: Full (strict)).
+{
+	servers {
+		trusted_proxies static {$CLOUDFLARE_IPS}
+		client_ip_headers CF-Connecting-IP
+	}
+}
+
+(common) {
+	tls /etc/caddy/certs/origin.pem /etc/caddy/certs/origin-key.pem
+
+	# Refuse anything that did not come through Cloudflare (Docker-published ports bypass ufw).
+	@not_cloudflare not remote_ip {$CLOUDFLARE_IPS}
+	abort @not_cloudflare
+
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+nhadepqua.com.vn {
+	import common
+	reverse_proxy web:3000
+}
+
+www.nhadepqua.com.vn {
+	import common
+	redir https://nhadepqua.com.vn{uri} permanent
+}
+
+api.nhadepqua.com.vn {
+	import common
+	# Admin API is only reachable from the web server over the internal network (docs/architecture.md section 5).
+	@admin path /api/v1/admin /api/v1/admin/*
+	respond @admin 404
+	reverse_proxy api:4000
+}

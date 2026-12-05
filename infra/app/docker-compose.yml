@@ -1,0 +1,71 @@
+# VPS-APP: caddy + web + api + redis (docs/architecture.md, decisions T25, T26).
+# Run through deploy.sh, which passes --env-file .env --env-file .tags.env.
+# The worker service is added when the first background job exists (decisions T28).
+name: nhadepqua
+
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    env_file:
+      - cloudflare-ips.env
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/etc/caddy/certs:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      web:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+
+  web:
+    image: ghcr.io/${GHCR_OWNER}/nhadepqua-web:${WEB_TAG:-latest}
+    restart: unless-stopped
+    environment:
+      API_INTERNAL_URL: http://api:4000/api/v1
+    mem_limit: 1g
+    cpus: 1.5
+
+  api:
+    image: ghcr.io/${GHCR_OWNER}/nhadepqua-backend:${API_TAG:-latest}
+    restart: unless-stopped
+    environment: &api-env
+      NODE_ENV: production
+      PORT: "4000"
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT:-5432}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_APP_USER}
+      DB_PASSWORD: ${DB_APP_PASSWORD}
+      DB_SSL: ${DB_SSL:-false}
+      SWAGGER_ENABLED: "false"
+    mem_limit: 1g
+    cpus: 1.5
+
+  # One-off: database migrations with the migrator user (deploy.sh runs it before updating api)
+  migrate:
+    image: ghcr.io/${GHCR_OWNER}/nhadepqua-backend:${API_TAG:-latest}
+    profiles: ["tools"]
+    environment:
+      <<: *api-env
+      DB_USER: ${DB_MIGRATOR_USER}
+      DB_PASSWORD: ${DB_MIGRATOR_PASSWORD}
+    command: ["node", "node_modules/typeorm/cli.js", "migration:run", "-d", "dist/database/data-source.js"]
+
+  redis:
+    image: redis:7
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD}"]
+    volumes:
+      - redis_data:/data
+    mem_limit: 512m
+
+volumes:
+  caddy_data:
+  caddy_config:
+  redis_data:

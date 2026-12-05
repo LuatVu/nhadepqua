@@ -1,5 +1,7 @@
 # mobile: React Native (Expo)
 
+**Trạng thái: hoãn phát triển (decisions T36: làm web trước).** Khung đã khởi tạo và chạy được; chưa làm tính năng.
+
 Bổ sung cho `../CLAUDE.md`. Đọc thêm `../docs/conventions/security.md`, `payments.md`.
 
 ## Vai trò

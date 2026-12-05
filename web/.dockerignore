@@ -1,0 +1,14 @@
+node_modules
+.next
+test-results
+playwright-report
+blob-report
+coverage
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+AGENTS.md
+CLAUDE.md
+Dockerfile
+.dockerignore

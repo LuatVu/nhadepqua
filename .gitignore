@@ -35,3 +35,9 @@ Thumbs.db
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Encrypted env files (SOPS) are committed
+!.env.enc
+# Server-side deploy state and TLS material
+.tags.env
+infra/app/certs/

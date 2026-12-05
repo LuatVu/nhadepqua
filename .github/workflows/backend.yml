@@ -1,0 +1,135 @@
+name: backend
+
+# Check every change; on the productive branch also build the image and deploy (decisions T30).
+on:
+  push:
+    branches: [productive]
+    paths:
+      - "backend/**"
+      - "infra/app/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: nhadepqua
+          POSTGRES_USER: nhadepqua
+          POSTGRES_PASSWORD: nhadepqua_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nhadepqua -d nhadepqua"
+          --health-interval 5s --health-timeout 3s --health-retries 20
+    env:
+      NODE_ENV: test
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      DB_NAME: nhadepqua
+      DB_USER: nhadepqua
+      DB_PASSWORD: nhadepqua_ci
+      DB_SSL: "false"
+      SWAGGER_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: backend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Migrations apply on an empty database
+        run: pnpm migration:run
+      - run: pnpm test:e2e
+      - name: Migrations are reversible
+        run: |
+          pnpm migration:revert
+          pnpm migration:revert
+          pnpm migration:run
+
+  image:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: owner
+        run: echo "name=${GITHUB_REPOSITORY_OWNER,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: backend
+          push: true
+          tags: |
+            ghcr.io/${{ steps.owner.outputs.name }}/nhadepqua-backend:${{ github.sha }}
+            ghcr.io/${{ steps.owner.outputs.name }}/nhadepqua-backend:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+  deploy:
+    needs: image
+    # Skipped until the VPS is set up and the DEPLOY_DIR variable exists (infra/README.md)
+    if: vars.DEPLOY_DIR != ''
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy deploy files to VPS-APP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.VPS_APP_HOST }}
+          username: ${{ secrets.VPS_APP_USER }}
+          key: ${{ secrets.VPS_APP_SSH_KEY }}
+          source: "infra/app/docker-compose.yml,infra/app/Caddyfile,infra/app/cloudflare-ips.env,infra/app/deploy.sh,infra/app/update-cloudflare-ips.sh,infra/app/.env.enc"
+          target: ${{ vars.DEPLOY_DIR }}
+          strip_components: 1
+      - name: Migrate and deploy api
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          SOPS_AGE_KEY: ${{ secrets.SOPS_AGE_KEY }}
+          GHCR_USER: ${{ secrets.GHCR_USER }}
+          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+          IMAGE_TAG: ${{ needs.image.outputs.tag }}
+        with:
+          host: ${{ secrets.VPS_APP_HOST }}
+          username: ${{ secrets.VPS_APP_USER }}
+          key: ${{ secrets.VPS_APP_SSH_KEY }}
+          envs: SOPS_AGE_KEY,GHCR_USER,GHCR_READ_TOKEN,IMAGE_TAG
+          script: |
+            set -e
+            cd "${{ vars.DEPLOY_DIR }}/app"
+            ./deploy.sh api "$IMAGE_TAG"

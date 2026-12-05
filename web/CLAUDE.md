@@ -46,7 +46,10 @@ src/
 Next.js 16 (App Router, `cacheComponents`), React 19, Tailwind CSS 4, TypeScript. **Đọc `AGENTS.md`** (do Next.js sinh): API có thay đổi so với các bản trước, tra tài liệu đi kèm trong `node_modules/next/dist/docs/` trước khi viết code.
 
 ## Lệnh
-- `pnpm install` · `pnpm dev` · `pnpm build` · `pnpm start`
+- `pnpm install` · `pnpm dev` · `pnpm build` · `pnpm start` (chạy bản standalone giống Docker; cần `pnpm build` trước)
 - `pnpm lint` · `pnpm typecheck` (chạy `next typegen` rồi `tsc`)
-- Chưa có: `pnpm test`, `pnpm test:e2e` (Playwright), `pnpm api:generate`; thêm khi làm use case đầu tiên.
+- `pnpm test`: Vitest + Testing Library (file `src/**/*.test.tsx`). Server Component async không test được bằng Vitest: dùng e2e.
+- `pnpm test:e2e`: Playwright (thư mục `e2e/`), tự build và chạy bản standalone, test cả giao diện desktop và mobile. Lần đầu: `pnpm exec playwright install chromium`.
+- Chưa có: `pnpm api:generate`; thêm khi làm use case đầu tiên.
+- Docker image: `web/Dockerfile` (build trên CI, deploy bằng `infra/app/deploy.sh`).
 - Biến môi trường: `.env.example` → `.env.local`.

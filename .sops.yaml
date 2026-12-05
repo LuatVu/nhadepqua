@@ -1,0 +1,10 @@
+# SOPS encryption rules (decisions T30). Replace the placeholder with your age PUBLIC key
+# (the line "public key: age1..." printed by age-keygen). The private key goes to the
+# GitHub secret SOPS_AGE_KEY and to your password manager, never into the repo.
+#
+# Encrypt (from the repo root):
+#   sops --encrypt --input-type dotenv --output-type dotenv infra/app/.env > infra/app/.env.enc
+#   sops --encrypt --input-type dotenv --output-type dotenv infra/db/.env  > infra/db/.env.enc
+creation_rules:
+  - path_regex: infra/(app|db)/\.env$
+    age: age1REPLACE_WITH_YOUR_AGE_PUBLIC_KEY
