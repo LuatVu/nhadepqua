@@ -4,7 +4,7 @@ Nền tảng bất động sản nhadepqua.com.vn v2: web (Next.js), app iOS/And
 Luật và quy ước cho người và AI làm việc trên repo: [`CLAUDE.md`](CLAUDE.md). Nghiệp vụ: [`docs/product/USE_CASES_V2.md`](docs/product/USE_CASES_V2.md).
 
 ## Yêu cầu
-- Node.js 22+, pnpm 10
+- Node.js 24 LTS (`nvm use` đọc `.nvmrc`), pnpm 10
 - Docker (PostgreSQL, Redis cho dev)
 
 ## Chạy dev

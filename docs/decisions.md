@@ -6,7 +6,7 @@ Quyết định sản phẩm (Q1, Q2, ...) nằm trong use case ở `docs/produc
 | # | Hạng mục | Quyết định | Trạng thái | Ghi chú |
 |---|---|---|---|---|
 | T1 | Cấu trúc repo | Một repo, thư mục riêng `backend/`, `web/`, `mobile/`, `infra/`, `docs/`; không chia sẻ code giữa web và mobile | Đã chốt | Q1 |
-| T2 | Backend | NestJS (TypeScript), Node.js 22 LTS | Đã chốt | |
+| T2 | Backend | NestJS (TypeScript), Node.js 24 LTS | Đã chốt | Chuyển từ Node 22 (hết hỗ trợ 4/2027) ngày 2026-12-05; áp dụng cho cả web, mobile, Docker, CI |
 | T3 | CSDL | PostgreSQL, full-text search bằng `tsvector` + GIN, `unaccent`, `pg_trgm` | Đã chốt | Q17 |
 | T4 | Web | Next.js App Router | Đã chốt | |
 | T5 | Mobile | React Native với Expo (dev builds, EAS Build/Submit) | Đã chốt | |

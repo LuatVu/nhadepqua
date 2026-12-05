@@ -58,7 +58,7 @@ Các luật này rút ra từ lỗi thật của hệ thống cũ. Không đư�
 
 ## Công cụ chung
 
-- Node.js 22 LTS, **pnpm** (mỗi thư mục cài riêng, không dùng workspace chia sẻ code).
+- Node.js 24 LTS (`.nvmrc`; chạy `nvm use` trong repo), **pnpm** (mỗi thư mục cài riêng, không dùng workspace chia sẻ code).
 - TypeScript `strict: true` ở cả ba thư mục.
 - ESLint + Prettier. Không tắt lint khi build.
 - Múi giờ: lưu UTC (`timestamptz`), hiển thị `Asia/Ho_Chi_Minh`.
