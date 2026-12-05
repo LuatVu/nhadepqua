@@ -16,6 +16,7 @@ Theme đã chốt: **theo theme của dự án cũ** (`real-estate-site/app/glob
 - Kích thước hiển thị tối thiểu: rộng 120 px. Chừa khoảng trống quanh logo ít nhất bằng chiều cao chữ "N".
 - Không đổi màu, kéo giãn, thêm hiệu ứng cho logo.
 - Icon VIP: `docs/brand/VipDiamond.svg`, `VipGold.svg`, `VipSilver.svg`, `VipNormal.svg` (giữ nguyên từ dự án cũ).
+- Favicon: chữ **Q** trắng trên nền tròn xanh `#003E9C`, `docs/brand/favicon.ico` (giữ nguyên từ dự án cũ, 9 kích thước 16–256 px). Trên web đặt tại `web/src/app/favicon.ico` (Next.js tự thêm thẻ `<link rel="icon">`).
 
 ## 3. Màu
 
