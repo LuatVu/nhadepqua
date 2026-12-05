@@ -35,7 +35,7 @@ async function EditForm({ params, searchParams }: PageProps<"/quan-ly-tin/[id]">
   const initialMessage = query["het-luot"]
     ? {
         tone: "error" as const,
-        text: "Tin đã được lưu nháp vì bạn đã dùng hết lượt đăng tin miễn phí của tháng này. Bạn có thể đăng khi sang tháng mới.",
+        text: "Tin đã được lưu nháp: đã hết lượt đăng tin miễn phí tháng này và số dư ví không đủ. Hãy nạp tiền hoặc mua gói, rồi đăng ở Quản lý tin.",
       }
     : query["chua-dang"]
       ? { tone: "error" as const, text: "Tin đã được lưu nháp nhưng chưa đăng được. Vui lòng thử đăng lại." }

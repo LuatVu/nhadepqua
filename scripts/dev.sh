@@ -15,6 +15,9 @@
 #   ./scripts/dev.sh db-stop       stop PostgreSQL + Redis (data is kept)
 #   ./scripts/dev.sh reset-db      delete the local database, recreate it and run migrations
 #   ./scripts/dev.sh seed          load demo posts and sample hero slides (backend pnpm seed:dev)
+# Scheduled jobs (top-up expiry, package renewal, promo expiry):
+#   ./scripts/dev.sh worker        run the job worker in this terminal (needs the API built: up/api)
+#   ./scripts/dev.sh job <name>    run one job now, e.g. payments.expire-topups
 #   ./scripts/dev.sh check         lint, typecheck and tests for backend and web
 set -euo pipefail
 
@@ -281,6 +284,10 @@ case "$cmd" in
   seed)     use_node; ensure_env backend .env; ensure_deps backend; db_up; migrate
             (cd "$ROOT/backend" && pnpm seed:dev); bold "Demo data loaded." ;;
   check)    use_node; ensure_deps backend; ensure_deps web; db_up; migrate; check ;;
-  -h|--help|help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//' ;;
+  worker)   use_node; prepare_api; [[ -f "$ROOT/backend/dist/worker.js" ]] || (cd "$ROOT/backend" && pnpm build)
+            (cd "$ROOT/backend" && pnpm start:worker) ;;
+  job)      use_node; ensure_env backend .env; ensure_deps backend; db_up
+            (cd "$ROOT/backend" && pnpm job "${2:-}") ;;
+  -h|--help|help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//' ;;
   *)        fail "Unknown command: $cmd (see ./scripts/dev.sh help)" ;;
 esac

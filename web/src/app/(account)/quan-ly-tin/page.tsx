@@ -6,7 +6,11 @@ import { Notice, buttonPrimary } from "@/components/form";
 import { Pagination } from "@/components/pagination";
 import { PostActions } from "@/features/my-posts/post-actions";
 import { STATUS_TABS, tabFor, type PostStatus } from "@/features/my-posts/status-tabs";
-import { getMyPosts, getQuota, type MyPostSummary } from "@/lib/api/me";
+import { VipBadge } from "@/components/vip-badge";
+import type { Pricing } from "@/features/billing/pricing";
+import { getMyPosts, getQuota, getWallet, type MyPostSummary } from "@/lib/api/me";
+import { getPostFees } from "@/lib/api/public";
+import { formatVnd } from "@/lib/format/money";
 import { withSession } from "@/lib/auth/session";
 import { formatArea, formatDate, formatPrice } from "@/lib/format/price";
 
@@ -34,10 +38,21 @@ async function MyPosts({ searchParams }: Pick<PageProps<"/quan-ly-tin">, "search
   const query = await searchParams;
   const tab = tabFor(query["trang-thai"]);
   const page = Math.max(1, Number(query.trang) || 1);
-  const [list, quota] = await withSession("/quan-ly-tin", (token) =>
-    Promise.all([getMyPosts(token, { status: tab.status, page, pageSize: PAGE_SIZE }), getQuota(token)]),
-  );
+  const [[list, quota, wallet], fees] = await Promise.all([
+    withSession("/quan-ly-tin", (token) =>
+      Promise.all([getMyPosts(token, { status: tab.status, page, pageSize: PAGE_SIZE }), getQuota(token), getWallet(token)]),
+    ),
+    getPostFees(),
+  ]);
+  const pricing: Pricing = {
+    fees,
+    quota,
+    spendable: wallet.spendable,
+    mainBalance: wallet.mainBalance,
+    isFrozen: wallet.isFrozen,
+  };
   const free = quota.find((q) => q.isFree && q.vipLevel.code === "NORMAL");
+  const paidQuota = quota.filter((q) => !q.isFree && q.remaining > 0);
   const hrefFor = (slug: string, p = 1) => {
     const params = new URLSearchParams();
     if (slug) params.set("trang-thai", slug);
@@ -56,6 +71,23 @@ async function MyPosts({ searchParams }: Pick<PageProps<"/quan-ly-tin">, "search
           {" "}(làm mới ngày 1 hằng tháng).
         </p>
       ) : null}
+      <p className="text-text-secondary">
+        Số dư ví: <strong className="tabular-nums text-text">{formatVnd(wallet.spendable)}</strong>
+        {paidQuota.length ? (
+          <>
+            {" · Lượt gói: "}
+            {paidQuota.map((q) => `${q.remaining} ${q.vipLevel.label}`).join(", ")}
+          </>
+        ) : null}
+        {" · "}
+        <Link href="/vi-tien" className="text-action-hover underline">
+          Nạp tiền
+        </Link>
+        {" · "}
+        <Link href="/goi-dang-tin" className="text-action-hover underline">
+          Mua gói
+        </Link>
+      </p>
       <nav aria-label="Lọc theo trạng thái" className="-mx-4 overflow-x-auto px-4">
         <ul className="flex gap-2">
           {STATUS_TABS.map((t) => (
@@ -84,7 +116,7 @@ async function MyPosts({ searchParams }: Pick<PageProps<"/quan-ly-tin">, "search
       ) : (
         <ul className="flex flex-col gap-3">
           {list.data.map((post) => (
-            <MyPostRow key={post.id} post={post} />
+            <MyPostRow key={post.id} post={post} pricing={pricing} />
           ))}
         </ul>
       )}
@@ -100,7 +132,7 @@ const STATUS_STYLE: Record<PostStatus, string> = {
   EXPIRED: "bg-danger-soft text-danger",
 };
 
-function MyPostRow({ post }: { post: MyPostSummary }) {
+function MyPostRow({ post, pricing }: { post: MyPostSummary; pricing: Pricing }) {
   const status = post.status.code as PostStatus;
   const isPublic = status === "PUBLISHED" || status === "EXPIRED";
   return (
@@ -115,6 +147,7 @@ function MyPostRow({ post }: { post: MyPostSummary }) {
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className={`rounded-full px-2.5 py-0.5 text-caption font-bold ${STATUS_STYLE[status]}`}>{post.status.label}</span>
+          <VipBadge level={post.vipLevel} />
           <span className="text-sm text-text-secondary">Mã tin {post.publicId}</span>
         </div>
         <h2 className="font-medium">
@@ -139,7 +172,7 @@ function MyPostRow({ post }: { post: MyPostSummary }) {
           {` · ${post.imageCount} ảnh · ${post.favoriteCount} lượt lưu`}
         </p>
         <div className="mt-1">
-          <PostActions id={post.id} status={status} title={post.title} />
+          <PostActions id={post.id} status={status} title={post.title} vipLevel={post.vipLevel.code} pricing={pricing} />
         </div>
       </div>
     </li>

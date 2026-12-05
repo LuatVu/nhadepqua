@@ -481,8 +481,59 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Đăng tin nháp (BR-01): trừ 1 lượt tin thường. Hết lượt: 402 INSUFFICIENT_BALANCE, tin vẫn là nháp */
+        /** Đăng tin nháp ở cấp VIP đã chọn (BR-01): lượt gói miễn phí → lượt gói trả phí cùng cấp → ví (khuyến mãi trước). Không đủ: 402 INSUFFICIENT_BALANCE, tin vẫn là nháp */
         post: operations["MyPostsController_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/posts/{id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gia hạn tin (UC-POST-06): cộng thêm số ngày của phí gia hạn; lượt gói cùng cấp trước, rồi tới ví */
+        post: operations["MyPostsController_renew"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/posts/{id}/bump": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đẩy tin lên đầu danh sách (UC-POST-05), trừ phí đẩy tin từ ví */
+        post: operations["MyPostsController_bump"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/posts/{id}/vip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đổi cấp VIP tới hết hạn tin (UC-POST-07): nâng trả phí nâng cấp của cấp mới từ ví, hạ miễn phí, không hoàn tiền */
+        post: operations["MyPostsController_changeVip"];
         delete?: never;
         options?: never;
         head?: never;
@@ -587,6 +638,177 @@ export interface paths {
         post?: never;
         /** Bỏ lưu tin */
         delete: operations["FavoritesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách gói, lượt mỗi tháng và giá từng kỳ hạn (UC-PACKAGE-01) */
+        get: operations["PackagesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/fees/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Biểu phí đăng tin, gia hạn, đẩy tin, nâng VIP theo cấp tin (đang áp dụng) */
+        get: operations["PackagesController_postFees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gói đã mua và gói tự gia hạn của tôi */
+        get: operations["PackagesController_mine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/packages/purchases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mua gói bằng số dư ví (UC-PACKAGE-02/03). Giá do server tính; thiếu tiền: 402 INSUFFICIENT_BALANCE */
+        post: operations["PackagesController_purchase"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/subscriptions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tắt tự gia hạn; gói vẫn dùng được tới hết kỳ */
+        post: operations["PackagesController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/subscriptions/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Bật lại tự gia hạn khi kỳ hiện tại chưa hết */
+        post: operations["PackagesController_resume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/wallet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Số dư ví chính và khuyến mãi (UC-WALLET-01), chung cho web và app */
+        get: operations["WalletController_wallet"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/wallet/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lịch sử giao dịch ví, mới nhất trước (UC-WALLET-05) */
+        get: operations["WalletController_entries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/wallet/topups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** 20 lệnh nạp tiền gần nhất */
+        get: operations["WalletController_listTopups"];
+        put?: never;
+        /** Tạo lệnh nạp tiền PayOS (UC-WALLET-02, chỉ web). Trả checkoutUrl có mã VietQR, hết hạn sau 15 phút */
+        post: operations["WalletController_createTopup"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/wallet/topups/{orderCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trạng thái lệnh nạp (trang quay về từ PayOS hỏi lại tới khi PAID) */
+        get: operations["WalletController_topup"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -931,6 +1153,8 @@ export interface components {
             favoriteCount: number;
             publishedAt: string | null;
             expiresAt: string | null;
+            /** @description Last publish, renewal from expired, or bump (list order) */
+            bumpedAt: string | null;
             createdAt: string;
             updatedAt: string;
         };
@@ -1015,11 +1239,45 @@ export interface components {
             images: components["schemas"]["MyPostImageDto"][];
             publishedAt: string | null;
             expiresAt: string | null;
+            bumpedAt: string | null;
             createdAt: string;
             updatedAt: string;
         };
         MyPostDetailResponseDto: {
             data: components["schemas"]["MyPostDetailDto"];
+        };
+        PublishBody: {
+            /**
+             * @description VIP level to publish at (default: the post's current level, NORMAL for a new post)
+             * @enum {string}
+             */
+            vipLevel?: "DIAMOND" | "GOLD" | "SILVER" | "NORMAL";
+        };
+        PaymentInfoDto: {
+            /**
+             * @description QUOTA: one post of a package; WALLET: the fee from the wallet (0 = free action)
+             * @enum {string}
+             */
+            paidBy: "WALLET" | "QUOTA";
+            /** @description VND taken from the wallet */
+            amount: number;
+            /** @description of which from the promotional balance */
+            promo: number;
+            /** @description of which from the main balance */
+            main: number;
+            /** @description true: this Idempotency-Key was already paid, nothing was taken again */
+            replayed: boolean;
+        };
+        PostActionResponseDto: {
+            data: components["schemas"]["MyPostDetailDto"];
+            payment: components["schemas"]["PaymentInfoDto"];
+        };
+        ChangeVipBody: {
+            /**
+             * @description Higher level: POST_UPGRADE fee of that level. Lower level: free, no refund.
+             * @enum {string}
+             */
+            vipLevel: "DIAMOND" | "GOLD" | "SILVER" | "NORMAL";
         };
         QuotaBalanceDto: {
             packageCode: string;
@@ -1037,6 +1295,148 @@ export interface components {
         FavoriteIdsResponseDto: {
             /** @description Public IDs of saved posts */
             data: number[];
+        };
+        PackageQuotaDto: {
+            vipLevel: components["schemas"]["CodeLabelDto"];
+            /** @description Posts granted each month (D5), lost at the end of that month (D7) */
+            quantity: number;
+        };
+        PackagePriceDto: {
+            /** @description Send as priceId to buy */
+            id: string;
+            months: number;
+            /** @description true: renews itself every `months` from the wallet until cancelled */
+            isSubscription: boolean;
+            /** @description Weight applied to monthly price × months (D6), e.g. 87.5 */
+            pricePercent: number;
+            /** @description VND to pay, rounded to 1.000đ (D8) */
+            amount: number;
+        };
+        PackageDto: {
+            code: string;
+            name: string;
+            description: string | null;
+            isFree: boolean;
+            /** @description VND for one month before weighting */
+            monthlyPrice: number;
+            quotas: components["schemas"]["PackageQuotaDto"][];
+            prices: components["schemas"]["PackagePriceDto"][];
+        };
+        PackageListResponseDto: {
+            data: components["schemas"]["PackageDto"][];
+        };
+        FeeDto: {
+            /** @description POST_PUBLISH, POST_RENEW, POST_BUMP, POST_UPGRADE */
+            action: components["schemas"]["CodeLabelDto"];
+            vipLevel: components["schemas"]["CodeLabelDto"];
+            /** @description VND */
+            amount: number;
+            /** @description Days of display bought (publish, renew) */
+            durationDays: number | null;
+        };
+        FeeListResponseDto: {
+            data: components["schemas"]["FeeDto"][];
+        };
+        SubscriptionDto: {
+            id: string;
+            packageCode: string;
+            packageName: string;
+            /** @description ACTIVE, CANCELED (user stopped renewal and the period ended) or EXPIRED (not enough balance) */
+            status: string;
+            autoRenew: boolean;
+            /** @description VND per period at today's price */
+            amount: number;
+            months: number;
+            currentPeriodStart: string;
+            currentPeriodEnd: string;
+            canceledAt: string | null;
+        };
+        PackagePurchaseDto: {
+            id: string;
+            packageCode: string;
+            packageName: string;
+            months: number;
+            isSubscription: boolean;
+            /** @description VND taken from the wallet */
+            amount: number;
+            purchasedAt: string;
+            /** @description Start of the first month granted */
+            startsAt: string;
+            /** @description End of the last month granted */
+            expiresAt: string;
+        };
+        MyPackagesResponseDto: {
+            subscriptions: components["schemas"]["SubscriptionDto"][];
+            /** @description Latest 50 purchases */
+            purchases: components["schemas"]["PackagePurchaseDto"][];
+        };
+        PackagePurchaseBody: {
+            /**
+             * Format: uuid
+             * @description PackagePriceDto.id
+             */
+            priceId: string;
+        };
+        PackagePurchaseResponseDto: {
+            data: components["schemas"]["PackagePurchaseDto"];
+        };
+        SubscriptionResponseDto: {
+            data: components["schemas"]["SubscriptionDto"];
+        };
+        WalletDto: {
+            /** @description VND; negative after a store refund of money already spent (UC-WALLET-06) */
+            mainBalance: number;
+            /** @description VND of promotional credit, spent before the main balance */
+            promoBalance: number;
+            /** @description Promotional credit after this time is no longer usable */
+            promoExpiresAt: string | null;
+            /** @description Main + promotional credit usable now */
+            spendable: number;
+            /** @description Chargeback under review: no spending */
+            isFrozen: boolean;
+        };
+        WalletResponseDto: {
+            data: components["schemas"]["WalletDto"];
+        };
+        WalletEntryDto: {
+            id: string;
+            /** @description MAIN or PROMO */
+            balanceType: string;
+            /** @description VND, positive = money in */
+            amount: number;
+            balanceAfter: number;
+            /** @description Where the money came from or went: PAYOS, APPLE_IAP, GOOGLE_PLAY, PROMO, ADMIN, SYSTEM, SPEND */
+            source: components["schemas"]["CodeLabelDto"];
+            reason: components["schemas"]["CodeLabelDto"];
+            referenceType: string | null;
+            referenceId: string | null;
+            note: string | null;
+            createdAt: string;
+        };
+        WalletEntryListResponseDto: {
+            data: components["schemas"]["WalletEntryDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        TopupDto: {
+            orderCode: number;
+            amount: number;
+            /** @description PENDING, PAID, CANCELLED, EXPIRED or FAILED */
+            status: string;
+            /** @description PayOS page with the VietQR code; null once the order is closed */
+            checkoutUrl: string | null;
+            expiresAt: string;
+            paidAt: string | null;
+            createdAt: string;
+        };
+        TopupListResponseDto: {
+            data: components["schemas"]["TopupDto"][];
+        };
+        TopupBody: {
+            /** @description VND, 10.000 – 50.000.000, multiple of 1.000 */
+            amount: number;
+        };
+        TopupResponseDto: {
+            data: components["schemas"]["TopupDto"];
         };
     };
     responses: never;
@@ -1775,6 +2175,34 @@ export interface operations {
             };
             cookie?: never;
         };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostActionResponseDto"];
+                };
+            };
+        };
+    };
+    MyPostsController_renew: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Mã duy nhất cho mỗi thao tác của người dùng (UUID). Gửi lại cùng mã không bị trừ tiền lần hai. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
         requestBody?: never;
         responses: {
             200: {
@@ -1782,7 +2210,59 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["MyPostDetailResponseDto"];
+                    "application/json": components["schemas"]["PostActionResponseDto"];
+                };
+            };
+        };
+    };
+    MyPostsController_bump: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Mã duy nhất cho mỗi thao tác của người dùng (UUID). Gửi lại cùng mã không bị trừ tiền lần hai. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostActionResponseDto"];
+                };
+            };
+        };
+    };
+    MyPostsController_changeVip: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Mã duy nhất cho mỗi thao tác của người dùng (UUID). Gửi lại cùng mã không bị trừ tiền lần hai. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeVipBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostActionResponseDto"];
                 };
             };
         };
@@ -1924,6 +2404,235 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    PackagesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageListResponseDto"];
+                };
+            };
+        };
+    };
+    PackagesController_postFees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeeListResponseDto"];
+                };
+            };
+        };
+    };
+    PackagesController_mine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyPackagesResponseDto"];
+                };
+            };
+        };
+    };
+    PackagesController_purchase: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Mã duy nhất cho mỗi thao tác của người dùng (UUID). Gửi lại cùng mã không bị trừ tiền lần hai. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackagePurchaseBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackagePurchaseResponseDto"];
+                };
+            };
+        };
+    };
+    PackagesController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionResponseDto"];
+                };
+            };
+        };
+    };
+    PackagesController_resume: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionResponseDto"];
+                };
+            };
+        };
+    };
+    WalletController_wallet: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletResponseDto"];
+                };
+            };
+        };
+    };
+    WalletController_entries: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WalletEntryListResponseDto"];
+                };
+            };
+        };
+    };
+    WalletController_listTopups: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopupListResponseDto"];
+                };
+            };
+        };
+    };
+    WalletController_createTopup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TopupBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopupResponseDto"];
+                };
+            };
+        };
+    };
+    WalletController_topup: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderCode: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TopupResponseDto"];
+                };
             };
         };
     };

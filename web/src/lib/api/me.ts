@@ -41,3 +41,24 @@ export async function getMyPost(token: string, id: string): Promise<MyPostDetail
 export async function getFavorites(token: string, page: number) {
   return unwrap(await api.GET("/api/v1/me/favorites", { headers: auth(token), params: { query: { page, pageSize: 20 } } }));
 }
+
+export type Wallet = Schemas["WalletDto"];
+export type WalletEntry = Schemas["WalletEntryDto"];
+export type Topup = Schemas["TopupDto"];
+export type MyPackages = Schemas["MyPackagesResponseDto"];
+
+export async function getWallet(token: string): Promise<Wallet> {
+  return unwrap(await api.GET("/api/v1/me/wallet", { headers: auth(token) })).data;
+}
+
+export async function getWalletEntries(token: string, page: number, pageSize = 20) {
+  return unwrap(await api.GET("/api/v1/me/wallet/entries", { headers: auth(token), params: { query: { page, pageSize } } }));
+}
+
+export async function getTopups(token: string): Promise<Topup[]> {
+  return unwrap(await api.GET("/api/v1/me/wallet/topups", { headers: auth(token) })).data;
+}
+
+export async function getMyPackages(token: string): Promise<MyPackages> {
+  return unwrap(await api.GET("/api/v1/me/packages", { headers: auth(token) }));
+}

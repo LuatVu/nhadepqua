@@ -117,3 +117,22 @@ export async function getAuthProviders(): Promise<AuthProviders> {
   cacheTag("auth-providers");
   return unwrap(await api.GET("/api/v1/auth/providers")).data;
 }
+
+export type PackageInfo = Schemas["PackageDto"];
+export type PostFee = Schemas["FeeDto"];
+
+/** Packages with monthly quotas and the price of each term (UC-PACKAGE-01). */
+export async function getPackages(): Promise<PackageInfo[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("pricing");
+  return unwrap(await api.GET("/api/v1/packages")).data;
+}
+
+/** Fees of publish, renew, bump and VIP upgrade per VIP level. */
+export async function getPostFees(): Promise<PostFee[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("pricing");
+  return unwrap(await api.GET("/api/v1/fees/posts")).data;
+}

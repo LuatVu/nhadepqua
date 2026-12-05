@@ -30,5 +30,6 @@
 ## Hạ tầng
 - Bí mật qua biến môi trường hoặc trình quản lý bí mật; `.env` không commit, `.env.example` không có giá trị thật.
 - Giới hạn tần suất (rate limit) cho đăng nhập, tạo tin, gọi AI, webhook công khai.
+- Webhook thanh toán: kiểm chữ ký trước mọi việc khác (PayOS: HMAC-SHA256 bằng checksum key, so sánh thời gian hằng); không tin số tiền trong webhook nếu không khớp đơn; mỗi sự kiện ghi `webhook_events` một lần (T47).
 - CORS: chỉ cho domain web chính thức và môi trường dev.
 - Trang quản trị: bắt buộc tài khoản có role, khuyến nghị thêm xác thực hai lớp.

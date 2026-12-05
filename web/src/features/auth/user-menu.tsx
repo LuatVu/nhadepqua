@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CircleUserRound, Heart, LayoutList, LogOut } from "lucide-react";
+import { ChevronDown, CircleUserRound, Heart, LayoutList, LogOut, Package, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
@@ -9,6 +9,8 @@ import { useSignedInUser } from "./use-signed-in-user";
 
 const ITEMS = [
   { href: "/quan-ly-tin", label: "Quản lý tin", icon: LayoutList },
+  { href: "/vi-tien", label: "Ví tiền", icon: Wallet },
+  { href: "/goi-dang-tin", label: "Gói đăng tin", icon: Package },
   { href: "/tin-da-luu", label: "Tin đã lưu", icon: Heart },
   { href: "/tai-khoan", label: "Tài khoản", icon: CircleUserRound },
 ];

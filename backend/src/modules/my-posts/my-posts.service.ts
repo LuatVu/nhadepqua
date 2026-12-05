@@ -7,7 +7,7 @@ import { MediaUrlService } from '../../common/media-url.service.js';
 import { slugify } from '../../common/slug.js';
 import { TRANSACTION_TYPES } from '../catalog/catalog.labels.js';
 import { CatalogService, type CatalogSnapshot } from '../catalog/catalog.service.js';
-import { PackagesService } from '../packages/packages.service.js';
+import { ChargeService, type ChargeResult } from '../billing/charge.service.js';
 import { PostEntity, PostImageEntity, postPath } from '../posts/post.entities.js';
 import { UploadEntity } from '../uploads/upload.entity.js';
 import { UploadsService } from '../uploads/uploads.service.js';
@@ -18,6 +18,7 @@ import type {
   MyPostStatus,
   MyPostSummaryDto,
   MyPostsQuery,
+  PaymentInfoDto,
   PostBody,
 } from './dto/my-post.dto.js';
 
@@ -30,6 +31,21 @@ const STATUS_LABELS: Record<MyPostStatus, string> = {
 const DEFAULT_PAGE_SIZE = 20;
 const DEFAULT_DURATION_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
+
+const REPLAYED: PaymentInfoDto = { paidBy: 'QUOTA', amount: 0, promo: 0, main: 0, replayed: true };
+
+const paymentInfo = (charge: ChargeResult): PaymentInfoDto => ({
+  paidBy: charge.paidBy,
+  amount: charge.amount,
+  promo: charge.promo,
+  main: charge.main,
+  replayed: charge.replayed,
+});
+
+export interface PostActionResult {
+  data: MyPostDetailDto;
+  payment: PaymentInfoDto;
+}
 
 const notFound = () => new AppException('POST_NOT_FOUND', 'Không tìm thấy tin đăng.', HttpStatus.NOT_FOUND);
 
@@ -51,7 +67,7 @@ export class MyPostsService {
     @InjectDataSource() private readonly db: DataSource,
     private readonly catalog: CatalogService,
     private readonly uploads: UploadsService,
-    private readonly packages: PackagesService,
+    private readonly charges: ChargeService,
     private readonly media: MediaUrlService,
   ) {}
 
@@ -149,14 +165,17 @@ export class MyPostsService {
   }
 
   /**
-   * Draft to published (UC-POST-01, BR-01): spends one NORMAL post of the user's
-   * packages, in the same transaction as the status change. Without quota: 402 and the
-   * post stays a draft. Calling twice never spends twice (key POST_PUBLISH:{postId}).
+   * Draft to published (UC-POST-01, BR-01) at the chosen VIP level: a package post of that
+   * level if any, else the POST_PUBLISH fee from the wallet; all in the same transaction as
+   * the status change. Not enough: 402 and the post stays a draft. Calling twice never
+   * pays twice (key POST_PUBLISH:{postId}).
    */
-  async publish(userId: string, id: string): Promise<MyPostDetailDto> {
+  async publish(userId: string, id: string, vipLevel?: string): Promise<PostActionResult> {
     return this.db.transaction(async (em) => {
       const post = await this.lockOwn(em, userId, id);
-      if (post.status === 'PUBLISHED' && effectiveStatus(post) === 'PUBLISHED') return this.toDetail(em, post);
+      if (post.status === 'PUBLISHED' && effectiveStatus(post) === 'PUBLISHED') {
+        return { data: await this.toDetail(em, post), payment: REPLAYED };
+      }
       if (post.status !== 'DRAFT') {
         throw new AppException(
           'POST_NOT_DRAFT',
@@ -164,20 +183,110 @@ export class MyPostsService {
           HttpStatus.CONFLICT,
         );
       }
-      await this.packages.consume(em, userId, post.vipLevel, `POST_PUBLISH:${post.id}`, {
-        type: 'POST',
-        id: post.id,
+      const level = vipLevel ?? post.vipLevel;
+      const payment = await this.charges.chargePost(em, userId, {
+        action: 'POST_PUBLISH',
+        vipLevel: level,
+        key: `POST_PUBLISH:${post.id}`,
+        reference: { type: 'POST', id: post.id },
       });
-      const days = await this.durationDays(em, post.vipLevel);
+      const days = payment.durationDays ?? DEFAULT_DURATION_DAYS;
       const now = new Date();
       const changes = {
         status: 'PUBLISHED' as const,
+        vipLevel: level,
         publishedAt: now,
         bumpedAt: now,
         expiresAt: new Date(now.getTime() + days * DAY_MS),
       };
       await em.update(PostEntity, { id }, changes);
-      return this.toDetail(em, Object.assign(post, changes));
+      return { data: await this.toDetail(em, Object.assign(post, changes)), payment: paymentInfo(payment) };
+    });
+  }
+
+  /**
+   * UC-POST-06: adds the POST_RENEW duration to a published, hidden or expired post, at its
+   * VIP level (package post first, then wallet). An expired post comes back on top.
+   */
+  async renew(userId: string, id: string, clientKey: string): Promise<PostActionResult> {
+    return this.db.transaction(async (em) => {
+      const post = await this.lockOwn(em, userId, id);
+      if (post.status === 'DRAFT') {
+        throw new AppException('POST_NOT_PUBLISHED', 'Tin nháp chưa đăng nên chưa thể gia hạn.', HttpStatus.CONFLICT);
+      }
+      const payment = await this.charges.chargePost(em, userId, {
+        action: 'POST_RENEW',
+        vipLevel: post.vipLevel,
+        key: `POST_RENEW:${post.id}:${clientKey}`,
+        reference: { type: 'POST', id: post.id },
+      });
+      if (payment.replayed) return { data: await this.toDetail(em, post), payment: paymentInfo(payment) };
+      const now = new Date();
+      const days = payment.durationDays ?? DEFAULT_DURATION_DAYS;
+      const from = post.expiresAt && post.expiresAt > now ? post.expiresAt : now;
+      const expired = effectiveStatus(post, now) === 'EXPIRED';
+      const changes: Partial<PostEntity> = {
+        expiresAt: new Date(from.getTime() + days * DAY_MS),
+        ...(expired ? { status: 'PUBLISHED' as const, bumpedAt: now } : {}),
+      };
+      await em.update(PostEntity, { id }, changes);
+      return { data: await this.toDetail(em, Object.assign(post, changes)), payment: paymentInfo(payment) };
+    });
+  }
+
+  /** UC-POST-05: moves a showing post to the top of its lists again (POST_BUMP fee, wallet only). */
+  async bump(userId: string, id: string, clientKey: string): Promise<PostActionResult> {
+    return this.db.transaction(async (em) => {
+      const post = await this.lockOwn(em, userId, id);
+      if (effectiveStatus(post) !== 'PUBLISHED') {
+        throw new AppException('POST_NOT_PUBLISHED', 'Chỉ đẩy được tin đang hiển thị.', HttpStatus.CONFLICT);
+      }
+      const payment = await this.charges.chargePost(em, userId, {
+        action: 'POST_BUMP',
+        vipLevel: post.vipLevel,
+        key: `POST_BUMP:${post.id}:${clientKey}`,
+        reference: { type: 'POST', id: post.id },
+      });
+      if (payment.replayed) return { data: await this.toDetail(em, post), payment: paymentInfo(payment) };
+      const changes = { bumpedAt: new Date() };
+      await em.update(PostEntity, { id }, changes);
+      return { data: await this.toDetail(em, Object.assign(post, changes)), payment: paymentInfo(payment) };
+    });
+  }
+
+  /**
+   * UC-POST-07: changes the VIP level until the post expires. Up: the POST_UPGRADE fee of
+   * the new level (wallet). Down: free, nothing refunded.
+   */
+  async changeVip(userId: string, id: string, vipLevel: string, clientKey: string): Promise<PostActionResult> {
+    const snapshot = await this.catalog.get();
+    const rank = (code: string) => snapshot.vipLevels.find((v) => v.code === code)?.rank ?? 0;
+    return this.db.transaction(async (em) => {
+      const post = await this.lockOwn(em, userId, id);
+      const status = effectiveStatus(post);
+      if (status !== 'PUBLISHED' && status !== 'HIDDEN') {
+        throw new AppException(
+          'POST_NOT_PUBLISHED',
+          'Chỉ đổi cấp VIP cho tin đang hiển thị hoặc đang ẩn (còn hạn).',
+          HttpStatus.CONFLICT,
+        );
+      }
+      if (vipLevel === post.vipLevel) {
+        throw new AppException('SAME_VIP_LEVEL', 'Tin đã ở cấp này.', HttpStatus.CONFLICT);
+      }
+      let payment: PaymentInfoDto = { paidBy: 'WALLET', amount: 0, promo: 0, main: 0, replayed: false };
+      if (rank(vipLevel) > rank(post.vipLevel)) {
+        const charged = await this.charges.chargePost(em, userId, {
+          action: 'POST_UPGRADE',
+          vipLevel,
+          key: `POST_UPGRADE:${post.id}:${vipLevel}:${clientKey}`,
+          reference: { type: 'POST', id: post.id },
+        });
+        payment = paymentInfo(charged);
+        if (charged.replayed) return { data: await this.toDetail(em, post), payment };
+      }
+      await em.update(PostEntity, { id }, { vipLevel });
+      return { data: await this.toDetail(em, Object.assign(post, { vipLevel })), payment };
     });
   }
 
@@ -303,17 +412,6 @@ export class MyPostsService {
     }
   }
 
-  private async durationDays(em: EntityManager, vipLevel: string): Promise<number> {
-    const rows: { duration_days: number | null }[] = await em.query(
-      `SELECT duration_days FROM fee_schedules
-       WHERE action = 'POST_PUBLISH' AND vip_level = $1
-         AND active_from <= now() AND (active_to IS NULL OR active_to > now())
-       ORDER BY active_from DESC LIMIT 1`,
-      [vipLevel],
-    );
-    return rows[0]?.duration_days ?? DEFAULT_DURATION_DAYS;
-  }
-
   private summary(post: PostEntity, snapshot: CatalogSnapshot, imageCount: number, favoriteCount: number): MyPostSummaryDto {
     const province = snapshot.provinceByCode.get(post.provinceCode);
     const ward = snapshot.wardByCode.get(post.wardCode);
@@ -338,6 +436,7 @@ export class MyPostsService {
       favoriteCount,
       publishedAt: post.publishedAt?.toISOString() ?? null,
       expiresAt: post.expiresAt?.toISOString() ?? null,
+      bumpedAt: post.bumpedAt?.toISOString() ?? null,
       createdAt: post.createdAt.toISOString(),
       updatedAt: post.updatedAt.toISOString(),
     };
@@ -383,6 +482,7 @@ export class MyPostsService {
       })),
       publishedAt: post.publishedAt?.toISOString() ?? null,
       expiresAt: post.expiresAt?.toISOString() ?? null,
+      bumpedAt: post.bumpedAt?.toISOString() ?? null,
       createdAt: post.createdAt.toISOString(),
       updatedAt: post.updatedAt.toISOString(),
     };

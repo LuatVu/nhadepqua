@@ -1172,13 +1172,23 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishBody"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/MyPostDetailResponseDto"
+                  "$ref": "#/components/schemas/PostActionResponseDto"
                 }
               }
             }
@@ -1189,7 +1199,152 @@
             "bearer": []
           }
         ],
-        "summary": "Đăng tin nháp (BR-01): trừ 1 lượt tin thường. Hết lượt: 402 INSUFFICIENT_BALANCE, tin vẫn là nháp",
+        "summary": "Đăng tin nháp ở cấp VIP đã chọn (BR-01): lượt gói miễn phí → lượt gói trả phí cùng cấp → ví (khuyến mãi trước). Không đủ: 402 INSUFFICIENT_BALANCE, tin vẫn là nháp",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/posts/{id}/renew": {
+      "post": {
+        "operationId": "MyPostsController_renew",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Mã duy nhất cho mỗi thao tác của người dùng (UUID). Gửi lại cùng mã không bị trừ tiền lần hai.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostActionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gia hạn tin (UC-POST-06): cộng thêm số ngày của phí gia hạn; lượt gói cùng cấp trước, rồi tới ví",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/posts/{id}/bump": {
+      "post": {
+        "operationId": "MyPostsController_bump",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Mã duy nhất cho mỗi thao tác của người dùng (UUID). Gửi lại cùng mã không bị trừ tiền lần hai.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostActionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Đẩy tin lên đầu danh sách (UC-POST-05), trừ phí đẩy tin từ ví",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/posts/{id}/vip": {
+      "post": {
+        "operationId": "MyPostsController_changeVip",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Mã duy nhất cho mỗi thao tác của người dùng (UUID). Gửi lại cùng mã không bị trừ tiền lần hai.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeVipBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostActionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Đổi cấp VIP tới hết hạn tin (UC-POST-07): nâng trả phí nâng cấp của cấp mới từ ví, hạ miễn phí, không hoàn tiền",
         "tags": [
           "me"
         ]
@@ -1422,6 +1577,369 @@
         "summary": "Bỏ lưu tin",
         "tags": [
           "me"
+        ]
+      }
+    },
+    "/api/v1/packages": {
+      "get": {
+        "operationId": "PackagesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackageListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Danh sách gói, lượt mỗi tháng và giá từng kỳ hạn (UC-PACKAGE-01)",
+        "tags": [
+          "packages"
+        ]
+      }
+    },
+    "/api/v1/fees/posts": {
+      "get": {
+        "operationId": "PackagesController_postFees",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeeListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Biểu phí đăng tin, gia hạn, đẩy tin, nâng VIP theo cấp tin (đang áp dụng)",
+        "tags": [
+          "packages"
+        ]
+      }
+    },
+    "/api/v1/me/packages": {
+      "get": {
+        "operationId": "PackagesController_mine",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyPackagesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gói đã mua và gói tự gia hạn của tôi",
+        "tags": [
+          "packages"
+        ]
+      }
+    },
+    "/api/v1/me/packages/purchases": {
+      "post": {
+        "operationId": "PackagesController_purchase",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Mã duy nhất cho mỗi thao tác của người dùng (UUID). Gửi lại cùng mã không bị trừ tiền lần hai.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackagePurchaseBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PackagePurchaseResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mua gói bằng số dư ví (UC-PACKAGE-02/03). Giá do server tính; thiếu tiền: 402 INSUFFICIENT_BALANCE",
+        "tags": [
+          "packages"
+        ]
+      }
+    },
+    "/api/v1/me/subscriptions/{id}/cancel": {
+      "post": {
+        "operationId": "PackagesController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tắt tự gia hạn; gói vẫn dùng được tới hết kỳ",
+        "tags": [
+          "packages"
+        ]
+      }
+    },
+    "/api/v1/me/subscriptions/{id}/resume": {
+      "post": {
+        "operationId": "PackagesController_resume",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bật lại tự gia hạn khi kỳ hiện tại chưa hết",
+        "tags": [
+          "packages"
+        ]
+      }
+    },
+    "/api/v1/me/wallet": {
+      "get": {
+        "operationId": "WalletController_wallet",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Số dư ví chính và khuyến mãi (UC-WALLET-01), chung cho web và app",
+        "tags": [
+          "wallet"
+        ]
+      }
+    },
+    "/api/v1/me/wallet/entries": {
+      "get": {
+        "operationId": "WalletController_entries",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WalletEntryListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lịch sử giao dịch ví, mới nhất trước (UC-WALLET-05)",
+        "tags": [
+          "wallet"
+        ]
+      }
+    },
+    "/api/v1/me/wallet/topups": {
+      "get": {
+        "operationId": "WalletController_listTopups",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopupListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "20 lệnh nạp tiền gần nhất",
+        "tags": [
+          "wallet"
+        ]
+      },
+      "post": {
+        "operationId": "WalletController_createTopup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TopupBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopupResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tạo lệnh nạp tiền PayOS (UC-WALLET-02, chỉ web). Trả checkoutUrl có mã VietQR, hết hạn sau 15 phút",
+        "tags": [
+          "wallet"
+        ]
+      }
+    },
+    "/api/v1/me/wallet/topups/{orderCode}": {
+      "get": {
+        "operationId": "WalletController_topup",
+        "parameters": [
+          {
+            "name": "orderCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TopupResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Trạng thái lệnh nạp (trang quay về từ PayOS hỏi lại tới khi PAID)",
+        "tags": [
+          "wallet"
         ]
       }
     }
@@ -2705,6 +3223,11 @@
             "type": "string",
             "nullable": true
           },
+          "bumpedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Last publish, renewal from expired, or bump (list order)"
+          },
           "createdAt": {
             "type": "string"
           },
@@ -2730,6 +3253,7 @@
           "favoriteCount",
           "publishedAt",
           "expiresAt",
+          "bumpedAt",
           "createdAt",
           "updatedAt"
         ]
@@ -3056,6 +3580,10 @@
             "type": "string",
             "nullable": true
           },
+          "bumpedAt": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string"
           },
@@ -3091,6 +3619,7 @@
           "images",
           "publishedAt",
           "expiresAt",
+          "bumpedAt",
           "createdAt",
           "updatedAt"
         ]
@@ -3104,6 +3633,90 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "PublishBody": {
+        "type": "object",
+        "properties": {
+          "vipLevel": {
+            "type": "string",
+            "description": "VIP level to publish at (default: the post's current level, NORMAL for a new post)",
+            "enum": [
+              "DIAMOND",
+              "GOLD",
+              "SILVER",
+              "NORMAL"
+            ]
+          }
+        }
+      },
+      "PaymentInfoDto": {
+        "type": "object",
+        "properties": {
+          "paidBy": {
+            "type": "string",
+            "description": "QUOTA: one post of a package; WALLET: the fee from the wallet (0 = free action)",
+            "enum": [
+              "WALLET",
+              "QUOTA"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "description": "VND taken from the wallet"
+          },
+          "promo": {
+            "type": "number",
+            "description": "of which from the promotional balance"
+          },
+          "main": {
+            "type": "number",
+            "description": "of which from the main balance"
+          },
+          "replayed": {
+            "type": "boolean",
+            "description": "true: this Idempotency-Key was already paid, nothing was taken again"
+          }
+        },
+        "required": [
+          "paidBy",
+          "amount",
+          "promo",
+          "main",
+          "replayed"
+        ]
+      },
+      "PostActionResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MyPostDetailDto"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/PaymentInfoDto"
+          }
+        },
+        "required": [
+          "data",
+          "payment"
+        ]
+      },
+      "ChangeVipBody": {
+        "type": "object",
+        "properties": {
+          "vipLevel": {
+            "type": "string",
+            "description": "Higher level: POST_UPGRADE fee of that level. Lower level: free, no refund.",
+            "enum": [
+              "DIAMOND",
+              "GOLD",
+              "SILVER",
+              "NORMAL"
+            ]
+          }
+        },
+        "required": [
+          "vipLevel"
         ]
       },
       "QuotaBalanceDto": {
@@ -3165,6 +3778,505 @@
             "items": {
               "type": "number"
             }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PackageQuotaDto": {
+        "type": "object",
+        "properties": {
+          "vipLevel": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "Posts granted each month (D5), lost at the end of that month (D7)"
+          }
+        },
+        "required": [
+          "vipLevel",
+          "quantity"
+        ]
+      },
+      "PackagePriceDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Send as priceId to buy"
+          },
+          "months": {
+            "type": "number"
+          },
+          "isSubscription": {
+            "type": "boolean",
+            "description": "true: renews itself every `months` from the wallet until cancelled"
+          },
+          "pricePercent": {
+            "type": "number",
+            "description": "Weight applied to monthly price × months (D6), e.g. 87.5"
+          },
+          "amount": {
+            "type": "number",
+            "description": "VND to pay, rounded to 1.000đ (D8)"
+          }
+        },
+        "required": [
+          "id",
+          "months",
+          "isSubscription",
+          "pricePercent",
+          "amount"
+        ]
+      },
+      "PackageDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "isFree": {
+            "type": "boolean"
+          },
+          "monthlyPrice": {
+            "type": "number",
+            "description": "VND for one month before weighting"
+          },
+          "quotas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackageQuotaDto"
+            }
+          },
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackagePriceDto"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "description",
+          "isFree",
+          "monthlyPrice",
+          "quotas",
+          "prices"
+        ]
+      },
+      "PackageListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackageDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "FeeDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "description": "POST_PUBLISH, POST_RENEW, POST_BUMP, POST_UPGRADE",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeLabelDto"
+              }
+            ]
+          },
+          "vipLevel": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "amount": {
+            "type": "number",
+            "description": "VND"
+          },
+          "durationDays": {
+            "type": "number",
+            "nullable": true,
+            "description": "Days of display bought (publish, renew)"
+          }
+        },
+        "required": [
+          "action",
+          "vipLevel",
+          "amount",
+          "durationDays"
+        ]
+      },
+      "FeeListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeeDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "packageCode": {
+            "type": "string"
+          },
+          "packageName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "ACTIVE, CANCELED (user stopped renewal and the period ended) or EXPIRED (not enough balance)"
+          },
+          "autoRenew": {
+            "type": "boolean"
+          },
+          "amount": {
+            "type": "number",
+            "description": "VND per period at today's price"
+          },
+          "months": {
+            "type": "number"
+          },
+          "currentPeriodStart": {
+            "type": "string"
+          },
+          "currentPeriodEnd": {
+            "type": "string"
+          },
+          "canceledAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "packageCode",
+          "packageName",
+          "status",
+          "autoRenew",
+          "amount",
+          "months",
+          "currentPeriodStart",
+          "currentPeriodEnd",
+          "canceledAt"
+        ]
+      },
+      "PackagePurchaseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "packageCode": {
+            "type": "string"
+          },
+          "packageName": {
+            "type": "string"
+          },
+          "months": {
+            "type": "number"
+          },
+          "isSubscription": {
+            "type": "boolean"
+          },
+          "amount": {
+            "type": "number",
+            "description": "VND taken from the wallet"
+          },
+          "purchasedAt": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "description": "Start of the first month granted"
+          },
+          "expiresAt": {
+            "type": "string",
+            "description": "End of the last month granted"
+          }
+        },
+        "required": [
+          "id",
+          "packageCode",
+          "packageName",
+          "months",
+          "isSubscription",
+          "amount",
+          "purchasedAt",
+          "startsAt",
+          "expiresAt"
+        ]
+      },
+      "MyPackagesResponseDto": {
+        "type": "object",
+        "properties": {
+          "subscriptions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionDto"
+            }
+          },
+          "purchases": {
+            "description": "Latest 50 purchases",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PackagePurchaseDto"
+            }
+          }
+        },
+        "required": [
+          "subscriptions",
+          "purchases"
+        ]
+      },
+      "PackagePurchaseBody": {
+        "type": "object",
+        "properties": {
+          "priceId": {
+            "type": "string",
+            "description": "PackagePriceDto.id",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "priceId"
+        ]
+      },
+      "PackagePurchaseResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PackagePurchaseDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscriptionResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SubscriptionDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "WalletDto": {
+        "type": "object",
+        "properties": {
+          "mainBalance": {
+            "type": "number",
+            "description": "VND; negative after a store refund of money already spent (UC-WALLET-06)"
+          },
+          "promoBalance": {
+            "type": "number",
+            "description": "VND of promotional credit, spent before the main balance"
+          },
+          "promoExpiresAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Promotional credit after this time is no longer usable"
+          },
+          "spendable": {
+            "type": "number",
+            "description": "Main + promotional credit usable now"
+          },
+          "isFrozen": {
+            "type": "boolean",
+            "description": "Chargeback under review: no spending"
+          }
+        },
+        "required": [
+          "mainBalance",
+          "promoBalance",
+          "promoExpiresAt",
+          "spendable",
+          "isFrozen"
+        ]
+      },
+      "WalletResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/WalletDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "WalletEntryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "balanceType": {
+            "type": "string",
+            "description": "MAIN or PROMO"
+          },
+          "amount": {
+            "type": "number",
+            "description": "VND, positive = money in"
+          },
+          "balanceAfter": {
+            "type": "number"
+          },
+          "source": {
+            "description": "Where the money came from or went: PAYOS, APPLE_IAP, GOOGLE_PLAY, PROMO, ADMIN, SYSTEM, SPEND",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeLabelDto"
+              }
+            ]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "referenceType": {
+            "type": "string",
+            "nullable": true
+          },
+          "referenceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "balanceType",
+          "amount",
+          "balanceAfter",
+          "source",
+          "reason",
+          "referenceType",
+          "referenceId",
+          "note",
+          "createdAt"
+        ]
+      },
+      "WalletEntryListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WalletEntryDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "TopupDto": {
+        "type": "object",
+        "properties": {
+          "orderCode": {
+            "type": "number"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "description": "PENDING, PAID, CANCELLED, EXPIRED or FAILED"
+          },
+          "checkoutUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "PayOS page with the VietQR code; null once the order is closed"
+          },
+          "expiresAt": {
+            "type": "string"
+          },
+          "paidAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderCode",
+          "amount",
+          "status",
+          "checkoutUrl",
+          "expiresAt",
+          "paidAt",
+          "createdAt"
+        ]
+      },
+      "TopupListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TopupDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "TopupBody": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "description": "VND, 10.000 – 50.000.000, multiple of 1.000",
+            "minimum": 10000,
+            "maximum": 50000000
+          }
+        },
+        "required": [
+          "amount"
+        ]
+      },
+      "TopupResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TopupDto"
           }
         },
         "required": [

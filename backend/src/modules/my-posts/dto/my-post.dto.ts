@@ -86,6 +86,8 @@ export class MyPostSummaryDto {
   favoriteCount: number;
   publishedAt: string | null;
   expiresAt: string | null;
+  /** Last publish, renewal from expired, or bump (list order) */
+  bumpedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -141,6 +143,7 @@ export class MyPostDetailDto {
   images: MyPostImageDto[];
   publishedAt: string | null;
   expiresAt: string | null;
+  bumpedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -162,4 +165,35 @@ export class QuotaBalanceDto {
 
 export class QuotaResponseDto {
   data: QuotaBalanceDto[];
+}
+
+export const VIP_LEVEL_CODES = ['DIAMOND', 'GOLD', 'SILVER', 'NORMAL'] as const;
+
+export class PublishBody {
+  /** VIP level to publish at (default: the post's current level, NORMAL for a new post) */
+  @IsOptional() @IsIn(VIP_LEVEL_CODES) vipLevel?: (typeof VIP_LEVEL_CODES)[number];
+}
+
+export class ChangeVipBody {
+  /** Higher level: POST_UPGRADE fee of that level. Lower level: free, no refund. */
+  @IsIn(VIP_LEVEL_CODES) vipLevel: (typeof VIP_LEVEL_CODES)[number];
+}
+
+/** How an action was paid (BR-01). */
+export class PaymentInfoDto {
+  /** QUOTA: one post of a package; WALLET: the fee from the wallet (0 = free action) */
+  paidBy: 'QUOTA' | 'WALLET';
+  /** VND taken from the wallet */
+  amount: number;
+  /** of which from the promotional balance */
+  promo: number;
+  /** of which from the main balance */
+  main: number;
+  /** true: this Idempotency-Key was already paid, nothing was taken again */
+  replayed: boolean;
+}
+
+export class PostActionResponseDto {
+  data: MyPostDetailDto;
+  payment: PaymentInfoDto;
 }

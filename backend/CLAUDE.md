@@ -19,13 +19,15 @@ src/
     catalog/         tỉnh/phường, loại BĐS, cấp VIP, biểu phí (nguồn danh mục duy nhất)
     posts/           tin đăng, tìm kiếm, full-text
     projects/        dự án, landing page
-    wallet/          ví, ledger, nạp tiền (PayOS, Apple, Google)
-    packages/        gói, lượt, gói tự gia hạn
+    billing/         LedgerService (ghi sổ ví duy nhất), FeesService, ChargeService (BR-01), hàm giá
+    wallet/          ví, lịch sử, nạp tiền PayOS + webhook (Apple, Google sau)
+    packages/        gói, lượt (PackagesService), mua gói, gói tự gia hạn
     media/           presigned URL R2, kiểm tra ảnh
     notifications/   push, email
     seo/             sitemap, dữ liệu trang SEO
     admin/           API quản trị
-    jobs/            job định kỳ (có khoá phân tán)
+  jobs/              job định kỳ của worker (BullMQ + khoá advisory, ghi job_runs)
+  worker.ts          tiến trình worker (pnpm start:worker), không có HTTP
 test/                e2e, integration
 ```
 Mỗi module: `*.module.ts`, `*.controller.ts`, `*.service.ts`, `dto/`, `*.repository.ts` (nếu cần truy vấn riêng), `*.spec.ts`.
@@ -36,7 +38,8 @@ Mỗi module: `*.module.ts`, `*.controller.ts`, `*.service.ts`, `dto/`, `*.repos
 - Lỗi nghiệp vụ ném exception có `code` (ví dụ `InsufficientBalanceException`), filter chung chuyển thành định dạng lỗi chuẩn. Không trả `Map`/object lỗi tự chế từ service.
 - Không `catch` rồi nuốt lỗi; không trả `e.message` ra client.
 - Biến môi trường đọc qua module `config` có schema validate; không đọc `process.env` rải rác.
-- Job định kỳ: mỗi job có khoá phân tán, ghi lịch sử chạy (bắt đầu, kết thúc, số dòng, lỗi), xử lý theo lô.
+- Job định kỳ: mỗi job có khoá phân tán, ghi lịch sử chạy (bắt đầu, kết thúc, số dòng, lỗi), xử lý theo lô. Thêm job: hàm trong `jobs/*-jobs.service.ts` + một dòng trong `scheduledJobs()`; chạy thử `pnpm job <tên>`.
+- Thao tác trả phí: lấy client key bằng `@IdempotencyKey()` (+ `@ApiIdempotencyKey()`), trả tiền qua `ChargeService`/`LedgerService` trong cùng transaction với thay đổi nghiệp vụ (T45).
 - Thêm endpoint: dùng skill `new-api-endpoint`. Đổi schema: skill `db-migration`. Đụng tiền: skill `payment-flow`.
 
 ## Phiên bản và skill đi kèm

@@ -33,6 +33,8 @@ async function forward(request: NextRequest, { params }: RouteContext<"/api/bff/
   if (!accessToken && !refreshToken) return error(401, "UNAUTHORIZED", "Vui lòng đăng nhập.");
 
   const ip = clientIp(request.headers);
+  // Lets the API charge a paid action once however often it is sent (payments.md).
+  const idempotencyKey = request.headers.get("idempotency-key");
   const body = ["GET", "HEAD"].includes(request.method) ? undefined : await request.text();
   const url = `${apiOrigin()}/api/v1/${path}${request.nextUrl.search}`;
   const send = (token: string | undefined) =>
@@ -42,6 +44,7 @@ async function forward(request: NextRequest, { params }: RouteContext<"/api/bff/
         ...(body ? { "Content-Type": request.headers.get("content-type") ?? "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...(ip ? { "x-forwarded-for": ip } : {}),
+        ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
       },
       body,
       cache: "no-store",

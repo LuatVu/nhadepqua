@@ -52,6 +52,17 @@ export const envValidationSchema = Joi.object({
   S3_ACCESS_KEY_ID: Joi.string().allow('').default(''),
   S3_SECRET_ACCESS_KEY: Joi.string().allow('').default(''),
   S3_PUBLIC_BUCKET: Joi.string().allow('').default(''),
+
+  // Public web address: PayOS sends the buyer back here after paying
+  WEB_BASE_URL: Joi.string().uri().default('http://localhost:3000'),
+  // Queue and job scheduling for the worker process (decisions T28)
+  REDIS_URL: Joi.string().uri({ scheme: ['redis', 'rediss'] }).default('redis://localhost:6379'),
+
+  // PayOS top-up (UC-WALLET-02). Empty = top-up answers PAYMENT_UNAVAILABLE.
+  PAYOS_CLIENT_ID: Joi.string().allow('').default(''),
+  PAYOS_API_KEY: Joi.string().allow('').default(''),
+  PAYOS_CHECKSUM_KEY: Joi.string().allow('').default(''),
+  PAYOS_API_URL: Joi.string().uri().default('https://api-merchant.payos.vn'),
 }).custom((env: { NODE_ENV: string; DEV_LOGIN_ENABLED: boolean }) => {
   if (env.NODE_ENV === 'production' && env.DEV_LOGIN_ENABLED) {
     throw new Error('DEV_LOGIN_ENABLED must be false in production');
@@ -89,4 +100,10 @@ export interface Env {
   S3_ACCESS_KEY_ID: string;
   S3_SECRET_ACCESS_KEY: string;
   S3_PUBLIC_BUCKET: string;
+  WEB_BASE_URL: string;
+  REDIS_URL: string;
+  PAYOS_CLIENT_ID: string;
+  PAYOS_API_KEY: string;
+  PAYOS_CHECKSUM_KEY: string;
+  PAYOS_API_URL: string;
 }

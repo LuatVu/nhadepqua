@@ -198,7 +198,7 @@ export function PostForm({
       const postId = saved.data.data.id;
 
       if (publish) {
-        const published = await bff.POST("/api/v1/me/posts/{id}/publish", { params: { path: { id: postId } } });
+        const published = await bff.POST("/api/v1/me/posts/{id}/publish", { params: { path: { id: postId } }, body: {} });
         if (!published.data) {
           const noQuota = errorCode(published.error) === "INSUFFICIENT_BALANCE";
           // A new post was saved as a draft: continue on its edit page.
@@ -456,8 +456,8 @@ export function PostForm({
         {isDraft ? (
           <p className="text-sm text-text-secondary sm:mr-auto">
             {freeRemaining > 0
-              ? `Còn ${freeRemaining} lượt đăng tin thường miễn phí trong tháng này.`
-              : "Bạn đã dùng hết lượt miễn phí tháng này. Tin sẽ được lưu nháp."}
+              ? `Còn ${freeRemaining} lượt đăng tin thường miễn phí trong tháng này. Muốn đăng tin VIP: lưu nháp rồi chọn Đăng tin trong Quản lý tin.`
+              : "Đã hết lượt miễn phí tháng này: tin thường trả phí từ ví (hoặc lượt gói nếu có)."}
           </p>
         ) : null}
         <Link href="/quan-ly-tin" className={buttonSecondary}>

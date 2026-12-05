@@ -10,9 +10,11 @@ import { CatalogModule } from './modules/catalog/catalog.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { HeroModule } from './modules/hero/hero.module.js';
 import { MyPostsModule } from './modules/my-posts/my-posts.module.js';
+import { PackagesModule } from './modules/packages/packages.module.js';
 import { PostsModule } from './modules/posts/posts.module.js';
 import { SeoModule } from './modules/seo/seo.module.js';
 import { UploadsModule } from './modules/uploads/uploads.module.js';
+import { WalletModule } from './modules/wallet/wallet.module.js';
 
 @Module({
   imports: [
@@ -48,6 +50,8 @@ import { UploadsModule } from './modules/uploads/uploads.module.js';
     AccountModule,
     UploadsModule,
     MyPostsModule,
+    PackagesModule,
+    WalletModule,
   ],
 })
 export class AppModule {}

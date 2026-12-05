@@ -1,8 +1,8 @@
-import { HttpStatus, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { v7 as uuidv7 } from 'uuid';
 import { DataSource, EntityManager } from 'typeorm';
-import { AppException } from '../../common/exceptions/app.exception.js';
+import { lockUser } from '../../common/user-lock.js';
 
 const VN_TZ = 'Asia/Ho_Chi_Minh';
 export const FREE_PACKAGE_CODE = 'FREE_MONTHLY';
@@ -26,32 +26,31 @@ export interface QuotaBalance {
 /**
  * The only code that changes package quotas (docs/conventions/payments.md). Each change:
  * one transaction, the user's row locked FOR UPDATE, a quota_entries row with a unique
- * idempotency key. Đợt 2 covers BR-01 step 1 (free monthly package); paid packages
- * (step 2) and the wallet (step 3) come with đợt 3.
+ * idempotency key. Wallet money is LedgerService's; ChargeService puts the two in BR-01 order.
  */
 @Injectable()
 export class PackagesService {
   constructor(@InjectDataSource() private readonly db: DataSource) {}
 
   /**
-   * Spends one post of `vipLevel` for `idempotencyKey`, inside the caller's transaction
-   * (so the post change and the deduction commit together). Calling again with the same
-   * key spends nothing. Throws 402 INSUFFICIENT_BALANCE when no package has quota left.
+   * Spends one post of `vipLevel` for `idempotencyKey` from the user's packages, inside
+   * the caller's transaction (BR-01 steps 1–2: free package first, then the paid package
+   * of the same level that expires soonest). Returns null when no package has quota left;
+   * the caller then charges the wallet. Calling again with the same key spends nothing.
    */
-  async consume(
+  async tryConsume(
     em: EntityManager,
     userId: string,
     vipLevel: string,
     idempotencyKey: string,
     reference: { type: string; id: string },
     reason: 'POST_PUBLISH' | 'POST_RENEW' = 'POST_PUBLISH',
-  ): Promise<QuotaUse> {
-    await this.lockUser(em, userId);
+  ): Promise<QuotaUse | null> {
+    await lockUser(em, userId);
     const spent = await this.findEntry(em, idempotencyKey);
     if (spent) return { userPackageId: spent, replayed: true };
 
     await this.ensureFreeMonthly(em, userId);
-    // BR-01: free package first, then the paid package expiring soonest.
     const rows: { user_package_id: string }[] = await em.query(
       `SELECT q.user_package_id
        FROM user_package_quotas q
@@ -65,14 +64,7 @@ export class PackagesService {
       [userId, vipLevel],
     );
     const source = rows[0];
-    if (!source) {
-      throw new AppException(
-        'INSUFFICIENT_BALANCE',
-        'Bạn đã dùng hết lượt đăng tin miễn phí của tháng này. Tin được giữ ở dạng nháp.',
-        HttpStatus.PAYMENT_REQUIRED,
-        { vipLevel },
-      );
-    }
+    if (!source) return null;
     await em.query(
       `UPDATE user_package_quotas SET remaining = remaining - 1
        WHERE user_package_id = $1 AND vip_level = $2`,
@@ -87,10 +79,78 @@ export class PackagesService {
     return { userPackageId: source.user_package_id, replayed: false };
   }
 
+  /** The quota spent earlier under this key, if any (replay detection for callers). */
+  findSpent(em: EntityManager, idempotencyKey: string): Promise<string | null> {
+    return this.findEntry(em, idempotencyKey);
+  }
+
+  /**
+   * Grants a bought package: one user_packages row per month (D5), each with the full
+   * monthly quota for that month only (D7). Periods follow each other from `startsAt`.
+   * Caller holds the user lock and has written the purchase row.
+   */
+  async grantPeriods(
+    em: EntityManager,
+    params: {
+      userId: string;
+      packageId: string;
+      purchaseId: string;
+      source: 'WALLET' | 'APPLE_IAP' | 'GOOGLE_PLAY' | 'ADMIN';
+      startsAt: Date;
+      months: number;
+      firstPeriodIndex?: number;
+    },
+  ): Promise<{ startsAt: Date; expiresAt: Date }> {
+    const quotas: { vip_level: string; quantity: number }[] = await em.query(
+      'SELECT vip_level, quantity FROM package_quotas WHERE package_id = $1',
+      [params.packageId],
+    );
+    let first: Date | null = null;
+    let last: Date = params.startsAt;
+    for (let month = 0; month < params.months; month++) {
+      const periodIndex = (params.firstPeriodIndex ?? 1) + month;
+      const [period]: { starts_at: Date; expires_at: Date }[] = await em.query(
+        `SELECT $1::timestamptz + make_interval(months => $2) AS starts_at,
+                $1::timestamptz + make_interval(months => $2 + 1) AS expires_at`,
+        [params.startsAt, month],
+      );
+      const userPackageId = uuidv7();
+      await em.query(
+        `INSERT INTO user_packages (id, user_id, package_id, purchase_id, period_index, source, starts_at, expires_at)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+        [
+          userPackageId,
+          params.userId,
+          params.packageId,
+          params.purchaseId,
+          periodIndex,
+          params.source,
+          period.starts_at,
+          period.expires_at,
+        ],
+      );
+      for (const quota of quotas) {
+        await em.query(
+          'INSERT INTO user_package_quotas (user_package_id, vip_level, remaining) VALUES ($1, $2, $3)',
+          [userPackageId, quota.vip_level, quota.quantity],
+        );
+        await em.query(
+          `INSERT INTO quota_entries (id, user_package_id, vip_level, delta, reason, reference_type, reference_id, idempotency_key)
+           VALUES ($1, $2, $3, $4, 'GRANT', 'PACKAGE_PURCHASE', $5, $6)`,
+          [uuidv7(), userPackageId, quota.vip_level, quota.quantity, params.purchaseId,
+            `GRANT:PURCHASE:${params.purchaseId}:${periodIndex}:${quota.vip_level}`],
+        );
+      }
+      first ??= period.starts_at;
+      last = period.expires_at;
+    }
+    return { startsAt: first ?? params.startsAt, expiresAt: last };
+  }
+
   /** Remaining posts per active package and VIP level (grants this month's free package). */
   async balances(userId: string): Promise<QuotaBalance[]> {
     return this.db.transaction(async (em) => {
-      await this.lockUser(em, userId);
+      await lockUser(em, userId);
       await this.ensureFreeMonthly(em, userId);
       const rows: {
         code: string;
@@ -167,11 +227,6 @@ export class PackagesService {
         [uuidv7(), userPackageId, quota.vip_level, quota.quantity, `GRANT:FREE_MONTHLY:${userId}:${month.label}:${quota.vip_level}`],
       );
     }
-  }
-
-  /** Serialises every quota change of one user. */
-  private async lockUser(em: EntityManager, userId: string): Promise<void> {
-    await em.query('SELECT 1 FROM users WHERE id = $1 FOR UPDATE', [userId]);
   }
 
   private async findEntry(em: EntityManager, idempotencyKey: string): Promise<string | null> {

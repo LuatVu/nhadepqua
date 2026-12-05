@@ -6,11 +6,15 @@ import { AppThrottlerGuard } from '../../common/throttle.guard.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import { PackagesService } from '../packages/packages.service.js';
 import type { UserEntity } from '../users/user.entities.js';
+import { ApiIdempotencyKey, IdempotencyKey } from '../../common/idempotency-key.js';
 import {
+  ChangeVipBody,
   MyPostDetailResponseDto,
   MyPostListResponseDto,
   MyPostsQuery,
+  PostActionResponseDto,
   PostBody,
+  PublishBody,
   QuotaResponseDto,
 } from './dto/my-post.dto.js';
 import { MyPostsService } from './my-posts.service.js';
@@ -58,10 +62,57 @@ export class MyPostsController {
   @Post('posts/:id/publish')
   @HttpCode(200)
   @ApiOperation({
-    summary: 'Đăng tin nháp (BR-01): trừ 1 lượt tin thường. Hết lượt: 402 INSUFFICIENT_BALANCE, tin vẫn là nháp',
+    summary:
+      'Đăng tin nháp ở cấp VIP đã chọn (BR-01): lượt gói miễn phí → lượt gói trả phí cùng cấp → ví (khuyến mãi trước). ' +
+      'Không đủ: 402 INSUFFICIENT_BALANCE, tin vẫn là nháp',
   })
-  async publish(@CurrentUser() user: UserEntity, @Param('id', ParseUUIDPipe) id: string): Promise<MyPostDetailResponseDto> {
-    return { data: await this.posts.publish(user.id, id) };
+  publish(
+    @CurrentUser() user: UserEntity,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: PublishBody,
+  ): Promise<PostActionResponseDto> {
+    return this.posts.publish(user.id, id, body.vipLevel);
+  }
+
+  @Post('posts/:id/renew')
+  @HttpCode(200)
+  @ApiIdempotencyKey()
+  @ApiOperation({
+    summary: 'Gia hạn tin (UC-POST-06): cộng thêm số ngày của phí gia hạn; lượt gói cùng cấp trước, rồi tới ví',
+  })
+  renew(
+    @CurrentUser() user: UserEntity,
+    @Param('id', ParseUUIDPipe) id: string,
+    @IdempotencyKey() key: string,
+  ): Promise<PostActionResponseDto> {
+    return this.posts.renew(user.id, id, key);
+  }
+
+  @Post('posts/:id/bump')
+  @HttpCode(200)
+  @ApiIdempotencyKey()
+  @ApiOperation({ summary: 'Đẩy tin lên đầu danh sách (UC-POST-05), trừ phí đẩy tin từ ví' })
+  bump(
+    @CurrentUser() user: UserEntity,
+    @Param('id', ParseUUIDPipe) id: string,
+    @IdempotencyKey() key: string,
+  ): Promise<PostActionResponseDto> {
+    return this.posts.bump(user.id, id, key);
+  }
+
+  @Post('posts/:id/vip')
+  @HttpCode(200)
+  @ApiIdempotencyKey()
+  @ApiOperation({
+    summary: 'Đổi cấp VIP tới hết hạn tin (UC-POST-07): nâng trả phí nâng cấp của cấp mới từ ví, hạ miễn phí, không hoàn tiền',
+  })
+  changeVip(
+    @CurrentUser() user: UserEntity,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: ChangeVipBody,
+    @IdempotencyKey() key: string,
+  ): Promise<PostActionResponseDto> {
+    return this.posts.changeVip(user.id, id, body.vipLevel, key);
   }
 
   @Post('posts/:id/hide')
