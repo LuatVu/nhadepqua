@@ -30,6 +30,10 @@ export class ObjectStorageService {
         region: config.get('S3_REGION'),
         credentials: { accessKeyId, secretAccessKey },
         forcePathStyle: true,
+        // Newer SDKs add a CRC32 of the (still empty) body to presigned URLs; R2 then
+        // refuses the real file. Checksums only where the S3 API requires them.
+        requestChecksumCalculation: 'WHEN_REQUIRED',
+        responseChecksumValidation: 'WHEN_REQUIRED',
       });
     }
   }
