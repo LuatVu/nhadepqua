@@ -10,11 +10,20 @@ Luật và quy ước cho người và AI làm việc trên repo: [`CLAUDE.md`](
 ## Chạy dev
 
 ```bash
-./scripts/dev.sh            # CSDL + API + web; Ctrl+C dừng API và web
+# Chạy và xem log ngay trong terminal (Ctrl+C dừng API và web)
+./scripts/dev.sh            # CSDL + API + web
 ./scripts/dev.sh web        # chỉ web (http://localhost:3000)
 ./scripts/dev.sh api        # CSDL + API (http://localhost:4000/api/v1, Swagger: /api/docs)
+
+# Chạy nền: terminal trả lại ngay, log ghi vào .dev/logs/
+./scripts/dev.sh up         # CSDL + API + web (hoặc: up web / up api)
+./scripts/dev.sh status     # cái gì đang chạy
+./scripts/dev.sh logs       # xem log (hoặc: logs api / logs web); Ctrl+C chỉ thoát xem log
+./scripts/dev.sh down       # dừng API và web chạy nền
+
+# CSDL và kiểm tra
 ./scripts/dev.sh db         # chỉ bật PostgreSQL + Redis
-./scripts/dev.sh stop       # tắt PostgreSQL + Redis (giữ dữ liệu)
+./scripts/dev.sh db-stop    # tắt PostgreSQL + Redis (giữ dữ liệu)
 ./scripts/dev.sh reset-db   # xoá CSDL local, tạo lại, chạy migration
 ./scripts/dev.sh check      # lint, typecheck, test cho backend và web
 ```
