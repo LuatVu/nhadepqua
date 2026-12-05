@@ -9,7 +9,7 @@ description: Tạo hoặc sửa một màn hình trong app React Native (Expo) c
 
 ## Các bước
 1. Kiểm tra use case có hỗ trợ trên app không (trình thiết kế landing page, quản trị, nhắn tin **không** có trên app).
-2. Tạo màn hình bằng Expo Router trong `app/`; logic và component đặt trong `src/features/<nghiệp-vụ>/`.
+2. Tạo màn hình bằng Expo Router trong `src/app/` (chỉ màn hình và `_layout.tsx`); logic và component đặt trong `src/features/<nghiệp-vụ>/`. Màu, khoảng cách lấy từ `src/theme/tokens.ts`. Thêm thư viện bằng `npx expo install`.
 3. Gọi backend bằng client sinh từ OpenAPI; xử lý trạng thái đang tải, lỗi (hiển thị `message` tiếng Việt từ backend), rỗng.
 4. Không tính phí/quyền/trạng thái trong app; hiển thị giá trị backend trả về.
 5. Chuỗi hiển thị đặt trong `src/messages/`.

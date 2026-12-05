@@ -7,20 +7,24 @@ App iOS + Android đầy đủ chức năng người dùng như web, **trừ**: 
 
 ## Cấu trúc
 ```
-app/                Expo Router (màn hình theo file)
-  (tabs)/           tab chính: trang chủ, tìm kiếm, đăng tin, quản lý, tài khoản
-  (auth)/           đăng nhập
 src/
+  app/              Expo Router: mỗi file là một màn hình, _layout.tsx là navigator (chỉ đặt màn hình ở đây)
+    (tabs)/         tab chính: trang chủ, tìm kiếm, đăng tin, quản lý, tài khoản (khi làm)
+    (auth)/         đăng nhập (khi làm)
   components/
   features/         nhóm theo nghiệp vụ (posts, wallet, projects...)
+  theme/tokens.ts   token màu, bo góc, khoảng cách (cùng giá trị với web, docs/conventions/ui.md)
   lib/
     api/            client sinh từ OpenAPI
     auth/           lưu token bằng expo-secure-store, làm mới token
     iap/            RevenueCat (`react-native-purchases`): cấu hình, mua, khôi phục giao dịch
     format/         định dạng giá, SĐT, ngày (test theo docs/conventions/test-cases)
   messages/         chuỗi hiển thị tiếng Việt
-app.config.ts       cấu hình theo môi trường (không hard-code URL API)
+app.json            cấu hình Expo (tên, scheme `nhadepqua`, plugin)
+.env                EXPO_PUBLIC_API_URL (không hard-code URL API; biến EXPO_PUBLIC_* bị nhúng vào app nên không chứa bí mật)
 ```
+
+Phiên bản: Expo SDK 58, React Native 0.88, Expo Router. **Đọc `AGENTS.md`** (do Expo cung cấp): API Expo thay đổi theo từng SDK, phải tra tài liệu đúng phiên bản trước khi viết code. Thêm thư viện bằng `npx expo install <gói>` (chọn phiên bản tương thích SDK), không dùng `pnpm add` trực tiếp.
 
 ## Luật riêng
 - **Không dùng chung code với web** (Q1). Viết lại tiện ích cần thiết, dùng chung bộ ca kiểm thử ở `docs/conventions/test-cases/`.
@@ -36,8 +40,8 @@ app.config.ts       cấu hình theo môi trường (không hard-code URL API)
 - App đã phát hành không cập nhật ngay được: xử lý được trường mới/lạ trong API, hiển thị thông báo yêu cầu cập nhật khi backend báo phiên bản quá cũ.
 - Màn hình mới: skill `mobile-screen`.
 
-## Lệnh (cập nhật khi khởi tạo dự án)
+## Lệnh
 - `pnpm install` · `pnpm start` · `pnpm ios` · `pnpm android`
-- `pnpm lint` · `pnpm typecheck` · `pnpm test`
-- `pnpm api:generate`
-- Build/phát hành: EAS (`eas build`, `eas submit`)
+- `pnpm lint` · `pnpm typecheck` · `npx expo-doctor` (chạy cả ba trước khi coi là xong)
+- Chưa có: `pnpm test` (Jest + React Native Testing Library), `pnpm api:generate`; thêm khi làm use case đầu tiên.
+- Build/phát hành: EAS (`npx eas-cli@latest build`, `submit`). Chưa đặt bundle ID iOS / package Android: cần chốt trước lần build đầu.

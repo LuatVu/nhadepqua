@@ -1,0 +1,39 @@
+# Local development only: PostgreSQL + Redis.
+# Usage (from the repo root): docker compose -f infra/docker-compose.dev.yml up -d
+# The credentials below are dev-only placeholders, matching backend/.env.example.
+name: nhadepqua-dev
+
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: nhadepqua
+      POSTGRES_USER: nhadepqua
+      POSTGRES_PASSWORD: nhadepqua_dev
+      TZ: UTC
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nhadepqua -d nhadepqua"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  postgres_data:
+  redis_data:

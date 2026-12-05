@@ -42,7 +42,11 @@ src/
 - Font Roboto nạp qua `next/font`.
 - Danh mục (tỉnh, phường, loại BĐS) lấy từ API danh mục, cache phía server; không khai báo lại trong code web.
 
-## Lệnh (cập nhật khi khởi tạo dự án)
-- `pnpm install` · `pnpm dev` · `pnpm build`
-- `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm test:e2e`
-- `pnpm api:generate` (sinh client từ `openapi.json` của backend)
+## Phiên bản
+Next.js 16 (App Router, `cacheComponents`), React 19, Tailwind CSS 4, TypeScript. **Đọc `AGENTS.md`** (do Next.js sinh): API có thay đổi so với các bản trước, tra tài liệu đi kèm trong `node_modules/next/dist/docs/` trước khi viết code.
+
+## Lệnh
+- `pnpm install` · `pnpm dev` · `pnpm build` · `pnpm start`
+- `pnpm lint` · `pnpm typecheck` (chạy `next typegen` rồi `tsc`)
+- Chưa có: `pnpm test`, `pnpm test:e2e` (Playwright), `pnpm api:generate`; thêm khi làm use case đầu tiên.
+- Biến môi trường: `.env.example` → `.env.local`.

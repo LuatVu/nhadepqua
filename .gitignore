@@ -32,3 +32,6 @@ Thumbs.db
 *_bk*
 *.bak
 *.tmp
+
+# TypeScript incremental build info
+*.tsbuildinfo

@@ -1,8 +1,7 @@
-# Thiết kế CSDL PostgreSQL (bản nháp v0.1)
+# Thiết kế CSDL PostgreSQL
 
-> Trạng thái: **Đề xuất, chờ duyệt.** DDL đầy đủ: [`schema.sql`](schema.sql).
-> Đã chạy thử trên PostgreSQL 16 (Docker): tạo đủ 50 bảng không lỗi, các ràng buộc chính hoạt động đúng (xem mục 7).
-> Đây là bản thiết kế để duyệt, **chưa phải migration**. Cách chuyển sang migration và cách cập nhật CSDL về sau: mục 9.
+> **Schema thật nằm trong migration:** `backend/src/database/migrations/` (`InitSchema`, `SeedCatalog`). Đó là nguồn sự thật duy nhất; tài liệu này giải thích thiết kế.
+> Migration đã chạy thử trên PostgreSQL 16 (Docker): chạy lên, chạy ngược toàn bộ, chạy lại đều thành công; 50 bảng; các ràng buộc chính hoạt động đúng (mục 7). Cách cập nhật CSDL về sau: mục 9.
 > Quy ước áp dụng: `docs/conventions/database.md`, `payments.md`.
 
 ## 1. Nhóm bảng
@@ -177,16 +176,12 @@ erDiagram
 | D7 | Lượt chưa dùng hết của một tháng có cộng dồn sang tháng sau không? | **Không**, hết tháng thì mất |
 | D8 | Làm tròn giá tính theo trọng số? | **Tới 1.000đ gần nhất** (từ 500đ trở lên làm tròn lên), tính ở ứng dụng; DB chặn đơn mua bằng ví không tròn nghìn (`ck_package_purchases_rounding`). Giao dịch qua store giữ nguyên số tiền store báo |
 
-## 9. Vì sao schema nằm trong `docs/`, và cách cập nhật CSDL về sau
+## 9. Nguồn sự thật và cách cập nhật CSDL
 
-**Hiện tại:** `schema.sql` là **bản thiết kế để duyệt**, viết trước khi có code backend. Đặt trong `docs/` vì nó chưa được chương trình nào chạy; nó giúp duyệt toàn bộ thiết kế trong một file và chạy thử trên Postgres thật.
+Bản thiết kế ban đầu (`schema.sql`) được chuyển thành hai migration TypeORM: `1765000000000-InitSchema.ts` (cấu trúc) và `1765000000001-SeedCatalog.ts` (dữ liệu khởi đầu), rồi xoá khỏi `docs/` để không có hai bản schema lệch nhau. Lịch sử bản thiết kế vẫn xem được trong git.
 
-**Khi bắt đầu code backend** (ORM đã chốt: TypeORM, decisions T7):
-1. Chuyển nội dung `schema.sql` thành migration TypeORM đầu tiên trong `backend/src/database/migrations/` (ví dụ `{timestamp}-InitSchema.ts`, SQL thuần trong `queryRunner.query`), dữ liệu danh mục và biểu phí thành migration seed riêng (`{timestamp}-SeedCatalog.ts`). Viết entity tương ứng theo quy tắc TypeORM trong `docs/conventions/database.md`.
-2. Từ lúc đó, **migration trong `backend/` là nguồn sự thật duy nhất**. `docs/database/schema.sql` bị xoá (hoặc thay bằng bản tự xuất, không sửa tay), để không tồn tại hai bản schema lệch nhau. `docs/database/README.md` giữ lại làm tài liệu giải thích thiết kế.
-
-**Mỗi lần thay đổi CSDL về sau** (skill `db-migration`, quy ước `docs/conventions/database.md`):
-1. Tạo **migration mới**, không sửa migration đã chạy. Ví dụ thêm cột: `0015_add_posts_video_url.sql`.
+**Mỗi lần thay đổi CSDL** (skill `db-migration`, quy ước `docs/conventions/database.md`):
+1. Tạo **migration mới** (`pnpm migration:create <TenMoTa>` trong `backend/`), không sửa migration đã chạy.
 2. Viết theo kiểu tương thích ngược: thêm trước, xoá sau (bản `api` đang chạy vẫn dùng được schema mới trong lúc deploy).
 3. Chạy migration từ đầu trên DB trống ở máy dev và CI (chưa có staging, A4).
 4. Khi deploy: pipeline chạy migration bằng người dùng `migrator` **trước** khi cập nhật `api`/`worker`; migration lỗi thì dừng deploy (architecture.md mục 6).

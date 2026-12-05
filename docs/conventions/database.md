@@ -22,7 +22,7 @@
 - Cấu hình `simple` + hàm `unaccent` bọc trong một hàm `IMMUTABLE` riêng (bắt buộc để dùng trong index).
 - Index GIN trên `search_vector`; index GIN `gin_trgm_ops` cho trường cần tìm gần đúng (tên dự án, tên đường, tên sản phẩm).
 - `pg_trgm` bắt lỗi chính tả kém với âm tiết tiếng Việt ngắn (đã kiểm chứng, xem `docs/database/README.md`). Không dựa vào nó để sửa lỗi gõ ở ô tìm kiếm chính.
-- Thiết kế schema hiện tại: `docs/database/schema.sql` và `docs/database/README.md`.
+- Schema hiện tại: migration trong `backend/src/database/migrations/`; giải thích thiết kế: `docs/database/README.md`.
 
 ## Migration
 - Mọi thay đổi schema qua migration trong `backend/`. Không sửa tay DB ở bất kỳ môi trường nào.

@@ -39,10 +39,14 @@ Mỗi module: `*.module.ts`, `*.controller.ts`, `*.service.ts`, `dto/`, `*.repos
 - Job định kỳ: mỗi job có khoá phân tán, ghi lịch sử chạy (bắt đầu, kết thúc, số dòng, lỗi), xử lý theo lô.
 - Thêm endpoint: dùng skill `new-api-endpoint`. Đổi schema: skill `db-migration`. Đụng tiền: skill `payment-flow`.
 
-## Lệnh (cập nhật khi khởi tạo dự án)
-- `pnpm install`
-- `pnpm start:dev`
-- `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm test:e2e`
+## Phiên bản và skill đi kèm
+NestJS 12 (ESM: import nội bộ có đuôi `.js`), TypeORM 1.x, Vitest, oxlint. Thư mục `.claude/skills/nestjs*` (và `.agents/`) là bộ skill chính thức của NestJS (`@nestjs/skills`): dùng để tham khảo cách viết NestJS. **Khi mâu thuẫn, quy ước của dự án (file này và `docs/conventions/`) được ưu tiên.**
+
+## Lệnh
+- `pnpm install` · `cp .env.example .env` · CSDL dev: `docker compose -f ../infra/docker-compose.dev.yml up -d`
+- `pnpm start:dev` (API tại `http://localhost:4000/api/v1`, Swagger tại `/api/docs` khi `SWAGGER_ENABLED=true`)
+- `pnpm lint` · `pnpm typecheck` · `pnpm test` · `pnpm test:e2e` (e2e cần CSDL dev)
 - `pnpm migration:create <TenMoTa>` (tạo migration trống, viết SQL tay) · `pnpm migration:run` · `pnpm migration:revert`
 - Không bao giờ bật `synchronize` (xem `../docs/conventions/database.md`, phần TypeORM).
-- `pnpm openapi:generate` (xuất `openapi.json` cho web và mobile)
+- `pnpm openapi:generate` (xuất `backend/openapi.json` cho web và mobile; cần CSDL dev đang chạy). Commit `openapi.json` cùng thay đổi API.
+- Migration chạy từ bản build (`dist/`), nên `migration:run` / `migration:revert` tự build trước.
