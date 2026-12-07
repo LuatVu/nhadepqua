@@ -10,10 +10,12 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
+  // No close() in a cleanup: under StrictMode (development) React runs the effect twice on
+  // the same element, and the "close" event of that close() would call onClose and unmount
+  // the dialog right after it opened. Removing the element on unmount closes it anyway.
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
-    return () => dialog?.close();
   }, []);
   return (
     <dialog
