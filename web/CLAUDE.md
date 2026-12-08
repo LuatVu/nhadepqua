@@ -39,7 +39,7 @@ src/
 ## Giao diện (theme)
 - Theme: **theo theme của dự án cũ** (xanh dương `#0065FF` / `#003E9C`, Roboto, bo góc 8–12 px, icon VIP cũ). Chi tiết và token: `../docs/conventions/ui.md`.
 - Styling bằng Tailwind CSS 4; token khai báo một lần trong `src/app/globals.css` (`@theme`), component chỉ dùng token (ví dụ `bg-action`, `text-price`, `rounded-md`). Không viết mã màu hex, cỡ chữ, bóng đổ trực tiếp trong component.
-- Không gradient, không emoji làm icon. Icon chung dùng `lucide-react`; logo và icon VIP lấy từ `public/brand/` (chép từ `../docs/brand/` khi khởi tạo).
+- Không gradient, không emoji làm icon. Icon chung dùng `lucide-react` (tìm trên iconbuddy.com, bộ Lucide); icon không có trong Lucide lấy theo mục Icon của `../docs/conventions/ui.md`. Logo và icon VIP lấy từ `public/brand/` (chép từ `../docs/brand/` khi khởi tạo).
 - Font Roboto nạp qua `next/font`.
 - Danh mục (tỉnh, phường, loại BĐS) lấy từ API danh mục, cache phía server; không khai báo lại trong code web.
 

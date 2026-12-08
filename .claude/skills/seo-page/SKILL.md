@@ -17,9 +17,10 @@ description: Tạo hoặc sửa một trang công khai trên web Next.js của n
 4. **`generateMetadata`**: title, description riêng từ dữ liệu; canonical tuyệt đối; Open Graph; robots.
 5. **JSON-LD**: chọn schema theo loại trang (bảng trong `seo.md`), dùng hàm trong `lib/seo/`; luôn có `BreadcrumbList` trừ trang chủ.
 6. **Breadcrumb + liên kết nội bộ**: khu vực cha/lân cận, loại BĐS liên quan, tin tương tự.
-7. **Hiệu năng**: `next/image` (ảnh đầu có `priority`, có kích thước), hạn chế `"use client"`.
-8. **Sitemap**: nếu là loại trang mới, thêm vào nguồn sitemap ở backend (module `seo`).
-9. **Test**: kiểm tra có title, description, canonical, JSON-LD hợp lệ, mã trạng thái đúng.
+7. **Giao diện và icon**: theo `docs/conventions/ui.md`. Nút hành động có icon Lucide (`lucide-react`) trước chữ; tìm icon trên https://iconbuddy.com/ (bộ Lucide). Icon không có trong Lucide (Zalo, Facebook...) lấy từ icon dự án v1 hoặc SVG trên iconbuddy, theo mục Icon trong `ui.md`.
+8. **Hiệu năng**: `next/image` (ảnh đầu có `priority`, có kích thước), hạn chế `"use client"`.
+9. **Sitemap**: nếu là loại trang mới, thêm vào nguồn sitemap ở backend (module `seo`).
+10. **Test**: kiểm tra có title, description, canonical, JSON-LD hợp lệ, mã trạng thái đúng.
 
 ## Kiểm tra trước khi xong
 - [ ] Xem nguồn HTML (không chạy JS) vẫn thấy nội dung chính.

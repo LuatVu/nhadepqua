@@ -135,7 +135,13 @@ Nhãn VIP: nền trắng, bo tròn, icon 20 px + chữ 13 px đậm. Không dùn
 - Chip bộ lọc: cao ≥ 40 px, viền border; đang chọn thì nền action-soft, viền action.
 
 ### Icon
-- Icon chung: **lucide-react** (nét 1.5–2 px), cỡ 20 hoặc 24 px, màu theo chữ (`currentColor`).
+- Icon chung: bộ **Lucide** (nét 1.5–2 px), cỡ 20 hoặc 24 px, màu theo chữ (`currentColor`). Web dùng `lucide-react`, app dùng `lucide-react-native`.
+- Nút hành động có icon đứng trước chữ (Lưu mẫu, Chia sẻ, Tải bản vẽ, Gọi, Gửi duyệt, Xoá...). Icon và chữ cách nhau 8 px.
+- **Tìm icon** trên [iconbuddy.com](https://iconbuddy.com/), chọn bộ **Lucide** (ví dụ `https://iconbuddy.com/lucide/share-2`). Tên icon trên iconbuddy trùng tên component: `share-2` là `Share2`.
+- Bộ Lucide không có icon cần dùng (chủ yếu logo mạng xã hội, ví điện tử, ngân hàng):
+  1. Dùng lại icon của dự án cũ (v1) trong `real-estate-site/public/icons/`, ví dụ `zaloIcon.svg`, `facebookIcon.svg`, `youtube.svg`, `tiktok.svg`, `momo.svg`.
+  2. Không có ở v1 thì tải SVG trên iconbuddy, ưu tiên bộ Simple Icons (logo thương hiệu) hoặc Phosphor. Kiểm tra giấy phép của bộ icon trên trang icon, chỉ dùng bộ cho phép dùng thương mại (MIT, ISC, CC0, Apache 2.0).
+  3. Lưu file SVG vào `docs/brand/icons/`, đặt tên kebab-case (`zalo.svg`). Web chép sang `web/public/brand/icons/`, app chép sang `mobile/assets/icons/`. Tối ưu SVG trước khi commit (bỏ metadata, bỏ ảnh nhúng base64).
 - Icon VIP và logo: dùng file trong `docs/brand/`, không vẽ lại.
 - Icon trang trí có `aria-hidden="true"`; nút chỉ có icon phải có `aria-label`.
 
