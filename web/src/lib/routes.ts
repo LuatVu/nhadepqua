@@ -18,10 +18,22 @@ export const STATIC_SEGMENTS = [
   "tin-da-luu",
   "vi-tien",
   "goi-dang-tin",
+  "thiet-ke",
+  "admin",
+  "go",
 ] as const;
 
 /** Pages of the signed-in user: proxy.ts refreshes the session or sends to /dang-nhap. */
-export const SIGNED_IN_SEGMENTS = ["tai-khoan", "dang-tin", "quan-ly-tin", "tin-da-luu", "vi-tien", "goi-dang-tin"] as const;
+export const SIGNED_IN_SEGMENTS = [
+  "tai-khoan",
+  "dang-tin",
+  "quan-ly-tin",
+  "tin-da-luu",
+  "vi-tien",
+  "goi-dang-tin",
+  "thiet-ke",
+  "admin",
+] as const;
 
 export function isSignedInSegment(segment: string): boolean {
   return (SIGNED_IN_SEGMENTS as readonly string[]).includes(segment);

@@ -1,7 +1,8 @@
 import { Column, Entity, PrimaryColumn } from 'typeorm';
 import { bigintTransformer } from '../../database/transformers.js';
+import type { UploadPurpose } from './upload-purposes.js';
 
-export type UploadPurpose = 'POST_IMAGE' | 'AVATAR';
+export type { UploadPurpose };
 export type UploadStatus = 'PENDING' | 'ATTACHED' | 'ORPHANED' | 'DELETED';
 
 /**
@@ -18,6 +19,7 @@ export class UploadEntity {
   @Column('text', { name: 'mime_type' }) mimeType: string;
   @Column('bigint', { name: 'size_bytes', nullable: true, transformer: bigintTransformer })
   sizeBytes: number | null;
+  /** Images only; null for PDF */
   @Column('integer', { nullable: true }) width: number | null;
   @Column('integer', { nullable: true }) height: number | null;
   @Column('text') status: UploadStatus;

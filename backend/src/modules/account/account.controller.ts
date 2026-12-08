@@ -7,6 +7,7 @@ import { AuthService } from '../auth/auth.service.js';
 import { SocialCredentialBody } from '../auth/dto/auth.dto.js';
 import { SocialVerifierService } from '../auth/social-verifier.service.js';
 import type { UserEntity } from '../users/user.entities.js';
+import { RolesService } from '../users/roles.service.js';
 import { UserMapper } from '../users/user.mapper.js';
 import { AccountService } from './account.service.js';
 import { IdentityListResponseDto, MeResponseDto, UpdateMeBody } from './dto/account.dto.js';
@@ -26,18 +27,19 @@ export class AccountController {
     private readonly auth: AuthService,
     private readonly verifier: SocialVerifierService,
     private readonly mapper: UserMapper,
+    private readonly roles: RolesService,
   ) {}
 
   @Get()
   @ApiOperation({ summary: 'Hồ sơ của tôi (UC-PROFILE-01)' })
-  me(@CurrentUser() user: UserEntity): MeResponseDto {
-    return { data: this.mapper.me(user) };
+  async me(@CurrentUser() user: UserEntity): Promise<MeResponseDto> {
+    return { data: this.mapper.me(user, await this.roles.of(user.id)) };
   }
 
   @Patch()
   @ApiOperation({ summary: 'Sửa tên hiển thị, số điện thoại liên hệ, ảnh đại diện' })
   async update(@CurrentUser() user: UserEntity, @Body() body: UpdateMeBody): Promise<MeResponseDto> {
-    return { data: this.mapper.me(await this.account.update(user, body)) };
+    return { data: this.mapper.me(await this.account.update(user, body), await this.roles.of(user.id)) };
   }
 
   @Delete()

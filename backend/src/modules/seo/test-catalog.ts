@@ -1,4 +1,6 @@
 import type {
+  DesignHouseTypeEntity,
+  DesignStyleEntity,
   PropertyTypeEntity,
   ProvinceEntity,
   WardEntity,
@@ -22,6 +24,13 @@ export function makeCatalog(
     { code: 'CHCC', slug: 'can-ho-chung-cu', label: 'Căn hộ chung cư', sortOrder: 1, isActive: true },
     { code: 'NHA_RIENG', slug: 'nha-rieng', label: 'Nhà riêng', sortOrder: 2, isActive: true },
   ];
+  const designHouseTypes: DesignHouseTypeEntity[] = [
+    { code: 'NHA_ONG', label: 'Nhà ống', slug: 'nha-ong', sortOrder: 1, isActive: true },
+    { code: 'BIET_THU', label: 'Biệt thự', slug: 'biet-thu', sortOrder: 2, isActive: true },
+  ];
+  const designStyles: DesignStyleEntity[] = [
+    { code: 'HIEN_DAI', label: 'Hiện đại', slug: 'hien-dai', sortOrder: 1, isActive: true },
+  ];
   const wardsByProvince = new Map<string, WardEntity[]>();
   for (const ward of wards) {
     wardsByProvince.set(ward.provinceCode, [...(wardsByProvince.get(ward.provinceCode) ?? []), ward]);
@@ -35,6 +44,12 @@ export function makeCatalog(
     wardByCode: new Map(wards.map((w) => [w.code, w])),
     wardsByProvince,
     propertyTypeByCode: new Map(propertyTypes.map((t) => [t.code, t])),
+    designHouseTypes,
+    designStyles,
+    furnitureCategories: [],
+    designHouseTypeByCode: new Map(designHouseTypes.map((t) => [t.code, t])),
+    designStyleByCode: new Map(designStyles.map((s) => [s.code, s])),
+    furnitureCategoryByCode: new Map(),
     version: 1,
   };
 }

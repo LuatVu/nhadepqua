@@ -28,6 +28,21 @@ export class ResolvedListingDto {
   indexMinPosts: number;
 }
 
+export class ResolvedDesignListingDto {
+  /** Design house type code, null = every type */
+  houseType: string | null;
+  style: string | null;
+  h1: string;
+  description: string;
+  breadcrumbs: BreadcrumbDto[];
+  /** Design listing pages with fewer approved designs than this are noindex */
+  indexMinDesigns: number;
+}
+
+export class ResolvedObjectDto {
+  publicId: number;
+}
+
 export class ResolvedPostDto {
   publicId: number;
   /** PUBLISHED or EXPIRED */
@@ -39,10 +54,15 @@ export class ResolvedPostDto {
  * listing/post = 200, redirect = 301/308 to location, gone = 410, not_found = 404.
  */
 export class ResolveResultDto {
-  kind: 'listing' | 'post' | 'redirect' | 'gone' | 'not_found';
+  kind: 'listing' | 'post' | 'design-listing' | 'design' | 'designer' | 'redirect' | 'gone' | 'not_found';
   canonicalPath?: string;
   listing?: ResolvedListingDto;
   post?: ResolvedPostDto;
+  designListing?: ResolvedDesignListingDto;
+  /** kind design */
+  design?: ResolvedObjectDto;
+  /** kind designer */
+  designer?: ResolvedObjectDto;
   location?: string;
   statusCode?: number;
 }

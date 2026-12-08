@@ -116,6 +116,28 @@
         ]
       }
     },
+    "/api/v1/catalog/design-options": {
+      "get": {
+        "operationId": "CatalogController_designOptions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignOptionsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Choices of the design filters and the design form.",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
     "/api/v1/posts": {
       "get": {
         "operationId": "PostsController_search",
@@ -485,6 +507,28 @@
         ]
       }
     },
+    "/api/v1/seo/sitemap/designs": {
+      "get": {
+        "operationId": "SeoController_sitemapDesigns",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapEntriesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Trang danh sách mẫu nhà có mẫu, mọi mẫu đã duyệt và trang nhà thiết kế",
+        "tags": [
+          "seo"
+        ]
+      }
+    },
     "/api/v1/seo/sitemap/posts": {
       "get": {
         "operationId": "SeoController_sitemapPosts",
@@ -514,6 +558,1611 @@
         "summary": "Một chunk (45.000 URL) tin đang hiển thị",
         "tags": [
           "seo"
+        ]
+      }
+    },
+    "/api/v1/designs": {
+      "get": {
+        "operationId": "DesignsController_search",
+        "parameters": [
+          {
+            "name": "houseType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "style",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "floors",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lot",
+            "required": false,
+            "in": "query",
+            "description": "Lot size \"5x20\" (metres); near sizes match too",
+            "schema": {
+              "pattern": "^\\d{1,3}([.,]\\d{1,2})?[x×]\\d{1,3}([.,]\\d{1,2})?$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "bedrooms",
+            "required": false,
+            "in": "query",
+            "description": "At least this many bedrooms",
+            "schema": {
+              "minimum": 1,
+              "maximum": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "costMax",
+            "required": false,
+            "in": "query",
+            "description": "Estimated building cost at most this (VND)",
+            "schema": {
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          {
+            "name": "designer",
+            "required": false,
+            "in": "query",
+            "description": "Designs of one designer (public ID)",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "newest (default) or popular (most downloads)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "newest",
+                "popular"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 60,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Mẫu nhà đang hiển thị, lọc theo kiểu nhà, phong cách, số tầng, kích thước đất, phòng ngủ, chi phí (UC-DESIGN-01)",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
+    "/api/v1/designs/{publicId}": {
+      "get": {
+        "operationId": "DesignsController_detail",
+        "parameters": [
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Chi tiết mẫu nhà: ảnh render kèm điểm nội thất, bản vẽ xem trước có watermark, nội thất (UC-DESIGN-02)",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
+    "/api/v1/designs/{publicId}/downloads": {
+      "post": {
+        "description": "Mỗi lần gọi ghi lịch sử tải. Giới hạn 30 lần/giờ mỗi người.",
+        "operationId": "DesignsController_downloads",
+        "parameters": [
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignDownloadsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tải bộ bản vẽ miễn phí (UC-DESIGN-11): link có hạn 15 phút cho từng file, bắt buộc đăng nhập",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
+    "/api/v1/designers/{publicId}": {
+      "get": {
+        "operationId": "DesignsController_designer",
+        "parameters": [
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignerProfileResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Hồ sơ công khai nhà thiết kế: giới thiệu, liên hệ, ảnh đội ngũ (UC-DESIGN-07)",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
+    "/api/v1/me/design-favorites": {
+      "get": {
+        "operationId": "DesignsController_favorites",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mẫu nhà đã lưu còn hiển thị, mới lưu trước (UC-DESIGN-09)",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
+    "/api/v1/me/design-favorites/ids": {
+      "get": {
+        "operationId": "DesignsController_favoriteIds",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignFavoriteIdsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "ID công khai của mọi mẫu đã lưu",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
+    "/api/v1/me/design-favorites/{publicId}": {
+      "put": {
+        "operationId": "DesignsController_addFavorite",
+        "parameters": [
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lưu mẫu nhà (gọi lại không sao)",
+        "tags": [
+          "designs"
+        ]
+      },
+      "delete": {
+        "operationId": "DesignsController_removeFavorite",
+        "parameters": [
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bỏ lưu mẫu nhà",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
+    "/api/v1/me/designs": {
+      "get": {
+        "operationId": "MyDesignsController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PENDING_REVIEW",
+                "APPROVED",
+                "REJECTED",
+                "HIDDEN"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Mẫu nhà của tôi, mới sửa trước",
+        "tags": [
+          "designer"
+        ]
+      },
+      "post": {
+        "operationId": "MyDesignsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesignBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tạo mẫu nhà nháp (UC-DESIGN-05)",
+        "tags": [
+          "designer"
+        ]
+      }
+    },
+    "/api/v1/me/designs/{id}": {
+      "get": {
+        "operationId": "MyDesignsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Một mẫu của tôi để sửa: mọi ảnh, bản vẽ, điểm nội thất, lý do chưa gửi duyệt được",
+        "tags": [
+          "designer"
+        ]
+      },
+      "put": {
+        "operationId": "MyDesignsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DesignBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sửa thông tin mẫu (thay toàn bộ trường). Mẫu đang chờ duyệt hoặc đã duyệt quay về nháp",
+        "tags": [
+          "designer"
+        ]
+      },
+      "delete": {
+        "operationId": "MyDesignsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xoá mẫu (xoá mềm)",
+        "tags": [
+          "designer"
+        ]
+      }
+    },
+    "/api/v1/me/designs/{id}/media": {
+      "post": {
+        "operationId": "MyDesignsController_addMedia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddMediaBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gắn ảnh render (DESIGN_RENDER) hoặc bản vẽ PDF/ảnh (DESIGN_DRAWING) đã tải lên; worker tạo bản xem trước",
+        "tags": [
+          "designer"
+        ]
+      }
+    },
+    "/api/v1/me/designs/{id}/media/{mediaId}": {
+      "patch": {
+        "operationId": "MyDesignsController_updateMedia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mediaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMediaBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Đổi tên ảnh hoặc bản vẽ",
+        "tags": [
+          "designer"
+        ]
+      },
+      "delete": {
+        "operationId": "MyDesignsController_removeMedia",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mediaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bỏ một ảnh hoặc bản vẽ (kèm điểm nội thất trên ảnh đó)",
+        "tags": [
+          "designer"
+        ]
+      }
+    },
+    "/api/v1/me/designs/{id}/media/order": {
+      "post": {
+        "operationId": "MyDesignsController_reorder",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MediaOrderBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sắp xếp lại ảnh render (hoặc bản vẽ)",
+        "tags": [
+          "designer"
+        ]
+      }
+    },
+    "/api/v1/me/designs/{id}/media/{mediaId}/hotspots": {
+      "put": {
+        "operationId": "MyDesignsController_hotspots",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "mediaId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HotspotsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thay toàn bộ điểm nội thất trên một ảnh render (UC-AFF-02)",
+        "tags": [
+          "designer"
+        ]
+      }
+    },
+    "/api/v1/me/designs/{id}/submit": {
+      "post": {
+        "operationId": "MyDesignsController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gửi duyệt (UC-DESIGN-06). 422 DESIGN_INCOMPLETE kèm details.problems khi còn thiếu",
+        "tags": [
+          "designer"
+        ]
+      }
+    },
+    "/api/v1/me/designs/{id}/hide": {
+      "post": {
+        "operationId": "MyDesignsController_hide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ẩn mẫu đang hiển thị",
+        "tags": [
+          "designer"
+        ]
+      }
+    },
+    "/api/v1/me/designs/{id}/show": {
+      "post": {
+        "operationId": "MyDesignsController_show",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hiện lại mẫu đã ẩn (không cần duyệt lại vì nội dung không đổi)",
+        "tags": [
+          "designer"
+        ]
+      }
+    },
+    "/api/v1/me/designer-profile": {
+      "get": {
+        "operationId": "MyDesignsController_profile",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignerProfileResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hồ sơ nhà thiết kế của tôi",
+        "tags": [
+          "designer"
+        ]
+      },
+      "patch": {
+        "operationId": "MyDesignsController_updateProfile",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDesignerProfileBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignerProfileResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sửa giới thiệu, liên hệ, văn phòng, ảnh bìa (UC-DESIGN-07)",
+        "tags": [
+          "designer"
+        ]
+      }
+    },
+    "/api/v1/me/designer-profile/photos": {
+      "post": {
+        "operationId": "MyDesignsController_addPhoto",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddProfilePhotoBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfilePhotoResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thêm ảnh đội ngũ / văn phòng (PROFILE_GALLERY), tối đa 20",
+        "tags": [
+          "designer"
+        ]
+      }
+    },
+    "/api/v1/me/designer-profile/photos/{photoId}": {
+      "delete": {
+        "operationId": "MyDesignsController_removePhoto",
+        "parameters": [
+          {
+            "name": "photoId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bỏ một ảnh đội ngũ / văn phòng",
+        "tags": [
+          "designer"
+        ]
+      }
+    },
+    "/api/v1/admin/designs": {
+      "get": {
+        "operationId": "AdminDesignsController_queue",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING_REVIEW",
+                "APPROVED",
+                "REJECTED"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewQueueResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Hàng chờ duyệt mẫu nhà (UC-DESIGN-06): chờ duyệt cũ trước; hoặc đã duyệt / từ chối",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/designs/{id}": {
+      "get": {
+        "operationId": "AdminDesignsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Một mẫu để duyệt, đầy đủ ảnh, bản vẽ, điểm nội thất",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/designs/{id}/approve": {
+      "post": {
+        "operationId": "AdminDesignsController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Duyệt và hiển thị mẫu",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/designs/{id}/reject": {
+      "post": {
+        "operationId": "AdminDesignsController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyDesignResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Từ chối mẫu chờ duyệt hoặc gỡ mẫu đang hiển thị, kèm lý do nhà thiết kế thấy",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/uploads": {
+      "post": {
+        "operationId": "UploadsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUploadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedUploadResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xin URL tải ảnh lên (PUT trực tiếp lên kho ảnh, hạn 10 phút)",
+        "tags": [
+          "uploads"
+        ]
+      }
+    },
+    "/api/v1/uploads/{id}/complete": {
+      "post": {
+        "operationId": "UploadsController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Báo đã tải xong: server kiểm tra dung lượng, định dạng thật và kích thước ảnh",
+        "tags": [
+          "uploads"
+        ]
+      }
+    },
+    "/api/v1/affiliate/links/{id}/target": {
+      "get": {
+        "description": "Gọi từ trang /go/{id} của web, web chuyển hướng 302 tới url. 404 LINK_NOT_FOUND khi link hỏng hoặc sản phẩm ngừng bán.",
+        "operationId": "AffiliateController_target",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "design",
+            "required": false,
+            "in": "query",
+            "description": "Public ID of the design the click came from",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "hotspot",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GoTargetResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Đích của link mua nội thất (UC-AFF-04): ghi lượt bấm rồi trả URL sàn",
+        "tags": [
+          "affiliate"
+        ]
+      }
+    },
+    "/api/v1/furniture-products": {
+      "get": {
+        "operationId": "AffiliateController_search",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tìm sản phẩm nội thất đang bán để gắn điểm lên ảnh render (nhà thiết kế)",
+        "tags": [
+          "affiliate"
+        ]
+      }
+    },
+    "/api/v1/admin/furniture-products": {
+      "get": {
+        "operationId": "AdminProductsController_list",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "DISCONTINUED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Danh mục sản phẩm nội thất (UC-AFF-01), mới sửa trước",
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminProductsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Thêm sản phẩm nội thất và link mua theo sàn",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/furniture-products/{id}": {
+      "get": {
+        "operationId": "AdminProductsController_get",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Một sản phẩm nội thất, kèm mọi link",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "operationId": "AdminProductsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Sửa sản phẩm và thay toàn bộ link (link giữ ID khi URL không đổi). Đổi giá thì cập nhật ngày kiểm tra giá",
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -878,79 +2527,6 @@
         "summary": "Gỡ một phương thức đăng nhập (phải còn ít nhất một)",
         "tags": [
           "me"
-        ]
-      }
-    },
-    "/api/v1/uploads": {
-      "post": {
-        "operationId": "UploadsController_create",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateUploadBody"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreatedUploadResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Xin URL tải ảnh lên (PUT trực tiếp lên kho ảnh, hạn 10 phút)",
-        "tags": [
-          "uploads"
-        ]
-      }
-    },
-    "/api/v1/uploads/{id}/complete": {
-      "post": {
-        "operationId": "UploadsController_complete",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UploadResponseDto"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Báo đã tải xong: server kiểm tra dung lượng, định dạng thật và kích thước ảnh",
-        "tags": [
-          "uploads"
         ]
       }
     },
@@ -1942,6 +3518,159 @@
           "wallet"
         ]
       }
+    },
+    "/api/v1/reports/reasons": {
+      "get": {
+        "operationId": "ReportsController_reasons",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportReasonsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lý do báo cáo vi phạm mẫu nhà",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/reports": {
+      "post": {
+        "operationId": "ReportsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateReportBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Báo cáo vi phạm bản quyền / nội dung của mẫu nhà (UC-DESIGN-13). Cần đăng nhập",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/admin/reports": {
+      "get": {
+        "operationId": "ReportsController_list",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "RESOLVED",
+                "DISMISSED"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminReportListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Báo cáo vi phạm mẫu nhà, đang mở cũ trước",
+        "tags": [
+          "reports",
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/reports/{id}/resolve": {
+      "post": {
+        "operationId": "ReportsController_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResolveReportBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xử lý báo cáo: gỡ mẫu (từ chối kèm ghi chú, đóng mọi báo cáo của mẫu) hoặc bỏ qua",
+        "tags": [
+          "reports",
+          "admin"
+        ]
+      }
     }
   },
   "info": {
@@ -2126,6 +3855,117 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/PostOptionsDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SlugOptionDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "slug"
+        ]
+      },
+      "CostOptionDto": {
+        "type": "object",
+        "properties": {
+          "max": {
+            "type": "number",
+            "description": "VND"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "max",
+          "label"
+        ]
+      },
+      "DesignOptionsDto": {
+        "type": "object",
+        "properties": {
+          "houseTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugOptionDto"
+            }
+          },
+          "styles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SlugOptionDto"
+            }
+          },
+          "furnitureCategories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionDto"
+            }
+          },
+          "floors": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "bedrooms": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "costs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CostOptionDto"
+            }
+          },
+          "lots": {
+            "description": "Common lot sizes, \"5x20\"",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "merchants": {
+            "description": "Stores of furniture buy links (admin product form)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionDto"
+            }
+          }
+        },
+        "required": [
+          "houseTypes",
+          "styles",
+          "furnitureCategories",
+          "floors",
+          "bedrooms",
+          "costs",
+          "lots",
+          "merchants"
+        ]
+      },
+      "DesignOptionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DesignOptionsDto"
           }
         },
         "required": [
@@ -2627,14 +4467,66 @@
           "status"
         ]
       },
+      "ResolvedDesignListingDto": {
+        "type": "object",
+        "properties": {
+          "houseType": {
+            "type": "string",
+            "nullable": true,
+            "description": "Design house type code, null = every type"
+          },
+          "style": {
+            "type": "string",
+            "nullable": true
+          },
+          "h1": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "breadcrumbs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BreadcrumbDto"
+            }
+          },
+          "indexMinDesigns": {
+            "type": "number",
+            "description": "Design listing pages with fewer approved designs than this are noindex"
+          }
+        },
+        "required": [
+          "houseType",
+          "style",
+          "h1",
+          "description",
+          "breadcrumbs",
+          "indexMinDesigns"
+        ]
+      },
+      "ResolvedObjectDto": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "publicId"
+        ]
+      },
       "ResolveResultDto": {
         "type": "object",
         "properties": {
           "kind": {
             "type": "string",
             "enum": [
+              "design",
+              "designer",
               "post",
               "listing",
+              "design-listing",
               "redirect",
               "gone",
               "not_found"
@@ -2648,6 +4540,25 @@
           },
           "post": {
             "$ref": "#/components/schemas/ResolvedPostDto"
+          },
+          "designListing": {
+            "$ref": "#/components/schemas/ResolvedDesignListingDto"
+          },
+          "design": {
+            "description": "kind design",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResolvedObjectDto"
+              }
+            ]
+          },
+          "designer": {
+            "description": "kind designer",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResolvedObjectDto"
+              }
+            ]
           },
           "location": {
             "type": "string"
@@ -2721,6 +4632,1850 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "DesignerSummaryDto": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "publicId",
+          "path",
+          "displayName",
+          "avatarUrl"
+        ]
+      },
+      "DesignSummaryDto": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "houseType": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "style": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeLabelDto"
+              }
+            ]
+          },
+          "floors": {
+            "type": "number"
+          },
+          "lotWidthM": {
+            "type": "number",
+            "nullable": true
+          },
+          "lotLengthM": {
+            "type": "number",
+            "nullable": true
+          },
+          "floorAreaM2": {
+            "type": "number",
+            "nullable": true
+          },
+          "bedrooms": {
+            "type": "number",
+            "nullable": true
+          },
+          "bathrooms": {
+            "type": "number",
+            "nullable": true
+          },
+          "estCostMin": {
+            "type": "number",
+            "nullable": true,
+            "description": "VND"
+          },
+          "estCostMax": {
+            "type": "number",
+            "nullable": true
+          },
+          "designer": {
+            "$ref": "#/components/schemas/DesignerSummaryDto"
+          },
+          "publishedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "publicId",
+          "path",
+          "title",
+          "coverUrl",
+          "houseType",
+          "style",
+          "floors",
+          "lotWidthM",
+          "lotLengthM",
+          "floorAreaM2",
+          "bedrooms",
+          "bathrooms",
+          "estCostMin",
+          "estCostMax",
+          "designer",
+          "publishedAt"
+        ]
+      },
+      "DesignListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignSummaryDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ProductLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "merchant": {
+            "type": "string"
+          },
+          "merchantLabel": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "merchant",
+          "merchantLabel",
+          "isPrimary"
+        ]
+      },
+      "ProductCardDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "refPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "Reference price in VND, may be out of date"
+          },
+          "priceCheckedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "When the price was last checked"
+          },
+          "links": {
+            "description": "Usable links, the primary one first",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductLinkDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "category",
+          "imageUrl",
+          "refPrice",
+          "priceCheckedAt",
+          "links"
+        ]
+      },
+      "HotspotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number",
+            "description": "0..1 from the left edge"
+          },
+          "y": {
+            "type": "number",
+            "description": "0..1 from the top edge"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "product": {
+            "$ref": "#/components/schemas/ProductCardDto"
+          }
+        },
+        "required": [
+          "id",
+          "x",
+          "y",
+          "label",
+          "product"
+        ]
+      },
+      "RenderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          },
+          "hotspots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HotspotDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "url",
+          "width",
+          "height",
+          "hotspots"
+        ]
+      },
+      "DrawingPreviewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "pageCount": {
+            "type": "number",
+            "nullable": true
+          },
+          "previewUrls": {
+            "description": "Watermarked page images (first pages only)",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "pageCount",
+          "previewUrls"
+        ]
+      },
+      "DesignDetailDto": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "houseType": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "style": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeLabelDto"
+              }
+            ]
+          },
+          "floors": {
+            "type": "number"
+          },
+          "lotWidthM": {
+            "type": "number",
+            "nullable": true
+          },
+          "lotLengthM": {
+            "type": "number",
+            "nullable": true
+          },
+          "floorAreaM2": {
+            "type": "number",
+            "nullable": true
+          },
+          "bedrooms": {
+            "type": "number",
+            "nullable": true
+          },
+          "bathrooms": {
+            "type": "number",
+            "nullable": true
+          },
+          "estCostMin": {
+            "type": "number",
+            "nullable": true,
+            "description": "VND"
+          },
+          "estCostMax": {
+            "type": "number",
+            "nullable": true
+          },
+          "designer": {
+            "$ref": "#/components/schemas/DesignerSummaryDto"
+          },
+          "publishedAt": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string"
+          },
+          "renders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RenderDto"
+            }
+          },
+          "drawings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DrawingPreviewDto"
+            }
+          },
+          "drawingFileCount": {
+            "type": "number",
+            "description": "What \"Tải bộ bản vẽ\" gives"
+          },
+          "drawingTotalBytes": {
+            "type": "number"
+          },
+          "products": {
+            "description": "Every product shown on the renders, once",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductCardDto"
+            }
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "publicId",
+          "path",
+          "title",
+          "coverUrl",
+          "houseType",
+          "style",
+          "floors",
+          "lotWidthM",
+          "lotLengthM",
+          "floorAreaM2",
+          "bedrooms",
+          "bathrooms",
+          "estCostMin",
+          "estCostMax",
+          "designer",
+          "publishedAt",
+          "summary",
+          "description",
+          "renders",
+          "drawings",
+          "drawingFileCount",
+          "drawingTotalBytes",
+          "products",
+          "updatedAt"
+        ]
+      },
+      "DesignDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DesignDetailDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "DesignDownloadDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "description": "Signed link, valid until expiresAt"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "fileName",
+          "url",
+          "sizeBytes",
+          "expiresAt"
+        ]
+      },
+      "DesignDownloadsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignDownloadDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "DesignerProvinceDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "ProfilePhotoDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number"
+          },
+          "height": {
+            "type": "number"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "width",
+          "height",
+          "caption"
+        ]
+      },
+      "HouseTypeCountDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "count": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "count"
+        ]
+      },
+      "DesignerProfileDto": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "bio": {
+            "type": "string",
+            "nullable": true
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "zaloPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "website": {
+            "type": "string",
+            "nullable": true
+          },
+          "offices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "workingHours": {
+            "type": "string",
+            "nullable": true
+          },
+          "foundedYear": {
+            "type": "number",
+            "nullable": true
+          },
+          "teamSize": {
+            "type": "number",
+            "nullable": true
+          },
+          "serviceProvinces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignerProvinceDto"
+            }
+          },
+          "gallery": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProfilePhotoDto"
+            }
+          },
+          "designCount": {
+            "type": "number"
+          },
+          "downloadCount": {
+            "type": "number"
+          },
+          "houseTypeCounts": {
+            "description": "Approved designs per house type, for the filter chips",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HouseTypeCountDto"
+            }
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "publicId",
+          "path",
+          "displayName",
+          "bio",
+          "avatarUrl",
+          "coverUrl",
+          "verified",
+          "contactPhone",
+          "zaloPhone",
+          "contactEmail",
+          "website",
+          "offices",
+          "workingHours",
+          "foundedYear",
+          "teamSize",
+          "serviceProvinces",
+          "gallery",
+          "designCount",
+          "downloadCount",
+          "houseTypeCounts",
+          "updatedAt"
+        ]
+      },
+      "DesignerProfileResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DesignerProfileDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "DesignFavoriteIdsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Public IDs of the saved designs",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MyDesignSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "DRAFT, PENDING_REVIEW, APPROVED, REJECTED, HIDDEN"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "reviewNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "renderCount": {
+            "type": "number"
+          },
+          "drawingCount": {
+            "type": "number"
+          },
+          "downloadCount": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "publicId",
+          "path",
+          "title",
+          "coverUrl",
+          "status",
+          "statusLabel",
+          "reviewNote",
+          "renderCount",
+          "drawingCount",
+          "downloadCount",
+          "updatedAt"
+        ]
+      },
+      "MyDesignListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyDesignSummaryDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "DesignBody": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 150
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 10000
+          },
+          "houseType": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "style": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40
+          },
+          "floors": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "lotWidthM": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 500
+          },
+          "lotLengthM": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 500
+          },
+          "floorAreaM2": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "bedrooms": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 50
+          },
+          "bathrooms": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 50
+          },
+          "estCostMin": {
+            "type": "number",
+            "nullable": true,
+            "description": "VND",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "estCostMax": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "coverMediaId": {
+            "type": "string",
+            "nullable": true,
+            "description": "A render of this design",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "houseType",
+          "floors"
+        ]
+      },
+      "EditHotspotDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "x": {
+            "type": "number"
+          },
+          "y": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "product": {
+            "nullable": true,
+            "description": "null when the product was removed from the catalogue",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductCardDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "x",
+          "y",
+          "label",
+          "product"
+        ]
+      },
+      "EditMediaDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "RENDER or DRAWING"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number",
+            "nullable": true
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "description": "RENDER: the uploaded image; DRAWING: null (the original is private)"
+          },
+          "width": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          },
+          "pageCount": {
+            "type": "number",
+            "nullable": true
+          },
+          "previewUrls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "processingStatus": {
+            "type": "string",
+            "description": "PENDING (worker busy), READY, FAILED"
+          },
+          "processingLabel": {
+            "type": "string"
+          },
+          "hotspots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditHotspotDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "mimeType",
+          "sizeBytes",
+          "url",
+          "width",
+          "height",
+          "pageCount",
+          "previewUrls",
+          "processingStatus",
+          "processingLabel",
+          "hotspots"
+        ]
+      },
+      "SubmitProblemDto": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      },
+      "MyDesignDetailDto": {
+        "type": "object",
+        "properties": {
+          "actions": {
+            "type": "array",
+            "description": "What the designer may do now (send for review, hide, show again, delete)",
+            "items": {
+              "type": "string",
+              "enum": [
+                "SUBMIT",
+                "HIDE",
+                "SHOW",
+                "DELETE"
+              ]
+            }
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string"
+          },
+          "houseType": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string",
+            "nullable": true
+          },
+          "floors": {
+            "type": "number"
+          },
+          "lotWidthM": {
+            "type": "number",
+            "nullable": true
+          },
+          "lotLengthM": {
+            "type": "number",
+            "nullable": true
+          },
+          "floorAreaM2": {
+            "type": "number",
+            "nullable": true
+          },
+          "bedrooms": {
+            "type": "number",
+            "nullable": true
+          },
+          "bathrooms": {
+            "type": "number",
+            "nullable": true
+          },
+          "estCostMin": {
+            "type": "number",
+            "nullable": true
+          },
+          "estCostMax": {
+            "type": "number",
+            "nullable": true
+          },
+          "coverMediaId": {
+            "type": "string",
+            "nullable": true
+          },
+          "submittedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "media": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EditMediaDto"
+            }
+          },
+          "submitProblems": {
+            "description": "Why it cannot be sent for review yet (empty: it can)",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubmitProblemDto"
+            }
+          },
+          "editUnpublishes": {
+            "type": "boolean",
+            "description": "Editing will take the design off the public site until approved again"
+          },
+          "designer": {
+            "$ref": "#/components/schemas/DesignerSummaryDto"
+          },
+          "id": {
+            "type": "string"
+          },
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "DRAFT, PENDING_REVIEW, APPROVED, REJECTED, HIDDEN"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "reviewNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "renderCount": {
+            "type": "number"
+          },
+          "drawingCount": {
+            "type": "number"
+          },
+          "downloadCount": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "actions",
+          "summary",
+          "description",
+          "houseType",
+          "style",
+          "floors",
+          "lotWidthM",
+          "lotLengthM",
+          "floorAreaM2",
+          "bedrooms",
+          "bathrooms",
+          "estCostMin",
+          "estCostMax",
+          "coverMediaId",
+          "submittedAt",
+          "reviewedAt",
+          "media",
+          "submitProblems",
+          "editUnpublishes",
+          "designer",
+          "id",
+          "publicId",
+          "path",
+          "title",
+          "coverUrl",
+          "status",
+          "statusLabel",
+          "reviewNote",
+          "renderCount",
+          "drawingCount",
+          "downloadCount",
+          "updatedAt"
+        ]
+      },
+      "MyDesignResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MyDesignDetailDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AddMediaBody": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "description": "Upload with purpose DESIGN_RENDER or DESIGN_DRAWING",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "uploadId"
+        ]
+      },
+      "UpdateMediaBody": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          }
+        }
+      },
+      "MediaOrderBody": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "description": "Every render (or every drawing) of the design, in the new order",
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "ids"
+        ]
+      },
+      "HotspotBody": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "productId"
+        ]
+      },
+      "HotspotsBody": {
+        "type": "object",
+        "properties": {
+          "hotspots": {
+            "description": "Replaces every furniture point of the render",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HotspotBody"
+            }
+          }
+        },
+        "required": [
+          "hotspots"
+        ]
+      },
+      "UpdateDesignerProfileBody": {
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "bio": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 5000
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "zaloPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactEmail": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200,
+            "format": "email"
+          },
+          "website": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300,
+            "format": "uri"
+          },
+          "offices": {
+            "description": "Office addresses, one per line on the form",
+            "maxItems": 5,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          "workingHours": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "foundedYear": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1900,
+            "maximum": 2100
+          },
+          "teamSize": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "serviceProvinceCodes": {
+            "maxItems": 34,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "avatarUploadId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Upload with purpose AVATAR; null removes the profile picture",
+            "format": "uuid"
+          },
+          "coverUploadId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Upload with purpose PROFILE_COVER; null removes the cover",
+            "format": "uuid"
+          }
+        }
+      },
+      "AddProfilePhotoBody": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "description": "Upload with purpose PROFILE_GALLERY",
+            "format": "uuid"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "uploadId"
+        ]
+      },
+      "ProfilePhotoResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProfilePhotoDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ReviewItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "DRAFT, PENDING_REVIEW, APPROVED, REJECTED, HIDDEN"
+          },
+          "statusLabel": {
+            "type": "string"
+          },
+          "reviewNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "renderCount": {
+            "type": "number"
+          },
+          "drawingCount": {
+            "type": "number"
+          },
+          "downloadCount": {
+            "type": "number"
+          },
+          "updatedAt": {
+            "type": "string"
+          },
+          "designer": {
+            "$ref": "#/components/schemas/DesignerSummaryDto"
+          },
+          "submittedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "resubmitted": {
+            "type": "boolean",
+            "description": "Sent again after a rejection"
+          }
+        },
+        "required": [
+          "id",
+          "publicId",
+          "path",
+          "title",
+          "coverUrl",
+          "status",
+          "statusLabel",
+          "reviewNote",
+          "renderCount",
+          "drawingCount",
+          "downloadCount",
+          "updatedAt",
+          "designer",
+          "submittedAt",
+          "resubmitted"
+        ]
+      },
+      "ReviewQueueResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReviewItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "RejectBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "description": "Shown to the designer",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CreateUploadBody": {
+        "type": "object",
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "description": "DESIGN_* and PROFILE_* need the DESIGNER role, PRODUCT_IMAGE the ADMIN role",
+            "enum": [
+              "POST_IMAGE",
+              "AVATAR",
+              "PROFILE_COVER",
+              "PROFILE_GALLERY",
+              "DESIGN_RENDER",
+              "DESIGN_DRAWING",
+              "PRODUCT_IMAGE"
+            ]
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "image/jpeg, image/png or image/webp; application/pdf only for DESIGN_DRAWING (SVG is never accepted)",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "image/webp",
+              "application/pdf"
+            ]
+          },
+          "sizeBytes": {
+            "type": "number",
+            "description": "Bytes: 10 MB for images, 25 MB for renders, 50 MB for drawings",
+            "minimum": 1,
+            "maximum": 52428800
+          }
+        },
+        "required": [
+          "purpose",
+          "mimeType",
+          "sizeBytes"
+        ]
+      },
+      "CreatedUploadDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "description": "PUT the file here, with the Content-Type header below, before expiresAt"
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "uploadUrl",
+          "headers",
+          "expiresAt"
+        ]
+      },
+      "CreatedUploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CreatedUploadDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "UploadDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "nullable": true,
+            "description": "Public URL; null for files kept private (drawings)"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "width": {
+            "type": "number",
+            "nullable": true,
+            "description": "null for PDF"
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "url",
+          "mimeType",
+          "sizeBytes",
+          "width",
+          "height"
+        ]
+      },
+      "UploadResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/UploadDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GoTargetDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Merchant URL with the affiliate code; the caller redirects there"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "GoTargetResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GoTargetDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ProductListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductCardDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "AdminProductLinkDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "merchant": {
+            "type": "string"
+          },
+          "merchantLabel": {
+            "type": "string"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          },
+          "affiliateUrl": {
+            "type": "string"
+          },
+          "originalUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "lastCheckedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "merchant",
+          "merchantLabel",
+          "isPrimary",
+          "affiliateUrl",
+          "originalUrl",
+          "status",
+          "lastCheckedAt"
+        ]
+      },
+      "AdminProductDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "refPrice": {
+            "type": "number",
+            "nullable": true
+          },
+          "priceCheckedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "ACTIVE or DISCONTINUED (hidden from new furniture points and from design pages)"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminProductLinkDto"
+            }
+          },
+          "hotspotCount": {
+            "type": "number",
+            "description": "Furniture points that use the product"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "description",
+          "category",
+          "imageUrl",
+          "refPrice",
+          "priceCheckedAt",
+          "status",
+          "links",
+          "hotspotCount",
+          "updatedAt"
+        ]
+      },
+      "AdminProductListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminProductDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "AdminProductResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AdminProductDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ProductLinkBody": {
+        "type": "object",
+        "properties": {
+          "merchant": {
+            "type": "string",
+            "enum": [
+              "SHOPEE",
+              "LAZADA",
+              "TIKI",
+              "TIKTOK_SHOP",
+              "BRAND",
+              "OTHER"
+            ]
+          },
+          "affiliateUrl": {
+            "type": "string",
+            "description": "Link carrying the platform's affiliate code (Q24, option a)",
+            "maxLength": 2000,
+            "format": "uri"
+          },
+          "originalUrl": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000,
+            "format": "uri"
+          },
+          "isPrimary": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "merchant",
+          "affiliateUrl",
+          "isPrimary"
+        ]
+      },
+      "ProductBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 40
+          },
+          "brand": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "imageUploadId": {
+            "type": "string",
+            "description": "Upload with purpose PRODUCT_IMAGE; omit to keep the current image",
+            "format": "uuid"
+          },
+          "refPrice": {
+            "type": "number",
+            "nullable": true,
+            "description": "VND",
+            "minimum": 0,
+            "maximum": 10000000000
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "DISCONTINUED"
+            ],
+            "type": "string"
+          },
+          "links": {
+            "description": "Replaces every link; exactly one primary when there are links",
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductLinkBody"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "category",
+          "links"
         ]
       },
       "HeroSlideDto": {
@@ -2868,6 +6623,13 @@
           },
           "createdAt": {
             "type": "string"
+          },
+          "roles": {
+            "description": "ADMIN, MODERATOR, DESIGNER: decides which menus the client shows; the API checks again",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
@@ -2876,7 +6638,8 @@
           "email",
           "phone",
           "avatarUrl",
-          "createdAt"
+          "createdAt",
+          "roles"
         ]
       },
       "SignInDto": {
@@ -3049,110 +6812,6 @@
             "items": {
               "$ref": "#/components/schemas/IdentityDto"
             }
-          }
-        },
-        "required": [
-          "data"
-        ]
-      },
-      "CreateUploadBody": {
-        "type": "object",
-        "properties": {
-          "purpose": {
-            "type": "string",
-            "enum": [
-              "POST_IMAGE",
-              "AVATAR"
-            ]
-          },
-          "mimeType": {
-            "type": "string",
-            "description": "image/jpeg, image/png or image/webp (SVG is never accepted)",
-            "enum": [
-              "image/jpeg",
-              "image/png",
-              "image/webp"
-            ]
-          },
-          "sizeBytes": {
-            "type": "number",
-            "description": "Bytes, at most 10 MB",
-            "minimum": 1,
-            "maximum": 10485760
-          }
-        },
-        "required": [
-          "purpose",
-          "mimeType",
-          "sizeBytes"
-        ]
-      },
-      "CreatedUploadDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "uploadUrl": {
-            "type": "string",
-            "description": "PUT the file here, with the Content-Type header below, before expiresAt"
-          },
-          "headers": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "expiresAt": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "uploadUrl",
-          "headers",
-          "expiresAt"
-        ]
-      },
-      "CreatedUploadResponseDto": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/CreatedUploadDto"
-          }
-        },
-        "required": [
-          "data"
-        ]
-      },
-      "UploadDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "url": {
-            "type": "string"
-          },
-          "width": {
-            "type": "number"
-          },
-          "height": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "id",
-          "url",
-          "width",
-          "height"
-        ]
-      },
-      "UploadResponseDto": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/UploadDto"
           }
         },
         "required": [
@@ -4281,6 +7940,180 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "ReportReasonsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeLabelDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateReportBody": {
+        "type": "object",
+        "properties": {
+          "targetType": {
+            "type": "string",
+            "description": "Only designs for now (UC-DESIGN-13)",
+            "enum": [
+              "DESIGN"
+            ]
+          },
+          "targetPublicId": {
+            "type": "number",
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "COPYRIGHT",
+              "INAPPROPRIATE",
+              "WRONG_INFO",
+              "OTHER"
+            ]
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "targetType",
+          "targetPublicId",
+          "reason"
+        ]
+      },
+      "ReportTargetDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "publicId": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "description": "Current status of the design (APPROVED, REJECTED...)"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "publicId",
+          "title",
+          "path",
+          "status"
+        ]
+      },
+      "AdminReportDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "#/components/schemas/ReportTargetDto"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          },
+          "reporterName": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "OPEN, RESOLVED, DISMISSED"
+          },
+          "resolutionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "handledAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "openReportsOnTarget": {
+            "type": "number",
+            "description": "Other open reports on the same target"
+          }
+        },
+        "required": [
+          "id",
+          "target",
+          "reason",
+          "detail",
+          "reporterName",
+          "status",
+          "resolutionNote",
+          "createdAt",
+          "handledAt",
+          "openReportsOnTarget"
+        ]
+      },
+      "AdminReportListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminReportDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ResolveReportBody": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "description": "TAKE_DOWN rejects the design with the note as the reason; DISMISS closes the report",
+            "enum": [
+              "TAKE_DOWN",
+              "DISMISS"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "action",
+          "note"
         ]
       }
     }

@@ -62,3 +62,64 @@ export async function getTopups(token: string): Promise<Topup[]> {
 export async function getMyPackages(token: string): Promise<MyPackages> {
   return unwrap(await api.GET("/api/v1/me/packages", { headers: auth(token) }));
 }
+
+export type MyDesignSummary = Schemas["MyDesignSummaryDto"];
+export type MyDesignDetail = Schemas["MyDesignDetailDto"];
+export type MyDesignsParams = NonNullable<operations["MyDesignsController_list"]["parameters"]["query"]>;
+export type MyDesignerProfile = Schemas["DesignerProfileDto"];
+export type ReviewItem = Schemas["ReviewItemDto"];
+export type ReviewQueueParams = NonNullable<operations["AdminDesignsController_queue"]["parameters"]["query"]>;
+export type AdminProduct = Schemas["AdminProductDto"];
+export type AdminProductsParams = NonNullable<operations["AdminProductsController_list"]["parameters"]["query"]>;
+export type AdminReport = Schemas["AdminReportDto"];
+export type AdminReportsParams = NonNullable<operations["ReportsController_list"]["parameters"]["query"]>;
+
+/** 404 (not the user's, or no such row) and 400 (malformed id) both mean "not found". */
+async function orNull<T>(call: Promise<{ data?: T; error?: unknown; response: Response }>): Promise<T | null> {
+  const result = await call;
+  if (result.response.status === 404 || result.response.status === 400) return null;
+  return unwrap(result);
+}
+
+export async function getDesignFavorites(token: string, page: number) {
+  return unwrap(
+    await api.GET("/api/v1/me/design-favorites", { headers: auth(token), params: { query: { page, pageSize: 24 } } }),
+  );
+}
+
+export async function getMyDesigns(token: string, query: MyDesignsParams) {
+  return unwrap(await api.GET("/api/v1/me/designs", { headers: auth(token), params: { query } }));
+}
+
+export async function getMyDesign(token: string, id: string): Promise<MyDesignDetail | null> {
+  const result = await orNull(api.GET("/api/v1/me/designs/{id}", { headers: auth(token), params: { path: { id } } }));
+  return result?.data ?? null;
+}
+
+export async function getMyDesignerProfile(token: string): Promise<MyDesignerProfile> {
+  return unwrap(await api.GET("/api/v1/me/designer-profile", { headers: auth(token) })).data;
+}
+
+export async function getReviewQueue(token: string, query: ReviewQueueParams) {
+  return unwrap(await api.GET("/api/v1/admin/designs", { headers: auth(token), params: { query } }));
+}
+
+export async function getReviewDesign(token: string, id: string): Promise<MyDesignDetail | null> {
+  const result = await orNull(api.GET("/api/v1/admin/designs/{id}", { headers: auth(token), params: { path: { id } } }));
+  return result?.data ?? null;
+}
+
+export async function getAdminProducts(token: string, query: AdminProductsParams) {
+  return unwrap(await api.GET("/api/v1/admin/furniture-products", { headers: auth(token), params: { query } }));
+}
+
+export async function getAdminProduct(token: string, id: string): Promise<AdminProduct | null> {
+  const result = await orNull(
+    api.GET("/api/v1/admin/furniture-products/{id}", { headers: auth(token), params: { path: { id } } }),
+  );
+  return result?.data ?? null;
+}
+
+export async function getAdminReports(token: string, query: AdminReportsParams) {
+  return unwrap(await api.GET("/api/v1/admin/reports", { headers: auth(token), params: { query } }));
+}

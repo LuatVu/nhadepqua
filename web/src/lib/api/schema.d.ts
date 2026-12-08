@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/design-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Choices of the design filters and the design form. */
+        get: operations["CatalogController_designOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/posts": {
         parameters: {
             query?: never;
@@ -208,6 +225,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/seo/sitemap/designs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trang danh sách mẫu nhà có mẫu, mọi mẫu đã duyệt và trang nhà thiết kế */
+        get: operations["SeoController_sitemapDesigns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/seo/sitemap/posts": {
         parameters: {
             query?: never;
@@ -218,6 +252,513 @@ export interface paths {
         /** Một chunk (45.000 URL) tin đang hiển thị */
         get: operations["SeoController_sitemapPosts"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/designs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mẫu nhà đang hiển thị, lọc theo kiểu nhà, phong cách, số tầng, kích thước đất, phòng ngủ, chi phí (UC-DESIGN-01) */
+        get: operations["DesignsController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/designs/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chi tiết mẫu nhà: ảnh render kèm điểm nội thất, bản vẽ xem trước có watermark, nội thất (UC-DESIGN-02) */
+        get: operations["DesignsController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/designs/{publicId}/downloads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tải bộ bản vẽ miễn phí (UC-DESIGN-11): link có hạn 15 phút cho từng file, bắt buộc đăng nhập
+         * @description Mỗi lần gọi ghi lịch sử tải. Giới hạn 30 lần/giờ mỗi người.
+         */
+        post: operations["DesignsController_downloads"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/designers/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hồ sơ công khai nhà thiết kế: giới thiệu, liên hệ, ảnh đội ngũ (UC-DESIGN-07) */
+        get: operations["DesignsController_designer"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/design-favorites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mẫu nhà đã lưu còn hiển thị, mới lưu trước (UC-DESIGN-09) */
+        get: operations["DesignsController_favorites"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/design-favorites/ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** ID công khai của mọi mẫu đã lưu */
+        get: operations["DesignsController_favoriteIds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/design-favorites/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Lưu mẫu nhà (gọi lại không sao) */
+        put: operations["DesignsController_addFavorite"];
+        post?: never;
+        /** Bỏ lưu mẫu nhà */
+        delete: operations["DesignsController_removeFavorite"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/designs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mẫu nhà của tôi, mới sửa trước */
+        get: operations["MyDesignsController_list"];
+        put?: never;
+        /** Tạo mẫu nhà nháp (UC-DESIGN-05) */
+        post: operations["MyDesignsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/designs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Một mẫu của tôi để sửa: mọi ảnh, bản vẽ, điểm nội thất, lý do chưa gửi duyệt được */
+        get: operations["MyDesignsController_get"];
+        /** Sửa thông tin mẫu (thay toàn bộ trường). Mẫu đang chờ duyệt hoặc đã duyệt quay về nháp */
+        put: operations["MyDesignsController_update"];
+        post?: never;
+        /** Xoá mẫu (xoá mềm) */
+        delete: operations["MyDesignsController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/designs/{id}/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gắn ảnh render (DESIGN_RENDER) hoặc bản vẽ PDF/ảnh (DESIGN_DRAWING) đã tải lên; worker tạo bản xem trước */
+        post: operations["MyDesignsController_addMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/designs/{id}/media/{mediaId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Bỏ một ảnh hoặc bản vẽ (kèm điểm nội thất trên ảnh đó) */
+        delete: operations["MyDesignsController_removeMedia"];
+        options?: never;
+        head?: never;
+        /** Đổi tên ảnh hoặc bản vẽ */
+        patch: operations["MyDesignsController_updateMedia"];
+        trace?: never;
+    };
+    "/api/v1/me/designs/{id}/media/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sắp xếp lại ảnh render (hoặc bản vẽ) */
+        post: operations["MyDesignsController_reorder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/designs/{id}/media/{mediaId}/hotspots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Thay toàn bộ điểm nội thất trên một ảnh render (UC-AFF-02) */
+        put: operations["MyDesignsController_hotspots"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/designs/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gửi duyệt (UC-DESIGN-06). 422 DESIGN_INCOMPLETE kèm details.problems khi còn thiếu */
+        post: operations["MyDesignsController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/designs/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ẩn mẫu đang hiển thị */
+        post: operations["MyDesignsController_hide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/designs/{id}/show": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hiện lại mẫu đã ẩn (không cần duyệt lại vì nội dung không đổi) */
+        post: operations["MyDesignsController_show"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/designer-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hồ sơ nhà thiết kế của tôi */
+        get: operations["MyDesignsController_profile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Sửa giới thiệu, liên hệ, văn phòng, ảnh bìa (UC-DESIGN-07) */
+        patch: operations["MyDesignsController_updateProfile"];
+        trace?: never;
+    };
+    "/api/v1/me/designer-profile/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Thêm ảnh đội ngũ / văn phòng (PROFILE_GALLERY), tối đa 20 */
+        post: operations["MyDesignsController_addPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/designer-profile/photos/{photoId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Bỏ một ảnh đội ngũ / văn phòng */
+        delete: operations["MyDesignsController_removePhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/designs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hàng chờ duyệt mẫu nhà (UC-DESIGN-06): chờ duyệt cũ trước; hoặc đã duyệt / từ chối */
+        get: operations["AdminDesignsController_queue"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/designs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Một mẫu để duyệt, đầy đủ ảnh, bản vẽ, điểm nội thất */
+        get: operations["AdminDesignsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/designs/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Duyệt và hiển thị mẫu */
+        post: operations["AdminDesignsController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/designs/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Từ chối mẫu chờ duyệt hoặc gỡ mẫu đang hiển thị, kèm lý do nhà thiết kế thấy */
+        post: operations["AdminDesignsController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Xin URL tải ảnh lên (PUT trực tiếp lên kho ảnh, hạn 10 phút) */
+        post: operations["UploadsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/uploads/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Báo đã tải xong: server kiểm tra dung lượng, định dạng thật và kích thước ảnh */
+        post: operations["UploadsController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/affiliate/links/{id}/target": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Đích của link mua nội thất (UC-AFF-04): ghi lượt bấm rồi trả URL sàn
+         * @description Gọi từ trang /go/{id} của web, web chuyển hướng 302 tới url. 404 LINK_NOT_FOUND khi link hỏng hoặc sản phẩm ngừng bán.
+         */
+        get: operations["AffiliateController_target"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/furniture-products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tìm sản phẩm nội thất đang bán để gắn điểm lên ảnh render (nhà thiết kế) */
+        get: operations["AffiliateController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/furniture-products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh mục sản phẩm nội thất (UC-AFF-01), mới sửa trước */
+        get: operations["AdminProductsController_list"];
+        put?: never;
+        /** Thêm sản phẩm nội thất và link mua theo sàn */
+        post: operations["AdminProductsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/furniture-products/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Một sản phẩm nội thất, kèm mọi link */
+        get: operations["AdminProductsController_get"];
+        /** Sửa sản phẩm và thay toàn bộ link (link giữ ID khi URL không đổi). Đổi giá thì cập nhật ngày kiểm tra giá */
+        put: operations["AdminProductsController_update"];
         post?: never;
         delete?: never;
         options?: never;
@@ -396,40 +937,6 @@ export interface paths {
         post?: never;
         /** Gỡ một phương thức đăng nhập (phải còn ít nhất một) */
         delete: operations["AccountController_unlink"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/uploads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Xin URL tải ảnh lên (PUT trực tiếp lên kho ảnh, hạn 10 phút) */
-        post: operations["UploadsController_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/uploads/{id}/complete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Báo đã tải xong: server kiểm tra dung lượng, định dạng thật và kích thước ảnh */
-        post: operations["UploadsController_complete"];
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -814,6 +1321,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lý do báo cáo vi phạm mẫu nhà */
+        get: operations["ReportsController_reasons"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Báo cáo vi phạm bản quyền / nội dung của mẫu nhà (UC-DESIGN-13). Cần đăng nhập */
+        post: operations["ReportsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Báo cáo vi phạm mẫu nhà, đang mở cũ trước */
+        get: operations["ReportsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Xử lý báo cáo: gỡ mẫu (từ chối kèm ghi chú, đóng mọi báo cáo của mẫu) hoặc bỏ qua */
+        post: operations["ReportsController_resolve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -858,6 +1433,31 @@ export interface components {
         };
         PostOptionsResponseDto: {
             data: components["schemas"]["PostOptionsDto"];
+        };
+        SlugOptionDto: {
+            code: string;
+            label: string;
+            slug: string;
+        };
+        CostOptionDto: {
+            /** @description VND */
+            max: number;
+            label: string;
+        };
+        DesignOptionsDto: {
+            houseTypes: components["schemas"]["SlugOptionDto"][];
+            styles: components["schemas"]["SlugOptionDto"][];
+            furnitureCategories: components["schemas"]["OptionDto"][];
+            floors: number[];
+            bedrooms: number[];
+            costs: components["schemas"]["CostOptionDto"][];
+            /** @description Common lot sizes, "5x20" */
+            lots: string[];
+            /** @description Stores of furniture buy links (admin product form) */
+            merchants: components["schemas"]["OptionDto"][];
+        };
+        DesignOptionsResponseDto: {
+            data: components["schemas"]["DesignOptionsDto"];
         };
         CodeLabelDto: {
             code: string;
@@ -978,12 +1578,30 @@ export interface components {
             /** @description PUBLISHED or EXPIRED */
             status: string;
         };
+        ResolvedDesignListingDto: {
+            /** @description Design house type code, null = every type */
+            houseType: string | null;
+            style: string | null;
+            h1: string;
+            description: string;
+            breadcrumbs: components["schemas"]["BreadcrumbDto"][];
+            /** @description Design listing pages with fewer approved designs than this are noindex */
+            indexMinDesigns: number;
+        };
+        ResolvedObjectDto: {
+            publicId: number;
+        };
         ResolveResultDto: {
             /** @enum {string} */
-            kind: "post" | "listing" | "redirect" | "gone" | "not_found";
+            kind: "design" | "designer" | "post" | "listing" | "design-listing" | "redirect" | "gone" | "not_found";
             canonicalPath?: string;
             listing?: components["schemas"]["ResolvedListingDto"];
             post?: components["schemas"]["ResolvedPostDto"];
+            designListing?: components["schemas"]["ResolvedDesignListingDto"];
+            /** @description kind design */
+            design?: components["schemas"]["ResolvedObjectDto"];
+            /** @description kind designer */
+            designer?: components["schemas"]["ResolvedObjectDto"];
             location?: string;
             statusCode?: number;
         };
@@ -1003,6 +1621,481 @@ export interface components {
         };
         SitemapEntriesResponseDto: {
             data: components["schemas"]["SitemapEntryDto"][];
+        };
+        DesignerSummaryDto: {
+            publicId: number;
+            path: string;
+            displayName: string;
+            avatarUrl: string | null;
+        };
+        DesignSummaryDto: {
+            publicId: number;
+            path: string;
+            title: string;
+            coverUrl: string | null;
+            houseType: components["schemas"]["CodeLabelDto"];
+            style: components["schemas"]["CodeLabelDto"] | null;
+            floors: number;
+            lotWidthM: number | null;
+            lotLengthM: number | null;
+            floorAreaM2: number | null;
+            bedrooms: number | null;
+            bathrooms: number | null;
+            /** @description VND */
+            estCostMin: number | null;
+            estCostMax: number | null;
+            designer: components["schemas"]["DesignerSummaryDto"];
+            publishedAt: string;
+        };
+        DesignListResponseDto: {
+            data: components["schemas"]["DesignSummaryDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        ProductLinkDto: {
+            id: string;
+            merchant: string;
+            merchantLabel: string;
+            isPrimary: boolean;
+        };
+        ProductCardDto: {
+            id: string;
+            name: string;
+            brand: string | null;
+            category: components["schemas"]["CodeLabelDto"];
+            imageUrl: string | null;
+            /** @description Reference price in VND, may be out of date */
+            refPrice: number | null;
+            /** @description When the price was last checked */
+            priceCheckedAt: string | null;
+            /** @description Usable links, the primary one first */
+            links: components["schemas"]["ProductLinkDto"][];
+        };
+        HotspotDto: {
+            id: string;
+            /** @description 0..1 from the left edge */
+            x: number;
+            /** @description 0..1 from the top edge */
+            y: number;
+            label: string | null;
+            product: components["schemas"]["ProductCardDto"];
+        };
+        RenderDto: {
+            id: string;
+            title: string | null;
+            url: string;
+            width: number | null;
+            height: number | null;
+            hotspots: components["schemas"]["HotspotDto"][];
+        };
+        DrawingPreviewDto: {
+            id: string;
+            title: string | null;
+            pageCount: number | null;
+            /** @description Watermarked page images (first pages only) */
+            previewUrls: string[];
+        };
+        DesignDetailDto: {
+            publicId: number;
+            path: string;
+            title: string;
+            coverUrl: string | null;
+            houseType: components["schemas"]["CodeLabelDto"];
+            style: components["schemas"]["CodeLabelDto"] | null;
+            floors: number;
+            lotWidthM: number | null;
+            lotLengthM: number | null;
+            floorAreaM2: number | null;
+            bedrooms: number | null;
+            bathrooms: number | null;
+            /** @description VND */
+            estCostMin: number | null;
+            estCostMax: number | null;
+            designer: components["schemas"]["DesignerSummaryDto"];
+            publishedAt: string;
+            summary: string | null;
+            description: string;
+            renders: components["schemas"]["RenderDto"][];
+            drawings: components["schemas"]["DrawingPreviewDto"][];
+            /** @description What "Tải bộ bản vẽ" gives */
+            drawingFileCount: number;
+            drawingTotalBytes: number;
+            /** @description Every product shown on the renders, once */
+            products: components["schemas"]["ProductCardDto"][];
+            updatedAt: string;
+        };
+        DesignDetailResponseDto: {
+            data: components["schemas"]["DesignDetailDto"];
+        };
+        DesignDownloadDto: {
+            title: string;
+            fileName: string;
+            /** @description Signed link, valid until expiresAt */
+            url: string;
+            sizeBytes: number | null;
+            expiresAt: string;
+        };
+        DesignDownloadsResponseDto: {
+            data: components["schemas"]["DesignDownloadDto"][];
+        };
+        DesignerProvinceDto: {
+            code: string;
+            name: string;
+        };
+        ProfilePhotoDto: {
+            id: string;
+            url: string;
+            width: number;
+            height: number;
+            caption: string | null;
+        };
+        HouseTypeCountDto: {
+            code: string;
+            label: string;
+            count: number;
+        };
+        DesignerProfileDto: {
+            publicId: number;
+            path: string;
+            displayName: string;
+            bio: string | null;
+            avatarUrl: string | null;
+            coverUrl: string | null;
+            verified: boolean;
+            contactPhone: string | null;
+            zaloPhone: string | null;
+            contactEmail: string | null;
+            website: string | null;
+            offices: string[];
+            workingHours: string | null;
+            foundedYear: number | null;
+            teamSize: number | null;
+            serviceProvinces: components["schemas"]["DesignerProvinceDto"][];
+            gallery: components["schemas"]["ProfilePhotoDto"][];
+            designCount: number;
+            downloadCount: number;
+            /** @description Approved designs per house type, for the filter chips */
+            houseTypeCounts: components["schemas"]["HouseTypeCountDto"][];
+            updatedAt: string;
+        };
+        DesignerProfileResponseDto: {
+            data: components["schemas"]["DesignerProfileDto"];
+        };
+        DesignFavoriteIdsResponseDto: {
+            /** @description Public IDs of the saved designs */
+            data: number[];
+        };
+        MyDesignSummaryDto: {
+            id: string;
+            publicId: number;
+            path: string;
+            title: string;
+            coverUrl: string | null;
+            /** @description DRAFT, PENDING_REVIEW, APPROVED, REJECTED, HIDDEN */
+            status: string;
+            statusLabel: string;
+            reviewNote: string | null;
+            renderCount: number;
+            drawingCount: number;
+            downloadCount: number;
+            updatedAt: string;
+        };
+        MyDesignListResponseDto: {
+            data: components["schemas"]["MyDesignSummaryDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        DesignBody: {
+            title: string;
+            summary?: string | null;
+            description: string;
+            houseType: string;
+            style?: string | null;
+            floors: number;
+            lotWidthM?: number | null;
+            lotLengthM?: number | null;
+            floorAreaM2?: number | null;
+            bedrooms?: number | null;
+            bathrooms?: number | null;
+            /** @description VND */
+            estCostMin?: number | null;
+            estCostMax?: number | null;
+            /**
+             * Format: uuid
+             * @description A render of this design
+             */
+            coverMediaId?: string | null;
+        };
+        EditHotspotDto: {
+            id: string;
+            x: number;
+            y: number;
+            label: string | null;
+            /** @description null when the product was removed from the catalogue */
+            product: components["schemas"]["ProductCardDto"] | null;
+        };
+        EditMediaDto: {
+            id: string;
+            /** @description RENDER or DRAWING */
+            kind: string;
+            title: string | null;
+            mimeType: string;
+            sizeBytes: number | null;
+            /** @description RENDER: the uploaded image; DRAWING: null (the original is private) */
+            url: string | null;
+            width: number | null;
+            height: number | null;
+            pageCount: number | null;
+            previewUrls: string[];
+            /** @description PENDING (worker busy), READY, FAILED */
+            processingStatus: string;
+            processingLabel: string;
+            hotspots: components["schemas"]["EditHotspotDto"][];
+        };
+        SubmitProblemDto: {
+            field: string;
+            message: string;
+        };
+        MyDesignDetailDto: {
+            /** @description What the designer may do now (send for review, hide, show again, delete) */
+            actions: ("SUBMIT" | "HIDE" | "SHOW" | "DELETE")[];
+            summary: string | null;
+            description: string;
+            houseType: string;
+            style: string | null;
+            floors: number;
+            lotWidthM: number | null;
+            lotLengthM: number | null;
+            floorAreaM2: number | null;
+            bedrooms: number | null;
+            bathrooms: number | null;
+            estCostMin: number | null;
+            estCostMax: number | null;
+            coverMediaId: string | null;
+            submittedAt: string | null;
+            reviewedAt: string | null;
+            media: components["schemas"]["EditMediaDto"][];
+            /** @description Why it cannot be sent for review yet (empty: it can) */
+            submitProblems: components["schemas"]["SubmitProblemDto"][];
+            /** @description Editing will take the design off the public site until approved again */
+            editUnpublishes: boolean;
+            designer: components["schemas"]["DesignerSummaryDto"];
+            id: string;
+            publicId: number;
+            path: string;
+            title: string;
+            coverUrl: string | null;
+            /** @description DRAFT, PENDING_REVIEW, APPROVED, REJECTED, HIDDEN */
+            status: string;
+            statusLabel: string;
+            reviewNote: string | null;
+            renderCount: number;
+            drawingCount: number;
+            downloadCount: number;
+            updatedAt: string;
+        };
+        MyDesignResponseDto: {
+            data: components["schemas"]["MyDesignDetailDto"];
+        };
+        AddMediaBody: {
+            /**
+             * Format: uuid
+             * @description Upload with purpose DESIGN_RENDER or DESIGN_DRAWING
+             */
+            uploadId: string;
+            title?: string | null;
+        };
+        UpdateMediaBody: {
+            title?: string | null;
+        };
+        MediaOrderBody: {
+            /** @description Every render (or every drawing) of the design, in the new order */
+            ids: string[];
+        };
+        HotspotBody: {
+            x: number;
+            y: number;
+            /** Format: uuid */
+            productId: string;
+            label?: string | null;
+        };
+        HotspotsBody: {
+            /** @description Replaces every furniture point of the render */
+            hotspots: components["schemas"]["HotspotBody"][];
+        };
+        UpdateDesignerProfileBody: {
+            displayName?: string;
+            bio?: string | null;
+            contactPhone?: string | null;
+            zaloPhone?: string | null;
+            /** Format: email */
+            contactEmail?: string | null;
+            /** Format: uri */
+            website?: string | null;
+            /** @description Office addresses, one per line on the form */
+            offices?: string[];
+            workingHours?: string | null;
+            foundedYear?: number | null;
+            teamSize?: number | null;
+            serviceProvinceCodes?: string[];
+            /**
+             * Format: uuid
+             * @description Upload with purpose AVATAR; null removes the profile picture
+             */
+            avatarUploadId?: string | null;
+            /**
+             * Format: uuid
+             * @description Upload with purpose PROFILE_COVER; null removes the cover
+             */
+            coverUploadId?: string | null;
+        };
+        AddProfilePhotoBody: {
+            /**
+             * Format: uuid
+             * @description Upload with purpose PROFILE_GALLERY
+             */
+            uploadId: string;
+            caption?: string | null;
+        };
+        ProfilePhotoResponseDto: {
+            data: components["schemas"]["ProfilePhotoDto"];
+        };
+        ReviewItemDto: {
+            id: string;
+            publicId: number;
+            path: string;
+            title: string;
+            coverUrl: string | null;
+            /** @description DRAFT, PENDING_REVIEW, APPROVED, REJECTED, HIDDEN */
+            status: string;
+            statusLabel: string;
+            reviewNote: string | null;
+            renderCount: number;
+            drawingCount: number;
+            downloadCount: number;
+            updatedAt: string;
+            designer: components["schemas"]["DesignerSummaryDto"];
+            submittedAt: string | null;
+            /** @description Sent again after a rejection */
+            resubmitted: boolean;
+        };
+        ReviewQueueResponseDto: {
+            data: components["schemas"]["ReviewItemDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        RejectBody: {
+            /** @description Shown to the designer */
+            reason: string;
+        };
+        CreateUploadBody: {
+            /**
+             * @description DESIGN_* and PROFILE_* need the DESIGNER role, PRODUCT_IMAGE the ADMIN role
+             * @enum {string}
+             */
+            purpose: "POST_IMAGE" | "AVATAR" | "PROFILE_COVER" | "PROFILE_GALLERY" | "DESIGN_RENDER" | "DESIGN_DRAWING" | "PRODUCT_IMAGE";
+            /**
+             * @description image/jpeg, image/png or image/webp; application/pdf only for DESIGN_DRAWING (SVG is never accepted)
+             * @enum {string}
+             */
+            mimeType: "image/jpeg" | "image/png" | "image/webp" | "application/pdf";
+            /** @description Bytes: 10 MB for images, 25 MB for renders, 50 MB for drawings */
+            sizeBytes: number;
+        };
+        CreatedUploadDto: {
+            id: string;
+            /** @description PUT the file here, with the Content-Type header below, before expiresAt */
+            uploadUrl: string;
+            headers: {
+                [key: string]: string;
+            };
+            expiresAt: string;
+        };
+        CreatedUploadResponseDto: {
+            data: components["schemas"]["CreatedUploadDto"];
+        };
+        UploadDto: {
+            id: string;
+            /** @description Public URL; null for files kept private (drawings) */
+            url: string | null;
+            mimeType: string;
+            sizeBytes: number;
+            /** @description null for PDF */
+            width: number | null;
+            height: number | null;
+        };
+        UploadResponseDto: {
+            data: components["schemas"]["UploadDto"];
+        };
+        GoTargetDto: {
+            /** @description Merchant URL with the affiliate code; the caller redirects there */
+            url: string;
+        };
+        GoTargetResponseDto: {
+            data: components["schemas"]["GoTargetDto"];
+        };
+        ProductListResponseDto: {
+            data: components["schemas"]["ProductCardDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        AdminProductLinkDto: {
+            id: string;
+            merchant: string;
+            merchantLabel: string;
+            isPrimary: boolean;
+            affiliateUrl: string;
+            originalUrl: string | null;
+            status: string;
+            lastCheckedAt: string | null;
+        };
+        AdminProductDto: {
+            id: string;
+            name: string;
+            brand: string | null;
+            description: string | null;
+            category: components["schemas"]["CodeLabelDto"];
+            imageUrl: string | null;
+            refPrice: number | null;
+            priceCheckedAt: string | null;
+            /** @description ACTIVE or DISCONTINUED (hidden from new furniture points and from design pages) */
+            status: string;
+            links: components["schemas"]["AdminProductLinkDto"][];
+            /** @description Furniture points that use the product */
+            hotspotCount: number;
+            updatedAt: string;
+        };
+        AdminProductListResponseDto: {
+            data: components["schemas"]["AdminProductDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        AdminProductResponseDto: {
+            data: components["schemas"]["AdminProductDto"];
+        };
+        ProductLinkBody: {
+            /** @enum {string} */
+            merchant: "SHOPEE" | "LAZADA" | "TIKI" | "TIKTOK_SHOP" | "BRAND" | "OTHER";
+            /**
+             * Format: uri
+             * @description Link carrying the platform's affiliate code (Q24, option a)
+             */
+            affiliateUrl: string;
+            /** Format: uri */
+            originalUrl?: string | null;
+            isPrimary: boolean;
+        };
+        ProductBody: {
+            name: string;
+            category: string;
+            brand?: string | null;
+            description?: string | null;
+            /**
+             * Format: uuid
+             * @description Upload with purpose PRODUCT_IMAGE; omit to keep the current image
+             */
+            imageUploadId?: string;
+            /** @description VND */
+            refPrice?: number | null;
+            /** @enum {string} */
+            status?: "ACTIVE" | "DISCONTINUED";
+            /** @description Replaces every link; exactly one primary when there are links */
+            links: components["schemas"]["ProductLinkBody"][];
         };
         HeroSlideDto: {
             id: string;
@@ -1045,6 +2138,8 @@ export interface components {
             phone: string | null;
             avatarUrl: string | null;
             createdAt: string;
+            /** @description ADMIN, MODERATOR, DESIGNER: decides which menus the client shows; the API checks again */
+            roles: string[];
         };
         SignInDto: {
             user: components["schemas"]["MeDto"];
@@ -1100,38 +2195,6 @@ export interface components {
         };
         IdentityListResponseDto: {
             data: components["schemas"]["IdentityDto"][];
-        };
-        CreateUploadBody: {
-            /** @enum {string} */
-            purpose: "POST_IMAGE" | "AVATAR";
-            /**
-             * @description image/jpeg, image/png or image/webp (SVG is never accepted)
-             * @enum {string}
-             */
-            mimeType: "image/jpeg" | "image/png" | "image/webp";
-            /** @description Bytes, at most 10 MB */
-            sizeBytes: number;
-        };
-        CreatedUploadDto: {
-            id: string;
-            /** @description PUT the file here, with the Content-Type header below, before expiresAt */
-            uploadUrl: string;
-            headers: {
-                [key: string]: string;
-            };
-            expiresAt: string;
-        };
-        CreatedUploadResponseDto: {
-            data: components["schemas"]["CreatedUploadDto"];
-        };
-        UploadDto: {
-            id: string;
-            url: string;
-            width: number;
-            height: number;
-        };
-        UploadResponseDto: {
-            data: components["schemas"]["UploadDto"];
         };
         MyPostSummaryDto: {
             id: string;
@@ -1438,6 +2501,55 @@ export interface components {
         TopupResponseDto: {
             data: components["schemas"]["TopupDto"];
         };
+        ReportReasonsResponseDto: {
+            data: components["schemas"]["CodeLabelDto"][];
+        };
+        CreateReportBody: {
+            /**
+             * @description Only designs for now (UC-DESIGN-13)
+             * @enum {string}
+             */
+            targetType: "DESIGN";
+            targetPublicId: number;
+            /** @enum {string} */
+            reason: "COPYRIGHT" | "INAPPROPRIATE" | "WRONG_INFO" | "OTHER";
+            detail?: string | null;
+        };
+        ReportTargetDto: {
+            type: string;
+            id: string;
+            publicId: number;
+            title: string;
+            path: string;
+            /** @description Current status of the design (APPROVED, REJECTED...) */
+            status: string;
+        };
+        AdminReportDto: {
+            id: string;
+            target: components["schemas"]["ReportTargetDto"];
+            reason: components["schemas"]["CodeLabelDto"];
+            detail: string | null;
+            reporterName: string | null;
+            /** @description OPEN, RESOLVED, DISMISSED */
+            status: string;
+            resolutionNote: string | null;
+            createdAt: string;
+            handledAt: string | null;
+            /** @description Other open reports on the same target */
+            openReportsOnTarget: number;
+        };
+        AdminReportListResponseDto: {
+            data: components["schemas"]["AdminReportDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        ResolveReportBody: {
+            /**
+             * @description TAKE_DOWN rejects the design with the note as the reason; DISMISS closes the report
+             * @enum {string}
+             */
+            action: "TAKE_DOWN" | "DISMISS";
+            note: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1546,6 +2658,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PostOptionsResponseDto"];
+                };
+            };
+        };
+    };
+    CatalogController_designOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignOptionsResponseDto"];
                 };
             };
         };
@@ -1722,6 +2853,25 @@ export interface operations {
             };
         };
     };
+    SeoController_sitemapDesigns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapEntriesResponseDto"];
+                };
+            };
+        };
+    };
     SeoController_sitemapPosts: {
         parameters: {
             query?: {
@@ -1739,6 +2889,843 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SitemapEntriesResponseDto"];
+                };
+            };
+        };
+    };
+    DesignsController_search: {
+        parameters: {
+            query?: {
+                houseType?: string;
+                style?: string;
+                floors?: number;
+                /** @description Lot size "5x20" (metres); near sizes match too */
+                lot?: string;
+                /** @description At least this many bedrooms */
+                bedrooms?: number;
+                /** @description Estimated building cost at most this (VND) */
+                costMax?: number;
+                /** @description Designs of one designer (public ID) */
+                designer?: number;
+                q?: string;
+                /** @description newest (default) or popular (most downloads) */
+                sort?: "newest" | "popular";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignListResponseDto"];
+                };
+            };
+        };
+    };
+    DesignsController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignDetailResponseDto"];
+                };
+            };
+        };
+    };
+    DesignsController_downloads: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignDownloadsResponseDto"];
+                };
+            };
+        };
+    };
+    DesignsController_designer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignerProfileResponseDto"];
+                };
+            };
+        };
+    };
+    DesignsController_favorites: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignListResponseDto"];
+                };
+            };
+        };
+    };
+    DesignsController_favoriteIds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignFavoriteIdsResponseDto"];
+                };
+            };
+        };
+    };
+    DesignsController_addFavorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DesignsController_removeFavorite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                publicId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyDesignsController_list: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "PENDING_REVIEW" | "APPROVED" | "REJECTED" | "HIDDEN";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignListResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DesignBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DesignBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyDesignsController_addMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddMediaBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_removeMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_updateMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMediaBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MediaOrderBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_hotspots: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                mediaId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HotspotsBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_hide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_show: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_profile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignerProfileResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDesignerProfileBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignerProfileResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_addPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddProfilePhotoBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfilePhotoResponseDto"];
+                };
+            };
+        };
+    };
+    MyDesignsController_removePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                photoId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminDesignsController_queue: {
+        parameters: {
+            query?: {
+                status?: "PENDING_REVIEW" | "APPROVED" | "REJECTED";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewQueueResponseDto"];
+                };
+            };
+        };
+    };
+    AdminDesignsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    AdminDesignsController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    AdminDesignsController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyDesignResponseDto"];
+                };
+            };
+        };
+    };
+    UploadsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUploadBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedUploadResponseDto"];
+                };
+            };
+        };
+    };
+    UploadsController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UploadResponseDto"];
+                };
+            };
+        };
+    };
+    AffiliateController_target: {
+        parameters: {
+            query?: {
+                /** @description Public ID of the design the click came from */
+                design?: number;
+                hotspot?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoTargetResponseDto"];
+                };
+            };
+        };
+    };
+    AffiliateController_search: {
+        parameters: {
+            query?: {
+                q?: string;
+                category?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_list: {
+        parameters: {
+            query?: {
+                q?: string;
+                category?: string;
+                page?: number;
+                pageSize?: number;
+                status?: "ACTIVE" | "DISCONTINUED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProductListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProductResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProductResponseDto"];
+                };
+            };
+        };
+    };
+    AdminProductsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminProductResponseDto"];
                 };
             };
         };
@@ -2006,50 +3993,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["IdentityListResponseDto"];
-                };
-            };
-        };
-    };
-    UploadsController_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateUploadBody"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CreatedUploadResponseDto"];
-                };
-            };
-        };
-    };
-    UploadsController_complete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UploadResponseDto"];
                 };
             };
         };
@@ -2633,6 +4576,92 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TopupResponseDto"];
                 };
+            };
+        };
+    };
+    ReportsController_reasons: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportReasonsResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateReportBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ReportsController_list: {
+        parameters: {
+            query?: {
+                status?: "OPEN" | "RESOLVED" | "DISMISSED";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminReportListResponseDto"];
+                };
+            };
+        };
+    };
+    ReportsController_resolve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ResolveReportBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

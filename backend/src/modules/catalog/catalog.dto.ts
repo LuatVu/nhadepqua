@@ -47,3 +47,33 @@ export class PostOptionsDto {
 export class PostOptionsResponseDto {
   data: PostOptionsDto;
 }
+
+export class SlugOptionDto {
+  code: string;
+  label: string;
+  slug: string;
+}
+
+export class CostOptionDto {
+  /** VND */
+  max: number;
+  label: string;
+}
+
+/** Choices of the design filters and the design form (UC-DESIGN-01, 05). */
+export class DesignOptionsDto {
+  houseTypes: SlugOptionDto[];
+  styles: SlugOptionDto[];
+  furnitureCategories: OptionDto[];
+  floors: number[];
+  bedrooms: number[];
+  costs: CostOptionDto[];
+  /** Common lot sizes, "5x20" */
+  lots: string[];
+  /** Stores of furniture buy links (admin product form) */
+  merchants: OptionDto[];
+}
+
+export class DesignOptionsResponseDto {
+  data: DesignOptionsDto;
+}

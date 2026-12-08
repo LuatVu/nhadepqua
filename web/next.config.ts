@@ -7,7 +7,15 @@ const extraMediaHosts = (process.env.MEDIA_EXTRA_HOSTS ?? "")
   .filter(Boolean)
   .map((hostname) => ({ protocol: "https" as const, hostname }));
 
+// Hosts other than localhost that may open the dev server, e.g. a Tailscale IP or "**.ts.net"
+// to test from a phone. Development only: `next build` ignores it.
+const devOrigins = (process.env.DEV_ALLOWED_ORIGINS ?? "")
+  .split(",")
+  .map((host) => host.trim())
+  .filter(Boolean);
+
 const nextConfig: NextConfig = {
+  allowedDevOrigins: devOrigins,
   // Self-contained server bundle for the Docker image on VPS-APP (docs/architecture.md).
   output: "standalone",
   cacheComponents: true,

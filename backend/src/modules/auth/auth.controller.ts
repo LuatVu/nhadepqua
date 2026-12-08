@@ -6,6 +6,7 @@ import { SkipThrottle, Throttle } from '@nestjs/throttler';
 import { AppException } from '../../common/exceptions/app.exception.js';
 import { AppThrottlerGuard } from '../../common/throttle.guard.js';
 import type { Env } from '../../config/env.validation.js';
+import { RolesService } from '../users/roles.service.js';
 import { UserMapper } from '../users/user.mapper.js';
 import type { UserEntity } from '../users/user.entities.js';
 import { AuthService, type SignInResult } from './auth.service.js';
@@ -30,6 +31,7 @@ export class AuthController {
     private readonly auth: AuthService,
     private readonly verifier: SocialVerifierService,
     private readonly mapper: UserMapper,
+    private readonly roles: RolesService,
     private readonly config: ConfigService<Env, true>,
   ) {}
 
@@ -58,7 +60,7 @@ export class AuthController {
       'Xác minh token của nhà cung cấp một lần rồi cấp token nội bộ. Email trùng tài khoản khác: 409 ACCOUNT_LINK_REQUIRED (không tự gộp).',
   })
   async social(@Body() body: SocialCredentialBody): Promise<SignInResponseDto> {
-    return this.respond(await this.auth.signIn(await this.verifier.verify(body)));
+    return await this.respond(await this.auth.signIn(await this.verifier.verify(body)));
   }
 
   @Public()
@@ -80,7 +82,7 @@ export class AuthController {
       emailIsPrivateRelay: false,
       displayName: body.displayName ?? null,
     });
-    return this.respond(result);
+    return await this.respond(result);
   }
 
   @Public()
@@ -108,7 +110,8 @@ export class AuthController {
     await this.auth.logoutAll(user.id);
   }
 
-  private respond(result: SignInResult): SignInResponseDto {
-    return { data: { ...result.tokens, user: this.mapper.me(result.user), isNewUser: result.isNewUser } };
+  private async respond(result: SignInResult): Promise<SignInResponseDto> {
+    const roles = await this.roles.of(result.user.id);
+    return { data: { ...result.tokens, user: this.mapper.me(result.user, roles), isNewUser: result.isNewUser } };
   }
 }

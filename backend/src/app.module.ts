@@ -6,12 +6,15 @@ import { envValidationSchema, type Env } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AccountModule } from './modules/account/account.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
+import { AffiliateModule } from './modules/affiliate/affiliate.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
+import { DesignsModule } from './modules/designs/designs.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { HeroModule } from './modules/hero/hero.module.js';
 import { MyPostsModule } from './modules/my-posts/my-posts.module.js';
 import { PackagesModule } from './modules/packages/packages.module.js';
 import { PostsModule } from './modules/posts/posts.module.js';
+import { ReportsModule } from './modules/reports/reports.module.js';
 import { SeoModule } from './modules/seo/seo.module.js';
 import { UploadsModule } from './modules/uploads/uploads.module.js';
 import { WalletModule } from './modules/wallet/wallet.module.js';
@@ -52,6 +55,9 @@ import { WalletModule } from './modules/wallet/wallet.module.js';
     MyPostsModule,
     PackagesModule,
     WalletModule,
+    AffiliateModule,
+    DesignsModule,
+    ReportsModule,
   ],
 })
 export class AppModule {}

@@ -36,6 +36,12 @@ export class SeoController {
     return { data: await this.seo.sitemapListings() };
   }
 
+  @Get('sitemap/designs')
+  @ApiOperation({ summary: 'Trang danh sách mẫu nhà có mẫu, mọi mẫu đã duyệt và trang nhà thiết kế' })
+  async sitemapDesigns(): Promise<SitemapEntriesResponseDto> {
+    return { data: await this.seo.sitemapDesigns() };
+  }
+
   @Get('sitemap/posts')
   @ApiOperation({ summary: 'Một chunk (45.000 URL) tin đang hiển thị' })
   async sitemapPosts(@Query() query: SitemapPostsQuery): Promise<SitemapEntriesResponseDto> {

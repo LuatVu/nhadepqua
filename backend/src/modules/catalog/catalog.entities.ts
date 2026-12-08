@@ -35,3 +35,30 @@ export class VipLevelEntity {
   @Column('text') label: string;
   @Column('text', { nullable: true }) icon: string | null;
 }
+
+/** Design catalogs (UC-DESIGN-01): house types and styles, each with its listing slug. */
+@Entity('design_house_types')
+export class DesignHouseTypeEntity {
+  @PrimaryColumn('text') code: string;
+  @Column('text') label: string;
+  @Column('text') slug: string;
+  @Column('integer', { name: 'sort_order' }) sortOrder: number;
+  @Column('boolean', { name: 'is_active' }) isActive: boolean;
+}
+
+@Entity('design_styles')
+export class DesignStyleEntity {
+  @PrimaryColumn('text') code: string;
+  @Column('text') label: string;
+  @Column('text') slug: string;
+  @Column('integer', { name: 'sort_order' }) sortOrder: number;
+  @Column('boolean', { name: 'is_active' }) isActive: boolean;
+}
+
+@Entity('furniture_categories')
+export class FurnitureCategoryEntity {
+  @PrimaryColumn('text') code: string;
+  @Column('text') label: string;
+  @Column('integer', { name: 'sort_order' }) sortOrder: number;
+  @Column('boolean', { name: 'is_active' }) isActive: boolean;
+}

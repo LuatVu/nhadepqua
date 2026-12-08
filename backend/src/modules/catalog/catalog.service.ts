@@ -2,6 +2,9 @@ import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
+  DesignHouseTypeEntity,
+  DesignStyleEntity,
+  FurnitureCategoryEntity,
   PropertyTypeEntity,
   ProvinceEntity,
   VipLevelEntity,
@@ -17,6 +20,14 @@ export interface CatalogSnapshot {
   wardByCode: Map<string, WardEntity>;
   wardsByProvince: Map<string, WardEntity[]>;
   propertyTypeByCode: Map<string, PropertyTypeEntity>;
+  /** Active design house types and styles, in display order */
+  designHouseTypes: DesignHouseTypeEntity[];
+  designStyles: DesignStyleEntity[];
+  furnitureCategories: FurnitureCategoryEntity[];
+  /** Every design house type and style, active or not (old designs keep their label) */
+  designHouseTypeByCode: Map<string, DesignHouseTypeEntity>;
+  designStyleByCode: Map<string, DesignStyleEntity>;
+  furnitureCategoryByCode: Map<string, FurnitureCategoryEntity>;
   /** Changes every reload, so dependants (URL lookup table) know when to rebuild. */
   version: number;
 }
@@ -41,6 +52,9 @@ export class CatalogService implements OnModuleInit {
     @InjectRepository(PropertyTypeEntity)
     private readonly propertyTypes: Repository<PropertyTypeEntity>,
     @InjectRepository(VipLevelEntity) private readonly vipLevels: Repository<VipLevelEntity>,
+    @InjectRepository(DesignHouseTypeEntity) private readonly houseTypes: Repository<DesignHouseTypeEntity>,
+    @InjectRepository(DesignStyleEntity) private readonly styles: Repository<DesignStyleEntity>,
+    @InjectRepository(FurnitureCategoryEntity) private readonly furniture: Repository<FurnitureCategoryEntity>,
   ) {}
 
   async onModuleInit(): Promise<void> {
@@ -58,11 +72,14 @@ export class CatalogService implements OnModuleInit {
   }
 
   private async load(): Promise<CatalogSnapshot> {
-    const [provinces, wards, propertyTypes, vipLevels] = await Promise.all([
+    const [provinces, wards, propertyTypes, vipLevels, houseTypes, styles, furniture] = await Promise.all([
       this.provinces.find({ order: { sortOrder: 'ASC', name: 'ASC' } }),
       this.wards.find({ order: { name: 'ASC' } }),
       this.propertyTypes.find({ where: { isActive: true }, order: { sortOrder: 'ASC' } }),
       this.vipLevels.find({ order: { rank: 'DESC' } }),
+      this.houseTypes.find({ order: { sortOrder: 'ASC' } }),
+      this.styles.find({ order: { sortOrder: 'ASC' } }),
+      this.furniture.find({ order: { sortOrder: 'ASC' } }),
     ]);
     const wardsByProvince = new Map<string, WardEntity[]>();
     for (const ward of wards) {
@@ -80,6 +97,12 @@ export class CatalogService implements OnModuleInit {
       wardByCode: new Map(wards.map((w) => [w.code, w])),
       wardsByProvince,
       propertyTypeByCode: new Map(propertyTypes.map((t) => [t.code, t])),
+      designHouseTypes: houseTypes.filter((t) => t.isActive),
+      designStyles: styles.filter((s) => s.isActive),
+      furnitureCategories: furniture.filter((c) => c.isActive),
+      designHouseTypeByCode: new Map(houseTypes.map((t) => [t.code, t])),
+      designStyleByCode: new Map(styles.map((s) => [s.code, s])),
+      furnitureCategoryByCode: new Map(furniture.map((c) => [c.code, c])),
       version: this.version,
     };
     this.loadedAt = Date.now();

@@ -10,7 +10,7 @@ import { bff, errorCode, errorMessage, type ApiErrorBody } from "@/lib/api/bff";
 import type { Schemas } from "@/lib/api/client";
 import type { PostOptions, PropertyType, Province } from "@/lib/api/public";
 import { formatPrice } from "@/lib/format/price";
-import { ACCEPTED_TYPES, uploadImage, type UploadedImage } from "../uploads/upload-image";
+import { ACCEPTED_TYPES, uploadPublicImage, type PublicImage } from "../uploads/upload-file";
 
 type PostDetail = Schemas["MyPostDetailDto"];
 type PostBody = Schemas["PostBody"];
@@ -69,7 +69,7 @@ function initialValues(post: PostDetail | null, contact: { name: string; phone: 
   };
 }
 
-export function toBody(values: Values, images: UploadedImage[]): PostBody {
+export function toBody(values: Values, images: PublicImage[]): PostBody {
   return {
     transactionType: values.transactionType,
     propertyType: values.propertyType,
@@ -121,7 +121,7 @@ export function PostForm({
   const router = useRouter();
   const id = useId();
   const [values, setValues] = useState<Values>(() => initialValues(post, contact));
-  const [images, setImages] = useState<UploadedImage[]>(() =>
+  const [images, setImages] = useState<PublicImage[]>(() =>
     (post?.images ?? []).flatMap((image) => (image.uploadId ? [{ ...image, uploadId: image.uploadId }] : [])),
   );
   const [wards, setWards] = useState<WardOption[]>(initialWards);
@@ -155,7 +155,7 @@ export function PostForm({
     await Promise.all(
       chosen.map(async (file) => {
         try {
-          const uploaded = await uploadImage(file, "POST_IMAGE");
+          const uploaded = await uploadPublicImage(file, "POST_IMAGE");
           setImages((list) => [...list, uploaded]);
         } catch (error) {
           setMessage({ tone: "error", text: (error as Error).message });

@@ -8,7 +8,7 @@ import { Field, Notice, buttonPrimary, buttonSecondary, inputClass } from "@/com
 import { bff, errorMessage, type ApiErrorBody } from "@/lib/api/bff";
 import type { Schemas } from "@/lib/api/client";
 import { notifySessionChanged } from "../auth/use-signed-in-user";
-import { ACCEPTED_TYPES, uploadImage } from "../uploads/upload-image";
+import { ACCEPTED_TYPES, uploadFile } from "../uploads/upload-file";
 
 /** Name, contact phone and avatar (UC-PROFILE-01). */
 export function ProfileForm({ me }: { me: Schemas["MeDto"] }) {
@@ -51,7 +51,7 @@ export function ProfileForm({ me }: { me: Schemas["MeDto"] }) {
     if (!file) return;
     setBusy(true);
     try {
-      const uploaded = await uploadImage(file, "AVATAR");
+      const uploaded = await uploadFile(file, "AVATAR");
       await update({ avatarUploadId: uploaded.uploadId }, "Đã đổi ảnh đại diện.");
     } catch (error) {
       setMessage({ tone: "error", text: (error as Error).message });

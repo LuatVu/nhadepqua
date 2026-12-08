@@ -12,6 +12,8 @@ export class MeDto {
   phone: string | null;
   avatarUrl: string | null;
   createdAt: string;
+  /** ADMIN, MODERATOR, DESIGNER: decides which menus the client shows; the API checks again */
+  roles: string[];
 }
 
 export class MeResponseDto {

@@ -14,7 +14,11 @@ import { sharedResolveCache } from "@/lib/seo/resolve-cache";
  * An expired token is refreshed once. Only the user's own resources are reachable.
  * A generic pass-through, so it forwards with fetch rather than the typed client.
  */
-const ALLOWED = /^(me|uploads)(\/[A-Za-z0-9_-]+)*$/;
+const ALLOWED =
+  /^((me|uploads|admin|furniture-products)(\/[A-Za-z0-9_-]+)*|reports|designs\/\d+\/downloads)$/;
+
+/** Writes that change what public design pages show (designs, designer pages, products). */
+const DESIGN_WRITES = /^(me\/designs|me\/designer-profile|admin\/designs|admin\/reports|admin\/furniture-products)(\/|$)/;
 
 function error(status: number, code: string, message: string) {
   return NextResponse.json({ error: { code, message } }, { status });
@@ -69,6 +73,11 @@ async function forward(request: NextRequest, { params }: RouteContext<"/api/bff/
   // public pages must not keep showing the old state.
   if (response.ok && request.method !== "GET" && (path.startsWith("me/posts") || path === "me")) {
     revalidateTag("posts", { expire: 0 });
+    revalidateTag("seo-resolve", { expire: 0 });
+    sharedResolveCache().clear();
+  }
+  if (response.ok && request.method !== "GET" && DESIGN_WRITES.test(path)) {
+    revalidateTag("designs", { expire: 0 });
     revalidateTag("seo-resolve", { expire: 0 });
     sharedResolveCache().clear();
   }

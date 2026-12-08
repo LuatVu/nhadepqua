@@ -189,7 +189,7 @@ Nhà thiết kế đã được duyệt đăng mẫu nhà gồm bản vẽ kỹ 
 | UC-DESIGN-04 | Quản trị viên duyệt / từ chối / thu hồi quyền nhà thiết kế | Admin | Mới | P2 (TODO, Q26) | Hoãn |
 | UC-DESIGN-05 | Nhà thiết kế đăng, sửa, ẩn mẫu: upload ảnh render (PNG/JPG, hệ thống tự tạo bản WebP), bản vẽ (PDF/ảnh; file gốc lưu riêng tư, công khai chỉ có ảnh xem trước có watermark), mô hình 3D GLB (P2) | W desktop | Mới | MVP | Dàn ý |
 | UC-DESIGN-06 | Quản trị viên duyệt mẫu thiết kế trước khi hiển thị (khác với tin BĐS ở Q5). Trạng thái mẫu: nháp → chờ duyệt → đã duyệt (hiển thị) / bị từ chối (kèm lý do) | Admin | Mới | MVP | Đã chốt (Q23) |
-| UC-DESIGN-07 | Trang hồ sơ công khai của nhà thiết kế (giới thiệu, danh sách mẫu), là trang SEO | W, A | Mới | MVP | Dàn ý |
+| UC-DESIGN-07 | Trang hồ sơ công khai của nhà thiết kế, là trang SEO: ảnh bìa (đội ngũ/văn phòng), giới thiệu, số liệu (số mẫu, lượt tải, năm thành lập, số thành viên), **thông tin liên hệ** (hotline, Zalo, email, website, địa chỉ văn phòng kèm chỉ đường, giờ làm việc), **thư viện ảnh đội ngũ và văn phòng** (tối đa 20 ảnh), danh sách mẫu lọc theo kiểu nhà. Nhà thiết kế tự sửa hồ sơ | W, A | Mới | MVP | Dàn ý |
 | UC-DESIGN-08 | Xem mô hình 3D tương tác (xoay, phóng to). Chỉ tải mô hình khi người xem bấm "Xem 3D". GLB nén (Draco/Meshopt, texture nén), giới hạn dung lượng khoảng 20–30 MB | W, A | Mới | P2 | Đã chốt (Q27) |
 | UC-DESIGN-09 | Lưu mẫu yêu thích, chia sẻ (link web mở thẳng app) | W, A | Mới | MVP | Dàn ý |
 | UC-DESIGN-10 | Gửi yêu cầu tư vấn / thiết kế theo yêu cầu tới nhà thiết kế (form, thông báo cho nhà thiết kế) | W, A | Mới | P2 | Dàn ý |
@@ -311,6 +311,7 @@ Dùng khi chuyển một use case từ `Dàn ý` sang `Đang bàn` / `Đã chố
 | Ngày | Quyết định | Liên quan |
 |---|---|---|
 | 2026-11-25 | Tạo dàn ý v0.1 | — |
+| 2026-12-08 | Làm đợt 4 trên web (MVP): UC-DESIGN-01, 02, 05, 06, 07, 09, 11, 13 và UC-AFF-01, 02, 04 kèm quản trị tối thiểu (duyệt mẫu, sản phẩm nội thất, báo cáo). Hồ sơ nhà thiết kế thêm liên hệ và ảnh đội ngũ (UC-DESIGN-07). Quyết định kỹ thuật T50–T56 | `../decisions.md` |
 | 2026-12-05 | Cấu trúc URL (T19): gộp phẳng tất cả ở cấp gốc; giao dịch bán `mua-ban-`; trang từng đối tượng có mã ID ở cuối (tin `-pr{id}`); slug kho xưởng `kho-xuong`; tải bản vẽ bắt buộc đăng nhập (Q25) | `../conventions/seo.md`, UC-SEARCH-03, UC-DESIGN-11 |
 | 2026-12-05 | Lượt gói không cộng dồn, hết tháng thì mất (D7). Giá tính theo trọng số làm tròn tới 1.000đ gần nhất (D8) | UC-PACKAGE-02/03, `../conventions/payments.md` |
 | 2026-12-05 | Lượt gói cấp theo từng tháng (D5). Giá gói (mọi kỳ hạn, gói tự gia hạn) và phí gia hạn landing page tính theo trọng số %, quản trị viên chỉnh (D6) | UC-PACKAGE-02/03, UC-PROJECT-03, UC-ADMIN-02 |

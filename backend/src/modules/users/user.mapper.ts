@@ -7,7 +7,7 @@ import type { UserEntity } from './user.entities.js';
 export class UserMapper {
   constructor(private readonly media: MediaUrlService) {}
 
-  me(user: UserEntity): MeDto {
+  me(user: UserEntity, roles: string[]): MeDto {
     return {
       id: user.id,
       displayName: user.displayName,
@@ -15,6 +15,7 @@ export class UserMapper {
       phone: user.phone,
       avatarUrl: this.media.url(user.avatarKey),
       createdAt: user.createdAt?.toISOString() ?? new Date().toISOString(),
+      roles,
     };
   }
 }

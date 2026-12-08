@@ -2,8 +2,10 @@ import { Public } from '@nestjs/authentication';
 import { Controller, Get, HttpStatus, Param } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { AppException } from '../../common/exceptions/app.exception.js';
+import { MERCHANTS, MERCHANT_LABELS } from '../affiliate/affiliate.labels.js';
 import { MediaUrlService } from '../../common/media-url.service.js';
 import {
+  DesignOptionsResponseDto,
   PostOptionsResponseDto,
   PropertyTypeListResponseDto,
   ProvinceListResponseDto,
@@ -75,6 +77,31 @@ export class CatalogController {
         directions: list(DIRECTION_LABELS),
         furnitures: list(FURNITURE_LABELS),
         legalStatuses: list(LEGAL_STATUS_LABELS),
+      },
+    };
+  }
+
+  /** Choices of the design filters and the design form. */
+  @Get('design-options')
+  async designOptions(): Promise<DesignOptionsResponseDto> {
+    const snapshot = await this.catalog.get();
+    const slugOption = ({ code, label, slug }: { code: string; label: string; slug: string }) => ({ code, label, slug });
+    return {
+      data: {
+        houseTypes: snapshot.designHouseTypes.map(slugOption),
+        styles: snapshot.designStyles.map(slugOption),
+        furnitureCategories: snapshot.furnitureCategories.map(({ code, label }) => ({ code, label })),
+        floors: [1, 2, 3, 4, 5],
+        bedrooms: [1, 2, 3, 4, 5],
+        costs: [
+          { max: 1_000_000_000, label: 'Dưới 1 tỷ' },
+          { max: 1_500_000_000, label: 'Dưới 1,5 tỷ' },
+          { max: 2_000_000_000, label: 'Dưới 2 tỷ' },
+          { max: 3_000_000_000, label: 'Dưới 3 tỷ' },
+          { max: 5_000_000_000, label: 'Dưới 5 tỷ' },
+        ],
+        lots: ['4x15', '5x20', '6x20', '7x20', '8x20', '10x20'],
+        merchants: MERCHANTS.map((code) => ({ code, label: MERCHANT_LABELS[code] })),
       },
     };
   }

@@ -3,15 +3,17 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Pagination } from "@/components/pagination";
 import { PostGrid } from "@/components/post-card";
+import { SavedTabs } from "@/features/favorites/saved-tabs";
 import { getFavorites } from "@/lib/api/me";
 import { withSession } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Tin đã lưu" };
+export const metadata: Metadata = { title: "Đã lưu" };
 
 export default function SavedPostsPage({ searchParams }: PageProps<"/tin-da-luu">) {
   return (
     <>
-      <h1 className="text-h1-sm font-bold">Tin đã lưu</h1>
+      <h1 className="text-h1-sm font-bold">Đã lưu</h1>
+      <SavedTabs current="/tin-da-luu" />
       <Suspense fallback={<div className="mt-6 h-64 animate-pulse rounded-md bg-surface" aria-busy="true" />}>
         <Saved searchParams={searchParams} />
       </Suspense>

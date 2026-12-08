@@ -136,3 +136,57 @@ export async function getPostFees(): Promise<PostFee[]> {
   cacheTag("pricing");
   return unwrap(await api.GET("/api/v1/fees/posts")).data;
 }
+
+export type DesignOptions = Schemas["DesignOptionsDto"];
+export type DesignSummary = Schemas["DesignSummaryDto"];
+export type DesignDetail = Schemas["DesignDetailDto"];
+export type DesignerProfile = Schemas["DesignerProfileDto"];
+export type DesignSearchParams = NonNullable<operations["DesignsController_search"]["parameters"]["query"]>;
+export type ReportReason = Schemas["CodeLabelDto"];
+
+/** House types, styles and filter choices of design pages (UC-DESIGN-01). */
+export async function getDesignOptions(): Promise<DesignOptions> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  return unwrap(await api.GET("/api/v1/catalog/design-options")).data;
+}
+
+export async function searchDesigns(query: DesignSearchParams) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("designs");
+  return unwrap(await api.GET("/api/v1/designs", { params: { query } }));
+}
+
+/** null when the design is not public (never approved, hidden, taken down). */
+export async function getDesign(publicId: number): Promise<DesignDetail | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("designs", `design-${publicId}`);
+  try {
+    return unwrap(await api.GET("/api/v1/designs/{publicId}", { params: { path: { publicId } } })).data;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+export async function getDesigner(publicId: number): Promise<DesignerProfile | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("designs", `designer-${publicId}`);
+  try {
+    return unwrap(await api.GET("/api/v1/designers/{publicId}", { params: { path: { publicId } } })).data;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+export async function getReportReasons(): Promise<ReportReason[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  return unwrap(await api.GET("/api/v1/reports/reasons")).data;
+}

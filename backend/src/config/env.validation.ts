@@ -52,6 +52,10 @@ export const envValidationSchema = Joi.object({
   S3_ACCESS_KEY_ID: Joi.string().allow('').default(''),
   S3_SECRET_ACCESS_KEY: Joi.string().allow('').default(''),
   S3_PUBLIC_BUCKET: Joi.string().allow('').default(''),
+  // Private bucket: original drawing files, downloaded only with short-lived signed URLs (BR-D1)
+  S3_PRIVATE_BUCKET: Joi.string().allow('').default(''),
+  // Salt of the anonymous session hash of affiliate clicks (no raw IP is stored)
+  CLICK_HASH_SALT: Joi.string().allow('').default(''),
 
   // Public web address: PayOS sends the buyer back here after paying
   WEB_BASE_URL: Joi.string().uri().default('http://localhost:3000'),
@@ -100,6 +104,8 @@ export interface Env {
   S3_ACCESS_KEY_ID: string;
   S3_SECRET_ACCESS_KEY: string;
   S3_PUBLIC_BUCKET: string;
+  S3_PRIVATE_BUCKET: string;
+  CLICK_HASH_SALT: string;
   WEB_BASE_URL: string;
   REDIS_URL: string;
   PAYOS_CLIENT_ID: string;

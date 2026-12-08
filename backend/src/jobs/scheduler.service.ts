@@ -4,6 +4,7 @@ import { Queue, Worker } from 'bullmq';
 import { Redis } from 'ioredis';
 import type { Env } from '../config/env.validation.js';
 import { BillingJobs } from './billing-jobs.service.js';
+import { DesignMediaJobs } from './design-media-jobs.service.js';
 import { JobRunner } from './job-runner.service.js';
 
 const QUEUE = 'scheduled-jobs';
@@ -15,11 +16,12 @@ export interface ScheduledJob {
 }
 
 /** Every scheduled job and how often it runs. */
-export function scheduledJobs(billing: BillingJobs): Record<string, ScheduledJob> {
+export function scheduledJobs(billing: BillingJobs, designMedia: DesignMediaJobs): Record<string, ScheduledJob> {
   return {
     'payments.expire-topups': { every: 5 * MINUTE, run: () => billing.expireTopups() },
     'packages.renew-subscriptions': { every: 10 * MINUTE, run: () => billing.renewSubscriptions() },
     'wallet.expire-promo': { every: 60 * MINUTE, run: () => billing.expirePromo() },
+    'designs.process-media': { every: MINUTE / 2, run: () => designMedia.processPending() },
   };
 }
 
@@ -40,8 +42,9 @@ export class SchedulerService implements OnApplicationBootstrap, OnApplicationSh
     private readonly config: ConfigService<Env, true>,
     private readonly runner: JobRunner,
     billing: BillingJobs,
+    designMedia: DesignMediaJobs,
   ) {
-    this.jobs = scheduledJobs(billing);
+    this.jobs = scheduledJobs(billing, designMedia);
   }
 
   async onApplicationBootstrap(): Promise<void> {

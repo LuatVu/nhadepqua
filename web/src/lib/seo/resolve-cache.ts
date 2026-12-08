@@ -1,5 +1,5 @@
 export type Resolution =
-  | { kind: "listing" | "post" }
+  | { kind: "listing" | "post" | "design-listing" | "design" | "designer" }
   | { kind: "redirect"; location: string; statusCode: number }
   | { kind: "gone" | "not_found" };
 
