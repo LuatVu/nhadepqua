@@ -39,6 +39,24 @@ export class PostImageDto {
   alt: string;
 }
 
+export class PostProjectRefDto {
+  title: string;
+  /** Project page, e.g. /song-hong-garden-da45 */
+  path: string;
+}
+
+export class PostOwnerPageDto {
+  /** AGENT_PAGE or BUSINESS_PAGE */
+  kind: string;
+  /** Môi giới / Doanh nghiệp */
+  kindLabel: string;
+  title: string;
+  summary: string | null;
+  avatarUrl: string | null;
+  /** Agent or business page, e.g. /nguyen-van-an-mg38 */
+  path: string;
+}
+
 export class PostDetailDto extends PostSummaryDto {
   /** PUBLISHED or EXPIRED (expired posts stay visible, noindex) */
   status: string;
@@ -54,6 +72,10 @@ export class PostDetailDto extends PostSummaryDto {
   contactName: string;
   contactPhone: string;
   images: PostImageDto[];
+  /** The project the post belongs to, while that project page is live (UC-POST-10) */
+  project: PostProjectRefDto | null;
+  /** The poster's live agent page, else their live business page */
+  ownerPage: PostOwnerPageDto | null;
   expiresAt: string | null;
   updatedAt: string;
 }

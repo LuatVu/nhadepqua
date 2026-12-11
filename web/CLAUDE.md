@@ -56,3 +56,11 @@ Next.js 16 (App Router, `cacheComponents`), React 19, Tailwind CSS 4, TypeScript
 - e2e cần backend + `pnpm seed:dev` cho phần có dữ liệu; thiếu backend thì các test đó tự bỏ qua.
 - Docker image: `web/Dockerfile` (build trên CI, deploy bằng `infra/app/deploy.sh`).
 - Biến môi trường: `.env.example` → `.env.local`.
+
+## Điều hướng
+- Mục menu và nhóm của footer khai báo một lần ở `src/components/nav-links.ts` (T71); header dùng `DesktopNav`/`MobileNav` (`site-nav.tsx`). Trang công khai mới cần có trong menu thì thêm ở đó.
+
+## Landing page (đợt 5)
+- Trang công khai trong `src/features/projects/` (dựng qua `app/[slug]` và `app/[slug]/tin-dang`), trình soạn và trang quản lý trong `src/features/my-landing/` (`/landing-page`, `/khach-dang-ky`). Trình soạn chỉ hiện trên màn hình `lg` trở lên (Q7).
+- Form đăng ký tư vấn và đếm lượt xem không cần đăng nhập: trình duyệt gọi `/api/landing/{kind}/{id}/{leads|views}` (kiểm tra cùng nguồn, chuyển IP), không đi qua BFF.
+- Bản đồ: Leaflet + OSM trong trình soạn (nạp động, chỉ phía client); trang công khai dùng Google Maps Embed với `GOOGLE_MAPS_EMBED_KEY` (T68).

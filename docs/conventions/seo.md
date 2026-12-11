@@ -73,6 +73,10 @@ Các mã loại trên đã chốt (decisions T19). Thêm loại đối tượng 
 
 Bảng tra cứu gộp mọi trang lọc vào một chỗ; khi sinh bảng, hai tổ hợp ra cùng slug thì dừng và báo lỗi.
 
+**Nhà thiết kế (T71):** `/nha-thiet-ke` liệt kê nhà thiết kế có mẫu đã duyệt, chỉ một trang gốc (không theo tỉnh), tham số `?q=`, `?sap-xep=moi` (có tham số này thì `noindex`, canonical về `/nha-thiet-ke`) và `?trang=`; JSON-LD `ItemList` + breadcrumb.
+
+**Landing page (đợt 5, T70):** danh sách `/du-an`, `/moi-gioi`, `/doanh-nghiep` và `/{gốc}-{tỉnh}` (không theo phường, L6), chỉ tham số `?trang=`. Mỗi trang có thêm `/{slug}-da{id}/tin-dang` (cả `-mg`, `-dn`): danh sách tin đầy đủ. Trang hết hạn giữ URL, `noindex`; trang bị gỡ do vi phạm trả 404; trang bị xoá trả 410.
+
 ### Cài đặt (đã làm, T37)
 - Backend: `GET /api/v1/seo/resolve?path=` trả `listing` / `post` / `redirect` / `gone` / `not_found` (bảng tra cứu ~60.000 slug dựng trong bộ nhớ khi danh mục đổi; `seo_redirects`; nhận dạng URL cũ).
 - Web: `src/proxy.ts` gọi resolve (cache 60 giây) rồi trả 301, hoặc HTML của `/khong-tim-thay` (404) và `/da-go` (410) kèm đúng mã. Trang `app/[slug]` chỉ render các trường hợp 200.
@@ -105,7 +109,7 @@ Bảng tra cứu gộp mọi trang lọc vào một chỗ; khi sinh bảng, hai 
 | Trang chủ | `Organization`, `WebSite` + `SearchAction` |
 | Danh sách | `BreadcrumbList`, `ItemList` |
 | Chi tiết tin | `RealEstateListing` (hoặc `Product` + `Offer`), `BreadcrumbList` |
-| Dự án / landing page | `Place` hoặc `Residence`, `BreadcrumbList` |
+| Dự án / landing page | `Residence` (kèm `geo` khi có vị trí), `BreadcrumbList` |
 | Môi giới / doanh nghiệp | `RealEstateAgent` / `Organization` |
 | Bài viết | `Article`, `BreadcrumbList` |
 

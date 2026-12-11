@@ -5,8 +5,8 @@ import { useId, useState } from "react";
 import { Notice, buttonDanger, buttonSecondary, inputClass } from "@/components/form";
 import { bff, errorMessage } from "@/lib/api/bff";
 
-/** Handle a report (UC-DESIGN-13): take the design down (the note goes to the designer) or dismiss. */
-export function ResolveReport({ reportId }: { reportId: string }) {
+/** Handle a report: take the design or landing page down (the note goes to its owner) or dismiss. */
+export function ResolveReport({ reportId, takeDownLabel = "Gỡ mẫu" }: { reportId: string; takeDownLabel?: string }) {
   const router = useRouter();
   const id = useId();
   const [note, setNote] = useState("");
@@ -43,7 +43,7 @@ export function ResolveReport({ reportId }: { reportId: string }) {
           {busy === "DISMISS" ? "Đang xử lý…" : "Bỏ qua báo cáo"}
         </button>
         <button type="button" disabled={busy !== null} onClick={() => void resolve("TAKE_DOWN")} className={buttonDanger}>
-          {busy === "TAKE_DOWN" ? "Đang gỡ…" : "Gỡ mẫu"}
+          {busy === "TAKE_DOWN" ? "Đang gỡ…" : takeDownLabel}
         </button>
       </div>
     </div>

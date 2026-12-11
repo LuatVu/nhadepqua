@@ -7,6 +7,9 @@ import { DesignersService } from '../designs/designers.service.js';
 import { DesignsService } from '../designs/designs.service.js';
 import { postPath } from '../posts/post.entities.js';
 import { PostsService } from '../posts/posts.service.js';
+import { LandingPagesService } from '../projects/landing-pages.service.js';
+import { KIND_BY_CODE, landingPath } from '../projects/landing-rules.js';
+import { type LandingListingKey, buildLandingListingLookup, landingListingSlug, landingListingTexts } from './landing-listing.js';
 import { type DesignListingKey, buildDesignListingLookup, designListingSlug, designListingTexts } from './design-listing.js';
 import { matchLegacyPath } from './legacy-paths.js';
 import {
@@ -25,18 +28,33 @@ export const LISTING_INDEX_MIN_POSTS = 3;
 export const SITEMAP_CHUNK_SIZE = 45_000;
 /** Design listing pages are indexed once they show at least this many designs. */
 export const DESIGN_LISTING_INDEX_MIN = 1;
+/** Project, agent and business listings are indexed once they show at least this many pages. */
+export const LANDING_LISTING_INDEX_MIN = 1;
+/** The designer listing: one page, no province variants. */
+export const DESIGNER_LISTING_SEGMENT = 'nha-thiet-ke';
+export const DESIGNER_LISTING_INDEX_MIN = 1;
+const DESIGNER_LISTING_TEXTS = {
+  h1: 'Nhà thiết kế, kiến trúc sư',
+  description: 'Nhà thiết kế, kiến trúc sư đang giới thiệu mẫu nhà trên Nhà Đẹp Quá: hồ sơ, mẫu nhà ống, nhà phố, biệt thự và liên hệ trực tiếp.',
+  breadcrumbs: [{ name: 'Nhà thiết kế', path: `/${DESIGNER_LISTING_SEGMENT}` }],
+};
+
+/** Second path segment of a landing page's full post list. */
+export const LANDING_POSTS_SEGMENT = 'tin-dang';
 
 @Injectable()
 export class SeoService {
   private readonly logger = new Logger(SeoService.name);
   private lookup: { version: number; map: Map<string, ListingKey> } | null = null;
   private designLookup: { version: number; map: Map<string, DesignListingKey> } | null = null;
+  private landingLookup: { version: number; map: Map<string, LandingListingKey> } | null = null;
 
   constructor(
     private readonly catalog: CatalogService,
     private readonly posts: PostsService,
     private readonly designs: DesignsService,
     private readonly designers: DesignersService,
+    private readonly landings: LandingPagesService,
     @InjectRepository(SeoRedirectEntity)
     private readonly redirects: Repository<SeoRedirectEntity>,
   ) {}
@@ -48,9 +66,17 @@ export class SeoService {
 
     const page = await this.resolvePage(path);
     if (page) {
-      const content = page.kind === 'listing' || page.kind === 'design-listing' ? await this.pageContent(page.canonicalPath!) : null;
+      const content =
+        page.kind === 'listing' ||
+        page.kind === 'design-listing' ||
+        page.kind === 'landing-listing' ||
+        page.kind === 'designer-listing'
+          ? await this.pageContent(page.canonicalPath!)
+          : null;
       if (page.listing) page.listing = withContent(page.listing, content);
       if (page.designListing) page.designListing = withContent(page.designListing, content);
+      if (page.landingListing) page.landingListing = withContent(page.landingListing, content);
+      if (page.designerListing) page.designerListing = withContent(page.designerListing, content);
       return page;
     }
 
@@ -82,6 +108,12 @@ export class SeoService {
   async resolvePage(rawPath: string): Promise<ResolveResultDto | null> {
     const path = normalizePath(rawPath);
     const segments = path.split('/').filter(Boolean);
+    if (segments.length === 2 && segments[1] === LANDING_POSTS_SEGMENT) {
+      const object = OBJECT_PATH_RE.exec(segments[0]);
+      if (!object || !KIND_BY_CODE[object[2]]) return null;
+      const result = await this.resolveLanding(object[1], object[2], Number(object[3]), 'posts');
+      return result.kind === 'not_found' ? null : result;
+    }
     if (segments.length !== 1) return null;
     const [segment] = segments;
     const snapshot = await this.catalog.get();
@@ -89,6 +121,29 @@ export class SeoService {
     if (object) {
       const result = await this.resolveObject(object[1], object[2], Number(object[3]));
       return result.kind === 'not_found' ? null : result;
+    }
+
+    if (segment === DESIGNER_LISTING_SEGMENT) {
+      return {
+        kind: 'designer-listing',
+        canonicalPath: `/${segment}`,
+        designerListing: {
+          ...DESIGNER_LISTING_TEXTS,
+          title: DESIGNER_LISTING_TEXTS.h1,
+          intro: null,
+          indexMin: DESIGNER_LISTING_INDEX_MIN,
+        },
+      };
+    }
+
+    const landingKey = (await this.landingListingLookup()).get(segment);
+    if (landingKey) {
+      const texts = landingListingTexts(landingKey, snapshot);
+      return {
+        kind: 'landing-listing',
+        canonicalPath: `/${segment}`,
+        landingListing: { ...landingKey, ...texts, title: texts.h1, intro: null, indexMin: LANDING_LISTING_INDEX_MIN },
+      };
     }
 
     const designKey = (await this.designListingLookup()).get(segment);
@@ -166,7 +221,7 @@ export class SeoService {
       if (slug !== designer.slug) return { kind: 'redirect', location: canonicalPath, statusCode: 301 };
       return { kind: 'designer', canonicalPath, designer: { publicId } };
     }
-    // da/mg/dn pages come with their modules.
+    if (KIND_BY_CODE[code]) return this.resolveLanding(slug, code, publicId, 'page');
     if (code !== 'pr') return { kind: 'not_found' };
     const post = await this.posts.findPublicEntity(publicId);
     // Deleted by its owner: gone for good (410). Hidden or draft: may come back (404).
@@ -176,7 +231,45 @@ export class SeoService {
     return { kind: 'post', canonicalPath, post: { publicId: post.publicId, status: post.status } };
   }
 
-  /** Design listings with enough designs, every approved design and every designer with designs. */
+  /**
+   * Landing pages (UC-PROJECT-01): deleted 410, draft/removed/locked owner 404, wrong slug 301,
+   * expired pages stay reachable (notice + noindex, L8).
+   */
+  private async resolveLanding(slug: string, code: string, publicId: number, view: 'page' | 'posts'): Promise<ResolveResultDto> {
+    const kind = KIND_BY_CODE[code];
+    const page = await this.landings.findAny(kind, publicId);
+    if (!page) return { kind: 'not_found' };
+    if (page.deletedAt) return { kind: 'gone' };
+    if (!(await this.landings.findShown(kind, publicId))) return { kind: 'not_found' };
+    const base = landingPath(page);
+    const canonicalPath = view === 'posts' ? `${base}/${LANDING_POSTS_SEGMENT}` : base;
+    if (slug !== page.slug) return { kind: 'redirect', location: canonicalPath, statusCode: 301 };
+    const expired = page.expiresAt !== null && page.expiresAt <= new Date();
+    return { kind: 'landing', canonicalPath, landing: { kind, publicId, status: expired ? 'EXPIRED' : 'PUBLISHED', view } };
+  }
+
+  /** Landing listings with enough live pages and every live landing page. */
+  async sitemapLandings(): Promise<SitemapEntryDto[]> {
+    const snapshot = await this.catalog.get();
+    const [counts, pages] = await Promise.all([this.landings.listingCounts(), this.landings.sitemap()]);
+    return [
+      ...counts
+        .filter((row) => row.total >= LANDING_LISTING_INDEX_MIN)
+        .map((row) => ({ path: `/${landingListingSlug(row, snapshot)}`, lastModified: row.lastPublishedAt.toISOString() }))
+        .sort((a, b) => a.path.localeCompare(b.path)),
+      ...pages.map((p) => ({ path: p.path, lastModified: p.updatedAt.toISOString() })),
+    ];
+  }
+
+  private async landingListingLookup(): Promise<Map<string, LandingListingKey>> {
+    const snapshot = await this.catalog.get();
+    if (this.landingLookup?.version !== snapshot.version) {
+      this.landingLookup = { version: snapshot.version, map: buildLandingListingLookup(snapshot) };
+    }
+    return this.landingLookup.map;
+  }
+
+  /** Design listings with enough designs, every approved design, the designer listing and every designer with designs. */
   async sitemapDesigns(): Promise<SitemapEntryDto[]> {
     const snapshot = await this.catalog.get();
     const [counts, designs, designers] = await Promise.all([
@@ -201,6 +294,14 @@ export class SeoService {
         .map(([slug, value]) => ({ path: `/${slug}`, lastModified: value.last.toISOString() }))
         .sort((a, b) => a.path.localeCompare(b.path)),
       ...designs.map((d) => ({ path: designPath(d), lastModified: d.updatedAt.toISOString() })),
+      ...(designers.length >= DESIGNER_LISTING_INDEX_MIN
+        ? [
+            {
+              path: `/${DESIGNER_LISTING_SEGMENT}`,
+              lastModified: new Date(Math.max(...designers.map((d) => d.updatedAt.getTime()))).toISOString(),
+            },
+          ]
+        : []),
       ...designers.map((d) => ({ path: d.path, lastModified: d.updatedAt.toISOString() })),
     ];
   }

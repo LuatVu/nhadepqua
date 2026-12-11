@@ -15,7 +15,7 @@ import { sharedResolveCache } from "@/lib/seo/resolve-cache";
  * A generic pass-through, so it forwards with fetch rather than the typed client.
  */
 const ALLOWED =
-  /^((me|uploads|admin|furniture-products)(\/[A-Za-z0-9_-]+)*|reports|designs\/\d+\/downloads)$/;
+  /^((me|uploads|admin|furniture-products)(\/[A-Za-z0-9_-]+)*|reports|designs\/\d+\/downloads|projects\/options)$/;
 
 /**
  * Writes that change what public pages show, and the cache tags to drop (T41, T44): posts,
@@ -23,9 +23,12 @@ const ALLOWED =
  */
 const PUBLIC_WRITES: [RegExp, string[]][] = [
   [/^me\/posts(\/|$)|^me$/, ["posts"]],
+  // Landing pages and the posts attached to them (hidden or shown again by the project owner).
+  [/^me\/landing-pages(\/|$)/, ["landings", "posts"]],
+  [/^admin\/reports(\/|$)/, ["landings"]],
   [/^(me\/designs|me\/designer-profile|admin\/designs|admin\/reports|admin\/furniture-products)(\/|$)/, ["designs"]],
   // Locking or unlocking an account hides or shows all its posts and designs (A1).
-  [/^admin\/users\/[^/]+\/(lock|unlock)$/, ["posts", "designs"]],
+  [/^admin\/users\/[^/]+\/(lock|unlock)$/, ["posts", "designs", "landings"]],
   [/^admin\/(fees|packages)(\/|$)/, ["pricing"]],
   [/^admin\/catalogs\//, ["catalog", "posts", "designs"]],
   [/^admin\/hero-slides(\/|$)/, ["hero-slides"]],
@@ -91,7 +94,12 @@ async function forward(request: NextRequest, { params }: RouteContext<"/api/bff/
   }
   return new NextResponse(response.status === 204 ? null : response.body, {
     status: response.status,
-    headers: { "Content-Type": response.headers.get("content-type") ?? "application/json", "Cache-Control": "no-store" },
+    headers: {
+      "Content-Type": response.headers.get("content-type") ?? "application/json",
+      "Cache-Control": "no-store",
+      // File downloads (CSV export of consultation requests) keep their file name.
+      ...(response.headers.get("content-disposition") ? { "Content-Disposition": response.headers.get("content-disposition")! } : {}),
+    },
   });
 }
 

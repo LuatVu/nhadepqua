@@ -233,7 +233,9 @@ export class AdminPricingService {
     if (weighted) {
       if (body.baseAction === body.action) throw invalid('baseAction', 'Phí gốc phải là một phí khác.');
       if (body.pricePercent == null) throw invalid('pricePercent', 'Nhập trọng số (%).');
-      if (body.baseAction!.startsWith('POST_') !== isPost) throw invalid('baseAction', 'Phí gốc phải cùng loại (tin đăng hoặc landing page).');
+      if (feeGroup(body.baseAction!) !== feeGroup(body.action)) {
+        throw invalid('baseAction', 'Phí gốc phải cùng loại (tin đăng, trang dự án, trang môi giới hoặc trang doanh nghiệp).');
+      }
     } else {
       if (body.amount == null) throw invalid('amount', 'Nhập số tiền.');
       if (body.amount % 1000 !== 0) throw invalid('amount', 'Số tiền phải là bội của 1.000đ.');
@@ -352,3 +354,8 @@ const packageInput = (body: PackageBody) => ({
   quotas: body.quotas,
   prices: body.prices,
 });
+
+/** POST, PROJECT, AGENT_PAGE or BUSINESS_PAGE: a weighted fee is based on a fee of its own group. */
+function feeGroup(action: string): string {
+  return action.replace(/_(PUBLISH|RENEW|BUMP|UPGRADE)$/, '');
+}

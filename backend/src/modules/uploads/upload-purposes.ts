@@ -7,6 +7,7 @@ export const UPLOAD_PURPOSES = [
   'AVATAR',
   'PROFILE_COVER',
   'PROFILE_GALLERY',
+  'LANDING_IMAGE',
   'DESIGN_RENDER',
   'DESIGN_DRAWING',
   'PRODUCT_IMAGE',
@@ -34,6 +35,8 @@ export const PURPOSE_RULES: Record<UploadPurpose, PurposeRule> = {
   AVATAR: { folder: 'avatars', bucket: 'PUBLIC', maxBytes: MAX_IMAGE_BYTES, allowPdf: false, roles: [], sizeLabel: '10 MB' },
   PROFILE_COVER: { folder: 'profiles', bucket: 'PUBLIC', maxBytes: MAX_IMAGE_BYTES, allowPdf: false, roles: ['DESIGNER'], sizeLabel: '10 MB' },
   PROFILE_GALLERY: { folder: 'profiles', bucket: 'PUBLIC', maxBytes: MAX_IMAGE_BYTES, allowPdf: false, roles: ['DESIGNER'], sizeLabel: '10 MB' },
+  // Landing page cover, avatar/logo and block images (UC-PROJECT-02)
+  LANDING_IMAGE: { folder: 'landing', bucket: 'PUBLIC', maxBytes: MAX_IMAGE_BYTES, allowPdf: false, roles: [], sizeLabel: '10 MB' },
   // Renders from Blender are large PNGs; the worker makes the WebP shown on pages.
   DESIGN_RENDER: { folder: 'designs', bucket: 'PUBLIC', maxBytes: 25 * 1024 * 1024, allowPdf: false, roles: ['DESIGNER'], sizeLabel: '25 MB' },
   // Original drawings stay private; only watermarked previews are public.

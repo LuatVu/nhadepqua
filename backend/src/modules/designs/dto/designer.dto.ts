@@ -2,6 +2,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsEmail,
+  IsIn,
   IsInt,
   IsOptional,
   IsString,
@@ -15,7 +16,7 @@ import {
   ValidateIf,
 } from 'class-validator';
 import { VN_PHONE_PATTERN, normalizePhone } from '../../../common/phone.js';
-import { CodeLabelDto } from '../../posts/dto/post.dto.js';
+import { CodeLabelDto, PageMetaDto } from '../../posts/dto/post.dto.js';
 
 const trim = ({ value }: { value: unknown }) => (typeof value === 'string' ? value.trim() : value);
 const phone = ({ value }: { value: unknown }) => (typeof value === 'string' ? normalizePhone(value) : value);
@@ -101,4 +102,35 @@ export class AddProfilePhotoBody {
 
 export class ProfilePhotoResponseDto {
   data: ProfilePhotoDto;
+}
+
+export const DESIGNER_SORTS = ['designs', 'newest'] as const;
+export type DesignerSort = (typeof DESIGNER_SORTS)[number];
+
+export class DesignerSearchQuery {
+  @IsOptional() @Transform(trim) @IsString() @MaxLength(100) q?: string;
+  /** designs (most designs, default) or newest (joined most recently) */
+  @IsOptional() @IsIn(DESIGNER_SORTS) sort?: DesignerSort;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(500) page?: number;
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(60) pageSize?: number;
+}
+
+export class DesignerCardDto {
+  publicId: number;
+  path: string;
+  displayName: string;
+  avatarUrl: string | null;
+  verified: boolean;
+  /** First service province, if any */
+  provinceName: string | null;
+  designCount: number;
+  /** Up to two house types with the most designs */
+  houseTypes: string[];
+  /** Cover images of up to three newest designs */
+  previewUrls: string[];
+}
+
+export class DesignerListResponseDto {
+  data: DesignerCardDto[];
+  meta: PageMetaDto;
 }

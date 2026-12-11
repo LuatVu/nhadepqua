@@ -18,7 +18,18 @@ import {
 import { CodeLabelDto } from '../../posts/dto/post.dto.js';
 import { ReasonBody } from './admin-users.dto.js';
 
-export const FEE_ACTIONS = ['POST_PUBLISH', 'POST_RENEW', 'POST_BUMP', 'POST_UPGRADE', 'LANDING_PUBLISH', 'LANDING_RENEW'] as const;
+export const FEE_ACTIONS = [
+  'POST_PUBLISH',
+  'POST_RENEW',
+  'POST_BUMP',
+  'POST_UPGRADE',
+  'PROJECT_PUBLISH',
+  'PROJECT_RENEW',
+  'AGENT_PAGE_PUBLISH',
+  'AGENT_PAGE_RENEW',
+  'BUSINESS_PAGE_PUBLISH',
+  'BUSINESS_PAGE_RENEW',
+] as const;
 export type FeeActionCode = (typeof FEE_ACTIONS)[number];
 
 export class AdminFeeDto {

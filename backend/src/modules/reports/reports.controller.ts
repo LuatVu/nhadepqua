@@ -10,7 +10,8 @@ import {
   AdminReportListResponseDto,
   AdminReportsQuery,
   CreateReportBody,
-  DESIGN_REPORT_REASONS,
+  REASONS_BY_TARGET,
+  ReportReasonsQuery,
   ReportReasonsResponseDto,
   ResolveReportBody,
 } from './dto/report.dto.js';
@@ -23,9 +24,9 @@ export class ReportsController {
 
   @Public()
   @Get('reports/reasons')
-  @ApiOperation({ summary: 'Lý do báo cáo vi phạm mẫu nhà' })
-  reasons(): ReportReasonsResponseDto {
-    return { data: DESIGN_REPORT_REASONS.map((code) => ({ code, label: REPORT_REASON_LABELS[code] })) };
+  @ApiOperation({ summary: 'Lý do báo cáo vi phạm của một loại đối tượng (mặc định: mẫu nhà)' })
+  reasons(@Query() query: ReportReasonsQuery): ReportReasonsResponseDto {
+    return { data: REASONS_BY_TARGET[query.targetType ?? 'DESIGN'].map((code) => ({ code, label: REPORT_REASON_LABELS[code] })) };
   }
 
   @Post('reports')
@@ -33,7 +34,7 @@ export class ReportsController {
   @ApiBearerAuth()
   @UseGuards(AppThrottlerGuard)
   @Throttle({ default: { limit: 10, ttl: 60 * 60_000 } })
-  @ApiOperation({ summary: 'Báo cáo vi phạm bản quyền / nội dung của mẫu nhà (UC-DESIGN-13). Cần đăng nhập' })
+  @ApiOperation({ summary: 'Báo cáo vi phạm mẫu nhà (UC-DESIGN-13) hoặc landing page. Cần đăng nhập' })
   async create(@CurrentUser() user: UserEntity, @Body() body: CreateReportBody): Promise<void> {
     await this.reports.create(user.id, body);
   }
@@ -43,7 +44,7 @@ export class ReportsController {
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'MODERATOR')
   @ApiTags('admin')
-  @ApiOperation({ summary: 'Báo cáo vi phạm mẫu nhà, đang mở cũ trước' })
+  @ApiOperation({ summary: 'Báo cáo vi phạm mẫu nhà và landing page, đang mở cũ trước' })
   list(@Query() query: AdminReportsQuery): Promise<AdminReportListResponseDto> {
     return this.reports.list(query);
   }
@@ -54,7 +55,7 @@ export class ReportsController {
   @UseGuards(RolesGuard)
   @Roles('ADMIN', 'MODERATOR')
   @ApiTags('admin')
-  @ApiOperation({ summary: 'Xử lý báo cáo: gỡ mẫu (từ chối kèm ghi chú, đóng mọi báo cáo của mẫu) hoặc bỏ qua' })
+  @ApiOperation({ summary: 'Xử lý báo cáo: gỡ (mẫu bị từ chối, landing page bị gỡ; đóng mọi báo cáo của đối tượng) hoặc bỏ qua' })
   async resolve(@CurrentUser() user: UserEntity, @Param('id', ParseUUIDPipe) id: string, @Body() body: ResolveReportBody): Promise<void> {
     await this.reports.resolve(user.id, id, body);
   }

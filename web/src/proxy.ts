@@ -136,6 +136,9 @@ export async function proxy(request: NextRequest) {
     case "design-listing":
     case "design":
     case "designer":
+    case "designer-listing":
+    case "landing-listing":
+    case "landing":
       return NextResponse.next();
     case "redirect":
       return NextResponse.redirect(new URL(`${result.location}${search}`, request.url), result.statusCode);

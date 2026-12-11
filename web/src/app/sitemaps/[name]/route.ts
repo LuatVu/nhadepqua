@@ -9,6 +9,9 @@ export async function GET(_request: Request, { params }: RouteContext<"/sitemaps
   if (name === "listings.xml") {
     return xmlResponse(urlsetXml(unwrap(await api.GET("/api/v1/seo/sitemap/listings")).data));
   }
+  if (name === "landing-pages.xml") {
+    return xmlResponse(urlsetXml(unwrap(await api.GET("/api/v1/seo/sitemap/landing-pages")).data));
+  }
   if (name === "designs.xml") {
     return xmlResponse(urlsetXml(unwrap(await api.GET("/api/v1/seo/sitemap/designs")).data));
   }

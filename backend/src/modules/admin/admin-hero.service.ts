@@ -119,7 +119,8 @@ export class AdminHeroService {
   /** Deletes the slide row; an uploaded image file stays in storage. */
   async remove(actorId: string, id: string): Promise<void> {
     await this.db.transaction(async (em) => {
-      const [row]: SlideRow[] = await em.query('DELETE FROM hero_slides WHERE id = $1 RETURNING *', [id]);
+      // DELETE ... RETURNING answers [rows, rowCount] in TypeORM
+      const [[row]]: [SlideRow[], number] = await em.query('DELETE FROM hero_slides WHERE id = $1 RETURNING *', [id]);
       if (!row) throw notFound();
       await this.audit.log(em, {
         actorUserId: actorId,

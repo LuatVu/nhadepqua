@@ -8,12 +8,16 @@ import {
   labelled,
 } from '../catalog/catalog.labels.js';
 import type { CatalogSnapshot } from '../catalog/catalog.service.js';
-import type { PostDetailDto, PostSummaryDto } from './dto/post.dto.js';
+import type { PostDetailDto, PostOwnerPageDto, PostProjectRefDto, PostSummaryDto } from './dto/post.dto.js';
 import { type PostEntity, type PostImageEntity, postPath } from './post.entities.js';
 
 @Injectable()
 export class PostsMapper {
   constructor(private readonly media: MediaUrlService) {}
+
+  mediaUrl(key: string | null): string | null {
+    return this.media.url(key);
+  }
 
   summary(post: PostEntity, catalog: CatalogSnapshot): PostSummaryDto {
     const province = catalog.provinceByCode.get(post.provinceCode);
@@ -49,7 +53,13 @@ export class PostsMapper {
     };
   }
 
-  detail(post: PostEntity, images: PostImageEntity[], catalog: CatalogSnapshot): PostDetailDto {
+  detail(
+    post: PostEntity,
+    images: PostImageEntity[],
+    catalog: CatalogSnapshot,
+    project: PostProjectRefDto | null,
+    ownerPage: PostOwnerPageDto | null,
+  ): PostDetailDto {
     const summary = this.summary(post, catalog);
     const altBase = `${summary.propertyType.label} ${summary.ward.name}, ${summary.province.name}`;
     return {
@@ -73,6 +83,8 @@ export class PostsMapper {
         height: image.height,
         alt: image.altText || `${altBase} - ảnh ${index + 1}`,
       })),
+      project,
+      ownerPage,
       expiresAt: post.expiresAt?.toISOString() ?? null,
       updatedAt: post.updatedAt.toISOString(),
     };

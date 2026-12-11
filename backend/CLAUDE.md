@@ -62,3 +62,8 @@ NestJS 12 (ESM: import nội bộ có đuôi `.js`), TypeORM 1.x, Vitest, oxlint
 - Lượt gói chỉ đổi qua `PackagesService.consume()` (khoá dòng user, idempotency key), trong transaction của thao tác nghiệp vụ.
 - Endpoint nhạy cảm dùng `@UseGuards(AppThrottlerGuard)` + `@Throttle(...)`.
 - Test: `test/app.ts` có `devSignIn()`; kho refresh token có test hợp đồng của thư viện (`test/refresh-token-store.e2e-spec.ts`).
+
+## Landing page, email (đợt 5)
+- `modules/projects/`: trang dự án/môi giới/doanh nghiệp (`landing_pages`), khách đăng ký (`leads`). Điều kiện hiển thị dùng chung ở `landing-visibility.ts` (`landingLive`, `landingShown`); quy tắc khối, giới hạn, URL ở `landing-rules.ts`. Phí qua `ChargeService.chargeLanding()` (T65).
+- Email: `MailService.enqueue(em, ...)` ghi `mail_outbox` trong transaction của nghiệp vụ; job `mail.send` gửi (T69). Không gửi email trực tiếp từ service nghiệp vụ. Dev không có `SMTP_HOST`: email chỉ ghi log.
+- Tài khoản tạo bằng `/auth/dev` không có `users.email` (chỉ email đã xác minh của Google/Facebook/Apple được lưu): test cần email thì tự đặt.

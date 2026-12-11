@@ -8,7 +8,7 @@ import { AdminAuditService } from './admin-audit.service.js';
 import type { SeoPageBody, SeoPageDto, SeoRedirectBody, SeoRedirectDto } from './dto/admin-content.dto.js';
 
 const PAGE_SIZE = 50;
-const LIVE_KINDS = new Set(['listing', 'design-listing', 'post', 'design', 'designer']);
+const LIVE_KINDS = new Set(['listing', 'design-listing', 'landing-listing', 'designer-listing', 'post', 'design', 'designer', 'landing']);
 
 const invalid = (field: string, message: string) =>
   new AppException('VALIDATION_ERROR', message, HttpStatus.BAD_REQUEST, { fields: [{ field, message }] });
@@ -158,7 +158,11 @@ export class AdminSeoService {
   async deleteRedirect(actorId: string, rawPath: string): Promise<void> {
     const fromPath = normalizePath(rawPath);
     await this.db.transaction(async (em) => {
-      const [row]: RedirectRow[] = await em.query('DELETE FROM seo_redirects WHERE from_path = $1 RETURNING *', [fromPath]);
+      // DELETE ... RETURNING answers [rows, rowCount] in TypeORM
+      const [[row]]: [RedirectRow[], number] = await em.query(
+        'DELETE FROM seo_redirects WHERE from_path = $1 RETURNING *',
+        [fromPath],
+      );
       if (!row) throw new AppException('REDIRECT_NOT_FOUND', 'Không tìm thấy chuyển hướng.', HttpStatus.NOT_FOUND);
       await this.audit.log(em, {
         actorUserId: actorId,
@@ -170,18 +174,23 @@ export class AdminSeoService {
     });
   }
 
-  /** The canonical path of a listing or design listing page, or 422. */
+  /** The canonical path of a listing page (posts, designs, landing pages), or 422. */
   private async listingPath(rawPath: string): Promise<string> {
     const page = await this.seo.resolvePage(rawPath);
-    if (!page || (page.kind !== 'listing' && page.kind !== 'design-listing') || page.canonicalPath !== normalizePath(rawPath)) {
-      throw invalid('path', 'Đường dẫn không phải trang danh sách tin hoặc mẫu nhà.');
+    const isListing =
+      page?.kind === 'listing' ||
+      page?.kind === 'design-listing' ||
+      page?.kind === 'landing-listing' ||
+      page?.kind === 'designer-listing';
+    if (!page || !isListing || page.canonicalPath !== normalizePath(rawPath)) {
+      throw invalid('path', 'Đường dẫn không phải trang danh sách (tin, mẫu nhà, nhà thiết kế, dự án, môi giới, doanh nghiệp).');
     }
     return page.canonicalPath;
   }
 
   private async dto(path: string, row: ContentRow | null): Promise<SeoPageDto> {
     const page = await this.seo.resolvePage(path);
-    const texts = page?.listing ?? page?.designListing;
+    const texts = page?.listing ?? page?.designListing ?? page?.landingListing;
     return {
       path,
       metaTitle: row?.meta_title ?? null,

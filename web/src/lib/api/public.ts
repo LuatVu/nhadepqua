@@ -142,6 +142,8 @@ export type DesignSummary = Schemas["DesignSummaryDto"];
 export type DesignDetail = Schemas["DesignDetailDto"];
 export type DesignerProfile = Schemas["DesignerProfileDto"];
 export type DesignSearchParams = NonNullable<operations["DesignsController_search"]["parameters"]["query"]>;
+export type DesignerCard = Schemas["DesignerCardDto"];
+export type DesignerSearchParams = NonNullable<operations["DesignsController_designerList"]["parameters"]["query"]>;
 export type ReportReason = Schemas["CodeLabelDto"];
 
 /** House types, styles and filter choices of design pages (UC-DESIGN-01). */
@@ -157,6 +159,14 @@ export async function searchDesigns(query: DesignSearchParams) {
   cacheLife("minutes");
   cacheTag("designs");
   return unwrap(await api.GET("/api/v1/designs", { params: { query } }));
+}
+
+/** Designers with approved designs (/nha-thiet-ke). */
+export async function searchDesigners(query: DesignerSearchParams) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("designs");
+  return unwrap(await api.GET("/api/v1/designers", { params: { query } }));
 }
 
 /** null when the design is not public (never approved, hidden, taken down). */
@@ -189,4 +199,63 @@ export async function getReportReasons(): Promise<ReportReason[]> {
   cacheLife("hours");
   cacheTag("catalog");
   return unwrap(await api.GET("/api/v1/reports/reasons")).data;
+}
+
+export type LandingPage = Schemas["LandingPageDto"];
+export type LandingCard = Schemas["LandingCardDto"];
+export type LandingProvince = Schemas["LandingProvinceDto"];
+export type LandingKind = operations["LandingPagesController_detail"]["parameters"]["path"]["kind"];
+export type LandingSearchParams = operations["LandingPagesController_search"]["parameters"]["query"];
+
+/** A project, agent or business page (UC-PROJECT-01); null when it is not shown. */
+export async function getLandingPage(kind: LandingKind, publicId: number): Promise<LandingPage | null> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("landings", `landing-${publicId}`);
+  try {
+    return unwrap(await api.GET("/api/v1/landing-pages/{kind}/{publicId}", { params: { path: { kind, publicId } } })).data;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+/** Posts on a landing page: attached to the project, or the owner's for agent and business pages. */
+export async function getLandingPosts(kind: LandingKind, publicId: number, page: number, pageSize: number) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("posts", "landings", `landing-${publicId}`);
+  return unwrap(
+    await api.GET("/api/v1/landing-pages/{kind}/{publicId}/posts", { params: { path: { kind, publicId }, query: { page, pageSize } } }),
+  );
+}
+
+export async function searchLandings(query: LandingSearchParams) {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("landings");
+  return unwrap(await api.GET("/api/v1/landing-pages", { params: { query } }));
+}
+
+/** Recently published projects with a cover (home page). */
+/** Provinces with live pages of a kind (province links on the listings). */
+export async function getLandingProvinces(kind: LandingKind): Promise<LandingProvince[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("landings");
+  return unwrap(await api.GET("/api/v1/landing-pages/provinces", { params: { query: { kind } } })).data;
+}
+
+export async function getFeaturedProjects(limit = 6): Promise<LandingCard[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("landings");
+  return unwrap(await api.GET("/api/v1/projects/featured", { params: { query: { limit } } })).data;
+}
+
+export async function getLandingReportReasons(): Promise<ReportReason[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("catalog");
+  return unwrap(await api.GET("/api/v1/reports/reasons", { params: { query: { targetType: "LANDING_PAGE" } } })).data;
 }

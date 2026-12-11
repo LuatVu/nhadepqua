@@ -7,12 +7,26 @@ import { DesignListingView, designListingSearch } from "@/features/designs/desig
 import { parseDesignParams } from "@/features/designs/design-listing-params";
 import { DesignView } from "@/features/designs/design-view";
 import { DesignerView } from "@/features/designs/designer-view";
+import {
+  DesignerListingView,
+  designerListingSearch,
+  parseDesignerListingParams,
+} from "@/features/designs/designer-listing-view";
 import { PostView } from "@/features/posts/post-view";
-import { getDesign, getDesigner, getPost, resolvePath, searchDesigns, searchPosts } from "@/lib/api/public";
+import {
+  LandingListingView,
+  landingListingPage,
+  landingListingSearch,
+} from "@/features/projects/landing-listing-view";
+import { LandingView } from "@/features/projects/landing-view";
+import { landingMetadata, loadLanding } from "@/features/projects/landing-route";
+import { getDesign, getDesigner, getPost, resolvePath, searchDesigners, searchDesigns, searchLandings, searchPosts } from "@/lib/api/public";
 
 /*
  * Every flat public URL at the root (T19): listing pages /mua-ban-..., design listings
- * /mau-..., and object pages /{slug}-pr{id} (post), -md{id} (design), -tk{id} (designer). proxy.ts has already answered 301/404/410; this renders the 200 cases.
+ * /mau-..., the designer listing /nha-thiet-ke, landing listings /du-an[-...], /moi-gioi[-...], /doanh-nghiep[-...], and object pages
+ * /{slug}-pr{id} (post), -md{id} (design), -tk{id} (designer), -da/-mg/-dn{id} (landing pages).
+ * proxy.ts has already answered 301/404/410; this renders the 200 cases.
  * params are awaited inside <Suspense> so the shell prerenders without the backend.
  */
 
@@ -37,6 +51,16 @@ async function load(slugPromise: Props["params"]) {
     const design = await getDesign(resolved.design.publicId);
     if (design) return { kind: "design" as const, path, design };
   }
+  if (resolved.kind === "landing-listing" && resolved.landingListing) {
+    return { kind: "landing-listing" as const, path, landingListing: resolved.landingListing };
+  }
+  if (resolved.kind === "landing" && resolved.landing?.view === "page") {
+    const landing = await loadLanding(resolved.landing);
+    if (landing) return { kind: "landing" as const, path, landing };
+  }
+  if (resolved.kind === "designer-listing" && resolved.designerListing) {
+    return { kind: "designer-listing" as const, path, designerListing: resolved.designerListing };
+  }
   if (resolved.kind === "designer" && resolved.designer) {
     const designer = await getDesigner(resolved.designer.publicId);
     if (designer) return { kind: "designer" as const, path, designer };
@@ -55,6 +79,36 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       alternates: { canonical: post.path },
       robots: post.status === "EXPIRED" ? { index: false, follow: true } : undefined,
       openGraph: { type: "article", url: post.path, title: post.title, images: cover ? [cover] : undefined },
+    };
+  }
+
+  if (page.kind === "landing") return landingMetadata(page.landing, page.landing.path);
+  if (page.kind === "landing-listing") {
+    const { landingListing, path } = page;
+    const pageNumber = landingListingPage(await searchParams);
+    const { meta } = await searchLandings(landingListingSearch(landingListing, pageNumber));
+    const title = pageNumber > 1 ? `${landingListing.title} - Trang ${pageNumber}` : landingListing.title;
+    return {
+      title,
+      description: landingListing.description,
+      alternates: { canonical: pageNumber > 1 ? `${path}?trang=${pageNumber}` : path },
+      robots: meta.total < landingListing.indexMin ? { index: false, follow: true } : undefined,
+      openGraph: { type: "website", url: path, title },
+    };
+  }
+
+  if (page.kind === "designer-listing") {
+    const { designerListing, path } = page;
+    const query = parseDesignerListingParams(await searchParams);
+    const { meta } = await searchDesigners(designerListingSearch(query));
+    const thin = meta.total < designerListing.indexMin;
+    const title = query.page > 1 ? `${designerListing.title} - Trang ${query.page}` : designerListing.title;
+    return {
+      title,
+      description: designerListing.description,
+      alternates: { canonical: query.hasFilters ? path : query.page > 1 ? `${path}?trang=${query.page}` : path },
+      robots: query.hasFilters || thin ? { index: false, follow: true } : undefined,
+      openGraph: { type: "website", url: path, title },
     };
   }
 
@@ -123,6 +177,13 @@ async function SlugContent({ params, searchParams }: Props) {
   const page = await load(params);
   if (page.kind === "post") return <PostView post={page.post} />;
   if (page.kind === "design") return <DesignView design={page.design} />;
+  if (page.kind === "landing") return <LandingView page={page.landing} mapKey={process.env.GOOGLE_MAPS_EMBED_KEY || null} />;
+  if (page.kind === "landing-listing") {
+    return <LandingListingView listing={page.landingListing} path={page.path} page={landingListingPage(await searchParams)} />;
+  }
+  if (page.kind === "designer-listing") {
+    return <DesignerListingView listing={page.designerListing} path={page.path} params={parseDesignerListingParams(await searchParams)} />;
+  }
   if (page.kind === "designer") return <DesignerView designer={page.designer} params={parseDesignParams(await searchParams)} />;
   if (page.kind === "design-listing") {
     return <DesignListingView listing={page.designListing} path={page.path} params={parseDesignParams(await searchParams)} />;

@@ -529,6 +529,28 @@
         ]
       }
     },
+    "/api/v1/seo/sitemap/landing-pages": {
+      "get": {
+        "operationId": "SeoController_sitemapLandings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SitemapEntriesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Trang danh sách dự án, môi giới, doanh nghiệp có trang, và mọi trang đang hiển thị",
+        "tags": [
+          "seo"
+        ]
+      }
+    },
     "/api/v1/seo/sitemap/posts": {
       "get": {
         "operationId": "SeoController_sitemapPosts",
@@ -758,6 +780,71 @@
           }
         ],
         "summary": "Tải bộ bản vẽ miễn phí (UC-DESIGN-11): link có hạn 15 phút cho từng file, bắt buộc đăng nhập",
+        "tags": [
+          "designs"
+        ]
+      }
+    },
+    "/api/v1/designers": {
+      "get": {
+        "operationId": "DesignsController_designerList",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "description": "designs (most designs, default) or newest (joined most recently)",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "designs",
+                "newest"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 60,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesignerListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Nhà thiết kế có mẫu nhà đang hiển thị (/nha-thiet-ke), tìm theo tên, xếp theo số mẫu hoặc mới tham gia",
         "tags": [
           "designs"
         ]
@@ -2166,6 +2253,972 @@
         ]
       }
     },
+    "/api/v1/landing-pages": {
+      "get": {
+        "operationId": "LandingPagesController_search",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROJECT",
+                "AGENT_PAGE",
+                "BUSINESS_PAGE"
+              ]
+            }
+          },
+          {
+            "name": "provinceCode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "propertyType",
+            "required": false,
+            "in": "query",
+            "description": "PROJECT: property type code",
+            "schema": {
+              "maxLength": 40,
+              "type": "string"
+            }
+          },
+          {
+            "name": "projectStatus",
+            "required": false,
+            "in": "query",
+            "description": "PROJECT",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "UPCOMING",
+                "SELLING",
+                "HANDED_OVER"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 48,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Trang đang hiển thị của một loại, lọc theo tỉnh, loại hình, tình trạng, tên; mới xuất bản trước (L6)",
+        "tags": [
+          "landing-pages"
+        ]
+      }
+    },
+    "/api/v1/landing-pages/provinces": {
+      "get": {
+        "operationId": "LandingPagesController_provinces",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROJECT",
+                "AGENT_PAGE",
+                "BUSINESS_PAGE"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingProvincesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tỉnh có trang đang hiển thị của một loại, kèm số trang (link theo tỉnh trên trang danh sách, L6)",
+        "tags": [
+          "landing-pages"
+        ]
+      }
+    },
+    "/api/v1/landing-pages/{kind}/{publicId}": {
+      "get": {
+        "operationId": "LandingPagesController_detail",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROJECT",
+                "AGENT_PAGE",
+                "BUSINESS_PAGE"
+              ]
+            }
+          },
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingPageResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Chi tiết trang (đang hiển thị hoặc đã hết hạn); nháp, bị gỡ, chủ bị khoá: 404",
+        "tags": [
+          "landing-pages"
+        ]
+      }
+    },
+    "/api/v1/landing-pages/{kind}/{publicId}/posts": {
+      "get": {
+        "operationId": "LandingPagesController_posts",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROJECT",
+                "AGENT_PAGE",
+                "BUSINESS_PAGE"
+              ]
+            }
+          },
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 48,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Tin trên trang: tin gắn vào dự án (trừ tin chủ dự án ẩn), hoặc tin của chủ trang môi giới/doanh nghiệp",
+        "tags": [
+          "landing-pages"
+        ]
+      }
+    },
+    "/api/v1/landing-pages/{kind}/{publicId}/views": {
+      "post": {
+        "operationId": "LandingPagesController_view",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROJECT",
+                "AGENT_PAGE",
+                "BUSINESS_PAGE"
+              ]
+            }
+          },
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Đếm một lượt xem trang đang hiển thị (web gọi sau khi trang tải xong)",
+        "tags": [
+          "landing-pages"
+        ]
+      }
+    },
+    "/api/v1/landing-pages/{kind}/{publicId}/leads": {
+      "post": {
+        "description": "Chỉ nhận khi trang đang hiển thị. Tối đa 5 lần/giờ mỗi IP; cùng SĐT trên cùng trang trong 24 giờ được gộp, quá 3 lần: 429. Khách mới: gửi email cho chủ trang.",
+        "operationId": "LandingPagesController_lead",
+        "parameters": [
+          {
+            "name": "kind",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PROJECT",
+                "AGENT_PAGE",
+                "BUSINESS_PAGE"
+              ]
+            }
+          },
+          {
+            "name": "publicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Khách đăng ký tư vấn (UC-PROJECT-04), không cần đăng nhập",
+        "tags": [
+          "landing-pages"
+        ]
+      }
+    },
+    "/api/v1/projects/options": {
+      "get": {
+        "operationId": "LandingPagesController_projectOptions",
+        "parameters": [
+          {
+            "name": "provinceCode",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "maxLength": 10,
+              "type": "string"
+            }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectOptionsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dự án đang hiển thị trong một tỉnh, cho ô \"Thuộc dự án\" của form đăng tin (UC-POST-10)",
+        "tags": [
+          "landing-pages"
+        ]
+      }
+    },
+    "/api/v1/projects/featured": {
+      "get": {
+        "operationId": "LandingPagesController_featured",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 12,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeaturedProjectsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Dự án mới xuất bản có ảnh bìa (khối \"Dự án nổi bật\" trang chủ)",
+        "tags": [
+          "landing-pages"
+        ]
+      }
+    },
+    "/api/v1/me/landing-pages": {
+      "get": {
+        "operationId": "MyLandingPagesController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLandingListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Landing page của tôi, kèm lượt xem và số khách đăng ký",
+        "tags": [
+          "me"
+        ]
+      },
+      "post": {
+        "operationId": "MyLandingPagesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LandingPageBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLandingDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tạo trang nháp; tối đa 1 trang môi giới và 1 trang doanh nghiệp mỗi tài khoản (409 LANDING_KIND_LIMIT)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/landing-pages/fees": {
+      "get": {
+        "operationId": "MyLandingPagesController_fees",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingFeesResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Phí xuất bản và gia hạn đang áp dụng cho từng loại trang (L10)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/landing-pages/{id}": {
+      "get": {
+        "operationId": "MyLandingPagesController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLandingDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Trang của tôi để sửa",
+        "tags": [
+          "me"
+        ]
+      },
+      "put": {
+        "operationId": "MyLandingPagesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LandingPageBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyLandingDetailResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lưu nội dung (nháp hoặc đang hiển thị), không mất phí; trang đang hiển thị đổi ngay",
+        "tags": [
+          "me"
+        ]
+      },
+      "delete": {
+        "operationId": "MyLandingPagesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xoá trang (xoá mềm, trang công khai trả 410, không hoàn phí)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/landing-pages/{id}/publish": {
+      "post": {
+        "operationId": "MyLandingPagesController_publish",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingActionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xuất bản trang nháp: trừ phí xuất bản của loại trang từ ví (khuyến mãi trước). Thiếu thông tin: 400 LANDING_INCOMPLETE; không đủ tiền: 402, trang vẫn là nháp. Gọi lại không trừ lần hai",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/landing-pages/{id}/renew": {
+      "post": {
+        "operationId": "MyLandingPagesController_renew",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Mã duy nhất cho mỗi thao tác của người dùng (UUID). Gửi lại cùng mã không bị trừ tiền lần hai.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandingActionResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Gia hạn trang đang hiển thị hoặc đã hết hạn: cộng số ngày của phí gia hạn, trừ từ ví",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/landing-pages/{id}/posts": {
+      "get": {
+        "operationId": "MyLandingPagesController_projectPosts",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 48,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MyProjectPostsResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Tin người khác gắn vào dự án của tôi, kèm trạng thái ẩn khỏi trang dự án",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/landing-pages/{id}/posts/{postPublicId}": {
+      "put": {
+        "operationId": "MyLandingPagesController_setPostHidden",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "postPublicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectPostVisibilityBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Ẩn hoặc hiện lại một tin trên trang dự án của tôi",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/leads": {
+      "get": {
+        "operationId": "MyLandingPagesController_leadList",
+        "parameters": [
+          {
+            "name": "landingPageId",
+            "required": false,
+            "in": "query",
+            "description": "One landing page of mine; omit for all",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NEW",
+                "CONTACTED",
+                "CLOSED"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 500,
+              "type": "number"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadListResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Khách đăng ký tư vấn trên các trang của tôi, mới gửi trước",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/leads/summary": {
+      "get": {
+        "operationId": "MyLandingPagesController_leadSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadSummaryResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Số khách mới (hiện trên menu tài khoản)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/leads/export": {
+      "get": {
+        "operationId": "MyLandingPagesController_exportCsv",
+        "parameters": [
+          {
+            "name": "landingPageId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Xuất CSV khách đăng ký (tối đa 10.000 dòng)",
+        "tags": [
+          "me"
+        ]
+      }
+    },
+    "/api/v1/me/leads/{id}": {
+      "patch": {
+        "operationId": "MyLandingPagesController_updateLead",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLeadBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Đổi trạng thái xử lý (mới, đã liên hệ, bỏ qua) hoặc ghi chú riêng",
+        "tags": [
+          "me"
+        ]
+      }
+    },
     "/api/v1/hero-slides": {
       "get": {
         "operationId": "HeroController_list",
@@ -3522,7 +4575,20 @@
     "/api/v1/reports/reasons": {
       "get": {
         "operationId": "ReportsController_reasons",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "targetType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DESIGN",
+                "LANDING_PAGE"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -3535,7 +4601,7 @@
             }
           }
         },
-        "summary": "Lý do báo cáo vi phạm mẫu nhà",
+        "summary": "Lý do báo cáo vi phạm của một loại đối tượng (mặc định: mẫu nhà)",
         "tags": [
           "reports"
         ]
@@ -3565,7 +4631,7 @@
             "bearer": []
           }
         ],
-        "summary": "Báo cáo vi phạm bản quyền / nội dung của mẫu nhà (UC-DESIGN-13). Cần đăng nhập",
+        "summary": "Báo cáo vi phạm mẫu nhà (UC-DESIGN-13) hoặc landing page. Cần đăng nhập",
         "tags": [
           "reports"
         ]
@@ -3585,6 +4651,19 @@
                 "OPEN",
                 "RESOLVED",
                 "DISMISSED"
+              ]
+            }
+          },
+          {
+            "name": "targetType",
+            "required": false,
+            "in": "query",
+            "description": "Omit for every target",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DESIGN",
+                "LANDING_PAGE"
               ]
             }
           },
@@ -3625,7 +4704,7 @@
             "bearer": []
           }
         ],
-        "summary": "Báo cáo vi phạm mẫu nhà, đang mở cũ trước",
+        "summary": "Báo cáo vi phạm mẫu nhà và landing page, đang mở cũ trước",
         "tags": [
           "reports",
           "admin"
@@ -3665,7 +4744,7 @@
             "bearer": []
           }
         ],
-        "summary": "Xử lý báo cáo: gỡ mẫu (từ chối kèm ghi chú, đóng mọi báo cáo của mẫu) hoặc bỏ qua",
+        "summary": "Xử lý báo cáo: gỡ (mẫu bị từ chối, landing page bị gỡ; đóng mọi báo cáo của đối tượng) hoặc bỏ qua",
         "tags": [
           "reports",
           "admin"
@@ -4380,8 +5459,12 @@
                 "POST_RENEW",
                 "POST_BUMP",
                 "POST_UPGRADE",
-                "LANDING_PUBLISH",
-                "LANDING_RENEW"
+                "PROJECT_PUBLISH",
+                "PROJECT_RENEW",
+                "AGENT_PAGE_PUBLISH",
+                "AGENT_PAGE_RENEW",
+                "BUSINESS_PAGE_PUBLISH",
+                "BUSINESS_PAGE_RENEW"
               ]
             }
           },
@@ -5820,6 +6903,58 @@
           "alt"
         ]
       },
+      "PostProjectRefDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string",
+            "description": "Project page, e.g. /song-hong-garden-da45"
+          }
+        },
+        "required": [
+          "title",
+          "path"
+        ]
+      },
+      "PostOwnerPageDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "AGENT_PAGE or BUSINESS_PAGE"
+          },
+          "kindLabel": {
+            "type": "string",
+            "description": "Môi giới / Doanh nghiệp"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "path": {
+            "type": "string",
+            "description": "Agent or business page, e.g. /nguyen-van-an-mg38"
+          }
+        },
+        "required": [
+          "kind",
+          "kindLabel",
+          "title",
+          "summary",
+          "avatarUrl",
+          "path"
+        ]
+      },
       "PostDetailDto": {
         "type": "object",
         "properties": {
@@ -5953,6 +7088,26 @@
               "$ref": "#/components/schemas/PostImageDto"
             }
           },
+          "project": {
+            "nullable": true,
+            "description": "The project the post belongs to, while that project page is live (UC-POST-10)",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostProjectRefDto"
+              }
+            ]
+          },
+          "ownerPage": {
+            "nullable": true,
+            "description": "The poster's live agent page, else their live business page",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostOwnerPageDto"
+              }
+            ]
+          },
           "expiresAt": {
             "type": "string",
             "nullable": true
@@ -5993,6 +7148,8 @@
           "contactName",
           "contactPhone",
           "images",
+          "project",
+          "ownerPage",
           "expiresAt",
           "updatedAt"
         ]
@@ -6157,17 +7314,136 @@
           "publicId"
         ]
       },
+      "ResolvedDesignerListingDto": {
+        "type": "object",
+        "properties": {
+          "h1": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "Page title: the custom one (UC-ADMIN-06) or the h1"
+          },
+          "description": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string",
+            "nullable": true,
+            "description": "Custom intro in limited Markdown, shown under the list on page 1"
+          },
+          "breadcrumbs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BreadcrumbDto"
+            }
+          },
+          "indexMin": {
+            "type": "number",
+            "description": "With fewer listed designers than this the page is noindex and left out of the sitemap"
+          }
+        },
+        "required": [
+          "h1",
+          "title",
+          "description",
+          "intro",
+          "breadcrumbs",
+          "indexMin"
+        ]
+      },
+      "ResolvedLandingListingDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "PROJECT, AGENT_PAGE or BUSINESS_PAGE"
+          },
+          "provinceCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "h1": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "Page title: the custom one (UC-ADMIN-06) or the h1"
+          },
+          "description": {
+            "type": "string"
+          },
+          "intro": {
+            "type": "string",
+            "nullable": true,
+            "description": "Custom intro in limited Markdown, shown under the list on page 1"
+          },
+          "breadcrumbs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BreadcrumbDto"
+            }
+          },
+          "indexMin": {
+            "type": "number",
+            "description": "Listing pages with fewer live pages than this are noindex and left out of the sitemap"
+          }
+        },
+        "required": [
+          "kind",
+          "provinceCode",
+          "h1",
+          "title",
+          "description",
+          "intro",
+          "breadcrumbs",
+          "indexMin"
+        ]
+      },
+      "ResolvedLandingDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "PROJECT, AGENT_PAGE or BUSINESS_PAGE"
+          },
+          "publicId": {
+            "type": "number"
+          },
+          "status": {
+            "type": "string",
+            "description": "PUBLISHED or EXPIRED (notice + noindex)"
+          },
+          "view": {
+            "type": "string",
+            "description": "page: the landing page; posts: its full post list /{slug}-da{id}/tin-dang",
+            "enum": [
+              "posts",
+              "page"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "publicId",
+          "status",
+          "view"
+        ]
+      },
       "ResolveResultDto": {
         "type": "object",
         "properties": {
           "kind": {
             "type": "string",
             "enum": [
+              "landing",
               "design",
               "designer",
               "listing",
               "post",
               "design-listing",
+              "designer-listing",
+              "landing-listing",
               "redirect",
               "gone",
               "not_found"
@@ -6198,6 +7474,30 @@
             "allOf": [
               {
                 "$ref": "#/components/schemas/ResolvedObjectDto"
+              }
+            ]
+          },
+          "designerListing": {
+            "description": "kind designer-listing (/nha-thiet-ke)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResolvedDesignerListingDto"
+              }
+            ]
+          },
+          "landingListing": {
+            "description": "kind landing-listing",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResolvedLandingListingDto"
+              }
+            ]
+          },
+          "landing": {
+            "description": "kind landing",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ResolvedLandingDto"
               }
             ]
           },
@@ -6753,6 +8053,78 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "DesignerCardDto": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "verified": {
+            "type": "boolean"
+          },
+          "provinceName": {
+            "type": "string",
+            "nullable": true,
+            "description": "First service province, if any"
+          },
+          "designCount": {
+            "type": "number"
+          },
+          "houseTypes": {
+            "description": "Up to two house types with the most designs",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "previewUrls": {
+            "description": "Cover images of up to three newest designs",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "publicId",
+          "path",
+          "displayName",
+          "avatarUrl",
+          "verified",
+          "provinceName",
+          "designCount",
+          "houseTypes",
+          "previewUrls"
+        ]
+      },
+      "DesignerListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DesignerCardDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
         ]
       },
       "DesignerProvinceDto": {
@@ -7738,6 +9110,7 @@
               "AVATAR",
               "PROFILE_COVER",
               "PROFILE_GALLERY",
+              "LANDING_IMAGE",
               "DESIGN_RENDER",
               "DESIGN_DRAWING",
               "PRODUCT_IMAGE",
@@ -8118,6 +9491,1444 @@
           "name",
           "category",
           "links"
+        ]
+      },
+      "ProjectFactsDto": {
+        "type": "object",
+        "properties": {
+          "investor": {
+            "type": "string",
+            "nullable": true
+          },
+          "propertyTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeLabelDto"
+            }
+          },
+          "scale": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceFrom": {
+            "type": "number",
+            "nullable": true,
+            "description": "VND"
+          },
+          "status": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeLabelDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "investor",
+          "propertyTypes",
+          "scale",
+          "priceFrom",
+          "status"
+        ]
+      },
+      "LandingCardDto": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "number"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "path": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "province": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlaceRefDto"
+              }
+            ]
+          },
+          "ward": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlaceRefDto"
+              }
+            ]
+          },
+          "project": {
+            "nullable": true,
+            "description": "PROJECT only",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectFactsDto"
+              }
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "publicId",
+          "kind",
+          "path",
+          "title",
+          "summary",
+          "coverUrl",
+          "avatarUrl",
+          "province",
+          "ward",
+          "project",
+          "publishedAt"
+        ]
+      },
+      "LandingListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingCardDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "LandingProvinceDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number",
+            "description": "Live pages of the kind in this province"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "slug",
+          "total"
+        ]
+      },
+      "LandingProvincesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "Only provinces with at least one live page, in catalog order",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingProvinceDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MapPointDto": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ]
+      },
+      "SectionImageDto": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "width": {
+            "type": "number",
+            "nullable": true
+          },
+          "height": {
+            "type": "number",
+            "nullable": true
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true
+          },
+          "uploadId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Owner views only: the upload to send back when saving"
+          }
+        },
+        "required": [
+          "url",
+          "width",
+          "height",
+          "caption",
+          "uploadId"
+        ]
+      },
+      "AmenityDto": {
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "icon",
+          "label"
+        ]
+      },
+      "LandingSectionDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "IMAGE",
+              "TEXT_IMAGE",
+              "GALLERY",
+              "AMENITIES",
+              "PRICE_TABLE",
+              "VIDEO",
+              "MAP"
+            ]
+          },
+          "background": {
+            "type": "string",
+            "enum": [
+              "BRAND",
+              "WHITE",
+              "SOFT"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "body": {
+            "type": "string",
+            "nullable": true
+          },
+          "image": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SectionImageDto"
+              }
+            ]
+          },
+          "imageRight": {
+            "type": "boolean"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SectionImageDto"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AmenityDto"
+            }
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "videoId": {
+            "type": "string",
+            "nullable": true,
+            "description": "YouTube video id (embed at youtube-nocookie.com/embed/{id})"
+          }
+        },
+        "required": [
+          "type",
+          "background",
+          "title",
+          "body",
+          "image",
+          "imageRight",
+          "images",
+          "items",
+          "columns",
+          "rows",
+          "videoId"
+        ]
+      },
+      "LandingPageDto": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "number"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "path": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "avatarUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "province": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlaceRefDto"
+              }
+            ]
+          },
+          "ward": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PlaceRefDto"
+              }
+            ]
+          },
+          "project": {
+            "nullable": true,
+            "description": "PROJECT only",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProjectFactsDto"
+              }
+            ]
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "description": "PUBLISHED, or EXPIRED (still shown with a notice, noindex, L8)"
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "zaloPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "point": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MapPointDto"
+              }
+            ]
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingSectionDto"
+            }
+          },
+          "postCount": {
+            "type": "number",
+            "description": "Visible posts shown on the page: attached to the project, or the owner's posts for agent/business pages"
+          },
+          "projects": {
+            "description": "BUSINESS_PAGE: the owner's live projects",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingCardDto"
+            }
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "publicId",
+          "kind",
+          "path",
+          "title",
+          "summary",
+          "coverUrl",
+          "avatarUrl",
+          "province",
+          "ward",
+          "project",
+          "publishedAt",
+          "status",
+          "address",
+          "contactPhone",
+          "zaloPhone",
+          "point",
+          "sections",
+          "postCount",
+          "projects",
+          "updatedAt"
+        ]
+      },
+      "LandingPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LandingPageDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreateLeadBody": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "phone": {
+            "type": "string"
+          },
+          "need": {
+            "type": "string",
+            "enum": [
+              "BUY",
+              "RENT",
+              "ADVICE"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "consent": {
+            "type": "boolean",
+            "description": "\"Chủ trang được liên hệ lại với tôi\" must be ticked"
+          },
+          "website": {
+            "type": "string",
+            "description": "Hidden field: people leave it empty, bots fill it in",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "fullName",
+          "phone",
+          "need",
+          "consent"
+        ]
+      },
+      "ProjectOptionDto": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string",
+            "description": "\"Hồng Hà, Hà Nội · Chủ đầu tư\""
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "publicId",
+          "title",
+          "place",
+          "coverUrl"
+        ]
+      },
+      "ProjectOptionsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProjectOptionDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "FeaturedProjectsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingCardDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "LandingStatusDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label"
+        ]
+      },
+      "MyLandingSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "publicId": {
+            "type": "number"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "path": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "description": "DRAFT, PUBLISHED, EXPIRED (time ran out) or REMOVED (taken down for a violation)",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LandingStatusDto"
+              }
+            ]
+          },
+          "coverUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "viewCount": {
+            "type": "number"
+          },
+          "leadCount": {
+            "type": "number"
+          },
+          "newLeadCount": {
+            "type": "number"
+          },
+          "removalNote": {
+            "type": "string",
+            "nullable": true,
+            "description": "Set when REMOVED"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "publicId",
+          "kind",
+          "path",
+          "title",
+          "status",
+          "coverUrl",
+          "viewCount",
+          "leadCount",
+          "newLeadCount",
+          "removalNote",
+          "publishedAt",
+          "expiresAt",
+          "updatedAt"
+        ]
+      },
+      "MyLandingListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyLandingSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "LandingFeeDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "publishAmount": {
+            "type": "number",
+            "nullable": true,
+            "description": "VND"
+          },
+          "publishDays": {
+            "type": "number",
+            "nullable": true
+          },
+          "renewAmount": {
+            "type": "number",
+            "nullable": true
+          },
+          "renewDays": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "kind",
+          "publishAmount",
+          "publishDays",
+          "renewAmount",
+          "renewDays"
+        ]
+      },
+      "LandingFeesResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingFeeDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "GalleryImageBody": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "uploadId"
+        ]
+      },
+      "AmenityBody": {
+        "type": "object",
+        "properties": {
+          "icon": {
+            "type": "string",
+            "enum": [
+              "POOL",
+              "PARK",
+              "SCHOOL",
+              "HOSPITAL",
+              "MALL",
+              "SECURITY",
+              "GYM",
+              "PARKING",
+              "PLAYGROUND",
+              "TRANSPORT",
+              "RESTAURANT",
+              "OTHER"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "icon",
+          "label"
+        ]
+      },
+      "LandingSectionBody": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "IMAGE",
+              "TEXT_IMAGE",
+              "GALLERY",
+              "AMENITIES",
+              "PRICE_TABLE",
+              "VIDEO",
+              "MAP"
+            ]
+          },
+          "background": {
+            "type": "string",
+            "enum": [
+              "WHITE",
+              "SOFT",
+              "BRAND"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "body": {
+            "type": "string",
+            "nullable": true,
+            "description": "TEXT, TEXT_IMAGE: limited Markdown (## heading, - list, **bold**, [text](/path or https://))",
+            "maxLength": 5000
+          },
+          "imageUploadId": {
+            "type": "string",
+            "nullable": true,
+            "description": "IMAGE, TEXT_IMAGE: a LANDING_IMAGE upload",
+            "format": "uuid"
+          },
+          "imageRight": {
+            "type": "boolean",
+            "description": "TEXT_IMAGE: image on the right (default) or left"
+          },
+          "caption": {
+            "type": "string",
+            "nullable": true,
+            "description": "IMAGE",
+            "maxLength": 200
+          },
+          "images": {
+            "description": "GALLERY: 2-12 images",
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GalleryImageBody"
+            }
+          },
+          "items": {
+            "description": "AMENITIES",
+            "maxItems": 24,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AmenityBody"
+            }
+          },
+          "columns": {
+            "description": "PRICE_TABLE: up to 6 columns",
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          "rows": {
+            "description": "PRICE_TABLE: up to 30 rows, as many cells as columns",
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 200
+              }
+            }
+          },
+          "videoUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "VIDEO: youtube.com or youtu.be link",
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "LandingPageBody": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "description": "Cannot change after the first publish",
+            "enum": [
+              "PROJECT",
+              "AGENT_PAGE",
+              "BUSINESS_PAGE"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string",
+            "description": "Project, agent or business name",
+            "minLength": 3,
+            "maxLength": 150
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true,
+            "description": "Up to 300 characters, used as meta description and on cards",
+            "maxLength": 300
+          },
+          "provinceCode": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 10
+          },
+          "wardCode": {
+            "type": "string",
+            "nullable": true,
+            "description": "Must belong to provinceCode",
+            "maxLength": 10
+          },
+          "address": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "zaloPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "description": "Map point (pin dragged in the editor); send both or neither"
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "mapLink": {
+            "type": "string",
+            "nullable": true,
+            "description": "A Google Maps link instead of the point: the server reads the point from it",
+            "maxLength": 2000
+          },
+          "coverUploadId": {
+            "type": "string",
+            "nullable": true,
+            "description": "LANDING_IMAGE upload; required to publish",
+            "format": "uuid"
+          },
+          "avatarUploadId": {
+            "type": "string",
+            "nullable": true,
+            "description": "Agent photo or business logo (LANDING_IMAGE)",
+            "format": "uuid"
+          },
+          "investor": {
+            "type": "string",
+            "nullable": true,
+            "description": "PROJECT only",
+            "maxLength": 150
+          },
+          "propertyTypes": {
+            "description": "PROJECT only: property type codes (GET /catalog)",
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            }
+          },
+          "scale": {
+            "type": "string",
+            "nullable": true,
+            "description": "PROJECT only, e.g. \"12 ha · 1.200 căn\"",
+            "maxLength": 100
+          },
+          "priceFrom": {
+            "type": "number",
+            "nullable": true,
+            "description": "PROJECT only, VND",
+            "minimum": 1,
+            "maximum": 1000000000000000
+          },
+          "projectStatus": {
+            "nullable": true,
+            "description": "PROJECT only",
+            "enum": [
+              "UPCOMING",
+              "SELLING",
+              "HANDED_OVER"
+            ],
+            "type": "string"
+          },
+          "sections": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingSectionBody"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "sections"
+        ]
+      },
+      "LandingImageRefDto": {
+        "type": "object",
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "nullable": true
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "uploadId",
+          "url"
+        ]
+      },
+      "MyLandingDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PROJECT",
+              "AGENT_PAGE",
+              "BUSINESS_PAGE"
+            ]
+          },
+          "kindEditable": {
+            "type": "boolean",
+            "description": "false once published: the kind is fixed"
+          },
+          "status": {
+            "$ref": "#/components/schemas/LandingStatusDto"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "provinceCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "wardCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "contactPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "zaloPhone": {
+            "type": "string",
+            "nullable": true
+          },
+          "point": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MapPointDto"
+              }
+            ]
+          },
+          "cover": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LandingImageRefDto"
+              }
+            ]
+          },
+          "avatar": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LandingImageRefDto"
+              }
+            ]
+          },
+          "investor": {
+            "type": "string",
+            "nullable": true
+          },
+          "propertyTypes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scale": {
+            "type": "string",
+            "nullable": true
+          },
+          "priceFrom": {
+            "type": "number",
+            "nullable": true
+          },
+          "projectStatus": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "UPCOMING",
+              "SELLING",
+              "HANDED_OVER"
+            ]
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LandingSectionDto"
+            }
+          },
+          "missingToPublish": {
+            "description": "Fields still missing to publish",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "removalNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "publicId",
+          "path",
+          "kind",
+          "kindEditable",
+          "status",
+          "title",
+          "summary",
+          "provinceCode",
+          "wardCode",
+          "address",
+          "contactPhone",
+          "zaloPhone",
+          "point",
+          "cover",
+          "avatar",
+          "investor",
+          "propertyTypes",
+          "scale",
+          "priceFrom",
+          "projectStatus",
+          "sections",
+          "missingToPublish",
+          "removalNote",
+          "publishedAt",
+          "expiresAt",
+          "updatedAt"
+        ]
+      },
+      "MyLandingDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MyLandingDetailDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PaymentInfoDto": {
+        "type": "object",
+        "properties": {
+          "paidBy": {
+            "type": "string",
+            "description": "QUOTA: one post of a package; WALLET: the fee from the wallet (0 = free action)",
+            "enum": [
+              "WALLET",
+              "QUOTA"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "description": "VND taken from the wallet"
+          },
+          "promo": {
+            "type": "number",
+            "description": "of which from the promotional balance"
+          },
+          "main": {
+            "type": "number",
+            "description": "of which from the main balance"
+          },
+          "replayed": {
+            "type": "boolean",
+            "description": "true: this Idempotency-Key was already paid, nothing was taken again"
+          }
+        },
+        "required": [
+          "paidBy",
+          "amount",
+          "promo",
+          "main",
+          "replayed"
+        ]
+      },
+      "LandingActionResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MyLandingDetailDto"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/PaymentInfoDto"
+          }
+        },
+        "required": [
+          "data",
+          "payment"
+        ]
+      },
+      "MyProjectPostDto": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "number"
+          },
+          "path": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "hidden": {
+            "type": "boolean",
+            "description": "true: hidden from this project's page by its owner"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "publicId",
+          "path",
+          "title",
+          "ownerName",
+          "hidden",
+          "publishedAt"
+        ]
+      },
+      "MyProjectPostsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyProjectPostDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ProjectPostVisibilityBody": {
+        "type": "object",
+        "properties": {
+          "hidden": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "hidden"
+        ]
+      },
+      "LeadPageRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "path"
+        ]
+      },
+      "LeadDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "need": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CodeLabelDto"
+              }
+            ]
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/CodeLabelDto"
+          },
+          "ownerNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "submitCount": {
+            "type": "number",
+            "description": "Times this person sent the form within 24 hours (merged)"
+          },
+          "landingPage": {
+            "$ref": "#/components/schemas/LeadPageRefDto"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "lastSubmittedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "phone",
+          "need",
+          "message",
+          "status",
+          "ownerNote",
+          "submitCount",
+          "landingPage",
+          "createdAt",
+          "lastSubmittedAt"
+        ]
+      },
+      "LeadListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeadDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/PageMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "LeadSummaryDto": {
+        "type": "object",
+        "properties": {
+          "newCount": {
+            "type": "number",
+            "description": "NEW leads on all my pages (account menu badge)"
+          }
+        },
+        "required": [
+          "newCount"
+        ]
+      },
+      "LeadSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LeadSummaryDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "UpdateLeadBody": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "NEW",
+              "CONTACTED",
+              "CLOSED"
+            ]
+          },
+          "ownerNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        }
+      },
+      "LeadResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LeadDto"
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "HeroSlideDto": {
@@ -8741,6 +11552,12 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "projectPublicId": {
+            "type": "number",
+            "nullable": true,
+            "description": "Public id of a live project in the same province (UC-POST-10); null = none",
+            "minimum": 1
           }
         },
         "required": [
@@ -8780,6 +11597,26 @@
           "url",
           "width",
           "height"
+        ]
+      },
+      "MyPostProjectDto": {
+        "type": "object",
+        "properties": {
+          "publicId": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "live": {
+            "type": "boolean",
+            "description": "false: the project page is no longer live, the link is not shown on the post"
+          }
+        },
+        "required": [
+          "publicId",
+          "title",
+          "live"
         ]
       },
       "MyPostDetailDto": {
@@ -8873,6 +11710,15 @@
               "$ref": "#/components/schemas/MyPostImageDto"
             }
           },
+          "project": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MyPostProjectDto"
+              }
+            ]
+          },
           "publishedAt": {
             "type": "string",
             "nullable": true
@@ -8918,6 +11764,7 @@
           "contactPhone",
           "vipLevel",
           "images",
+          "project",
           "publishedAt",
           "expiresAt",
           "bumpedAt",
@@ -8950,42 +11797,6 @@
             ]
           }
         }
-      },
-      "PaymentInfoDto": {
-        "type": "object",
-        "properties": {
-          "paidBy": {
-            "type": "string",
-            "description": "QUOTA: one post of a package; WALLET: the fee from the wallet (0 = free action)",
-            "enum": [
-              "WALLET",
-              "QUOTA"
-            ]
-          },
-          "amount": {
-            "type": "number",
-            "description": "VND taken from the wallet"
-          },
-          "promo": {
-            "type": "number",
-            "description": "of which from the promotional balance"
-          },
-          "main": {
-            "type": "number",
-            "description": "of which from the main balance"
-          },
-          "replayed": {
-            "type": "boolean",
-            "description": "true: this Idempotency-Key was already paid, nothing was taken again"
-          }
-        },
-        "required": [
-          "paidBy",
-          "amount",
-          "promo",
-          "main",
-          "replayed"
-        ]
       },
       "PostActionResponseDto": {
         "type": "object",
@@ -9603,9 +12414,10 @@
         "properties": {
           "targetType": {
             "type": "string",
-            "description": "Only designs for now (UC-DESIGN-13)",
+            "description": "DESIGN (UC-DESIGN-13) or LANDING_PAGE (project, agent, business page)",
             "enum": [
-              "DESIGN"
+              "DESIGN",
+              "LANDING_PAGE"
             ]
           },
           "targetPublicId": {
@@ -9614,10 +12426,12 @@
           },
           "reason": {
             "type": "string",
+            "description": "One of GET /reports/reasons?targetType=",
             "enum": [
               "COPYRIGHT",
               "INAPPROPRIATE",
               "WRONG_INFO",
+              "SCAM",
               "OTHER"
             ]
           },
@@ -9653,7 +12467,7 @@
           },
           "status": {
             "type": "string",
-            "description": "Current status of the design (APPROVED, REJECTED...)"
+            "description": "Current status: design APPROVED, REJECTED...; landing page PUBLISHED, EXPIRED, REMOVED..."
           }
         },
         "required": [
@@ -9741,7 +12555,7 @@
         "properties": {
           "action": {
             "type": "string",
-            "description": "TAKE_DOWN rejects the design with the note as the reason; DISMISS closes the report",
+            "description": "TAKE_DOWN: a design is rejected with the note as the reason; a landing page is removed\n(the owner sees the note, nothing is refunded, L11). DISMISS closes the report.",
             "enum": [
               "TAKE_DOWN",
               "DISMISS"
@@ -10566,8 +13380,12 @@
               "POST_RENEW",
               "POST_BUMP",
               "POST_UPGRADE",
-              "LANDING_PUBLISH",
-              "LANDING_RENEW"
+              "PROJECT_PUBLISH",
+              "PROJECT_RENEW",
+              "AGENT_PAGE_PUBLISH",
+              "AGENT_PAGE_RENEW",
+              "BUSINESS_PAGE_PUBLISH",
+              "BUSINESS_PAGE_RENEW"
             ]
           },
           "vipLevel": {
@@ -10591,8 +13409,12 @@
               "POST_RENEW",
               "POST_BUMP",
               "POST_UPGRADE",
-              "LANDING_PUBLISH",
-              "LANDING_RENEW"
+              "PROJECT_PUBLISH",
+              "PROJECT_RENEW",
+              "AGENT_PAGE_PUBLISH",
+              "AGENT_PAGE_RENEW",
+              "BUSINESS_PAGE_PUBLISH",
+              "BUSINESS_PAGE_RENEW"
             ]
           },
           "pricePercent": {

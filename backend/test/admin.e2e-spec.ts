@@ -175,6 +175,19 @@ describe('Admin (e2e)', () => {
       .send({ reason: 'Nghỉ việc' })
       .expect(200);
     await http.get('/api/v1/admin/designs').set(as(person.accessToken)).expect(403);
+    // Revoking a role the user no longer has changes nothing and writes no audit row.
+    const revokes = async () =>
+      (await db.query(`SELECT count(*)::int AS n FROM admin_audit_logs WHERE action = 'ROLE_REVOKE' AND target_id = $1`, [person.user.id]))[0].n;
+    expect(await revokes()).toBe(1);
+    await http
+      .post(`/api/v1/admin/users/${person.user.id}/roles/MODERATOR/revoke`)
+      .set(as(admin))
+      .send({ reason: 'Gỡ lại' })
+      .expect(200);
+    expect(await revokes()).toBe(1);
+    await expect(
+      db.transaction((em) => changeRole(em, { actorId: adminId, userId: person.user.id, role: 'MODERATOR', revoke: true, reason: 'Gỡ lại' })),
+    ).resolves.toBe(false);
 
     const self = await http.post(`/api/v1/admin/users/${adminId}/roles/ADMIN/revoke`).set(as(admin)).send({ reason: 'Thử' }).expect(409);
     expect(self.body.error.code).toBe('CANNOT_REVOKE_SELF');
@@ -313,6 +326,11 @@ describe('Admin (e2e)', () => {
     cleanup.push(() => http.put('/api/v1/admin/hero-slides/order').set(as(admin)).send({ ids }));
     await http.put('/api/v1/admin/hero-slides/order').set(as(admin)).send({ ids: [id] }).expect(409);
     await http.delete(`/api/v1/admin/hero-slides/${id}`).set(as(admin)).expect(204);
+    const [deleted] = await db.query(`SELECT before_data FROM admin_audit_logs WHERE action = 'HERO_DELETE' AND target_id = $1`, [id]);
+    expect(deleted.before_data).toEqual({ image: 'https://images.e2e.test/hero.jpg', alt: 'Phòng khách sáng', credit: null });
+    await http.delete(`/api/v1/admin/hero-slides/${id}`).set(as(admin)).expect(404);
+    const audits = await db.query(`SELECT count(*)::int AS n FROM admin_audit_logs WHERE action = 'HERO_DELETE' AND target_id = $1`, [id]);
+    expect(audits[0].n).toBe(1);
   });
 
   it('saves SEO texts of listing pages and redirects', async () => {
@@ -345,5 +363,11 @@ describe('Admin (e2e)', () => {
     const loop = await http.put('/api/v1/admin/seo/redirects').set(as(admin)).send({ fromPath: from, toPath: `${from}-b`, statusCode: 301 }).expect(409);
     expect(loop.body.error.code).toBe('REDIRECT_LOOP');
     await http.delete('/api/v1/admin/seo/redirects').query({ fromPath: from }).set(as(admin)).expect(204);
+    const [deleted] = await db.query(`SELECT before_data FROM admin_audit_logs WHERE action = 'SEO_REDIRECT_DELETE' AND target_id = $1`, [from]);
+    expect(deleted.before_data).toEqual({ toPath: path, statusCode: 301 });
+    const missing = await http.delete('/api/v1/admin/seo/redirects').query({ fromPath: from }).set(as(admin)).expect(404);
+    expect(missing.body.error.code).toBe('REDIRECT_NOT_FOUND');
+    const audits = await db.query(`SELECT count(*)::int AS n FROM admin_audit_logs WHERE action = 'SEO_REDIRECT_DELETE' AND target_id = $1`, [from]);
+    expect(audits[0].n).toBe(1);
   });
 });

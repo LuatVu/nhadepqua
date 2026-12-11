@@ -8,13 +8,26 @@ import { MediaUrlService } from '../../common/media-url.service.js';
 import { slugify } from '../../common/slug.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import { UploadsService } from '../uploads/uploads.service.js';
-import { designerPath } from './design.entities.js';
+import { designCoverKeySql, designerPath } from './design.entities.js';
 import type {
   AddProfilePhotoBody,
+  DesignerCardDto,
+  DesignerListResponseDto,
   DesignerProfileDto,
+  DesignerSearchQuery,
   ProfilePhotoDto,
   UpdateDesignerProfileBody,
 } from './dto/designer.dto.js';
+
+/** Designers per page of /nha-thiet-ke. */
+export const DESIGNER_PAGE_SIZE = 24;
+const PREVIEWS_PER_DESIGNER = 3;
+const HOUSE_TYPES_PER_DESIGNER = 2;
+
+/** SQL: a designer shown in public lists: DESIGNER role, active owner, at least one approved design. */
+const LISTED = `pp.kind = 'DESIGNER' AND ${ownerActive('pp.user_id')}
+  AND EXISTS (SELECT 1 FROM user_roles r WHERE r.user_id = pp.user_id AND r.role = 'DESIGNER')
+  AND EXISTS (SELECT 1 FROM designs d WHERE d.designer_user_id = pp.user_id AND d.status = 'APPROVED' AND d.deleted_at IS NULL)`;
 
 /** Team and office photos on one profile. */
 export const MAX_PROFILE_PHOTOS = 20;
@@ -81,6 +94,80 @@ export class DesignersService {
       [publicId],
     );
     return row ? { slug: row.slug, publicId } : null;
+  }
+
+  /** Designers with approved designs (/nha-thiet-ke), by design count or newest first. */
+  async search(query: DesignerSearchQuery): Promise<DesignerListResponseDto> {
+    const page = query.page ?? 1;
+    const pageSize = query.pageSize ?? DESIGNER_PAGE_SIZE;
+    const params: unknown[] = [];
+    let where = LISTED;
+    if (query.q) {
+      params.push(query.q);
+      where += ` AND f_search_text(pp.display_name) LIKE '%' || f_search_text($${params.length}) || '%'`;
+    }
+    const order = query.sort === 'newest' ? 'pp.created_at DESC, pp.public_id' : 'design_count DESC, pp.public_id';
+    params.push(pageSize, (page - 1) * pageSize);
+    const rows: (ProfileRow & { design_count: number; total: number })[] = await this.db.query(
+      `SELECT pp.*, coalesce(pp.avatar_key, u.avatar_key) AS avatar_key, count(*) OVER ()::int AS total,
+         (SELECT count(*)::int FROM designs d WHERE d.designer_user_id = pp.user_id AND d.status = 'APPROVED' AND d.deleted_at IS NULL) AS design_count
+       FROM professional_profiles pp JOIN users u ON u.id = pp.user_id
+       WHERE ${where} ORDER BY ${order} LIMIT $${params.length - 1} OFFSET $${params.length}`,
+      params,
+    );
+    const ids = rows.map((row) => row.user_id);
+    const [snapshot, previews, types] = await Promise.all([
+      this.catalog.get(),
+      ids.length ? this.previews(ids) : [],
+      ids.length
+        ? (this.db.query(
+            `SELECT designer_user_id, house_type, count(*)::int AS total FROM designs
+             WHERE designer_user_id = ANY($1) AND status = 'APPROVED' AND deleted_at IS NULL
+             GROUP BY designer_user_id, house_type ORDER BY designer_user_id, total DESC, house_type`,
+            [ids],
+          ) as Promise<{ designer_user_id: string; house_type: string }[]>)
+        : [],
+    ]);
+    const typeLabel = new Map(snapshot.designHouseTypes.map((t) => [t.code, t.label]));
+    const data: DesignerCardDto[] = rows.map((row) => {
+      const publicId = Number(row.public_id);
+      const provinceCode = row.service_province_codes[0];
+      return {
+        publicId,
+        path: designerPath({ slug: row.slug, publicId }),
+        displayName: row.display_name,
+        avatarUrl: this.media.url(row.avatar_key),
+        verified: row.verification_status === 'VERIFIED',
+        provinceName: (provinceCode && snapshot.provinceByCode.get(provinceCode)?.name) || null,
+        designCount: row.design_count,
+        houseTypes: types
+          .filter((t) => t.designer_user_id === row.user_id)
+          .slice(0, HOUSE_TYPES_PER_DESIGNER)
+          .map((t) => typeLabel.get(t.house_type) ?? t.house_type),
+        previewUrls: previews.filter((p) => p.designer_user_id === row.user_id).flatMap((p) => this.media.url(p.display_key) ?? []),
+      };
+    });
+    const total = rows.length ? rows[0].total : page > 1 ? await this.count() : 0;
+    return { data, meta: { page, pageSize, total } };
+  }
+
+  /** Designers shown on /nha-thiet-ke (index threshold, sitemap). */
+  async count(): Promise<number> {
+    const [row]: { total: number }[] = await this.db.query(`SELECT count(*)::int AS total FROM professional_profiles pp WHERE ${LISTED}`);
+    return row.total;
+  }
+
+  /** Cover renders of each designer's newest approved designs. */
+  private previews(userIds: string[]): Promise<{ designer_user_id: string; display_key: string }[]> {
+    return this.db.query(
+      `SELECT designer_user_id, display_key FROM (
+         SELECT d.designer_user_id, ${designCoverKeySql('d')} AS display_key,
+           row_number() OVER (PARTITION BY d.designer_user_id ORDER BY d.created_at DESC, d.id) AS n
+         FROM designs d
+         WHERE d.designer_user_id = ANY($1) AND d.status = 'APPROVED' AND d.deleted_at IS NULL) x
+       WHERE n <= ${PREVIEWS_PER_DESIGNER} AND display_key IS NOT NULL ORDER BY designer_user_id, n`,
+      [userIds],
+    );
   }
 
   /** Designers with at least one approved design, for the sitemap. */
@@ -168,13 +255,14 @@ export class DesignersService {
   }
 
   async removePhoto(userId: string, photoId: string): Promise<void> {
-    const rows: { storage_key: string }[] = await this.db.query(
+    // DELETE ... RETURNING answers [rows, rowCount] in TypeORM
+    const [[row]]: [{ storage_key: string }[], number] = await this.db.query(
       'DELETE FROM profile_media WHERE id = $1 AND user_id = $2 RETURNING storage_key',
       [photoId, userId],
     );
-    if (rows.length === 0) throw new AppException('PHOTO_NOT_FOUND', 'Không tìm thấy ảnh.', HttpStatus.NOT_FOUND);
+    if (!row) throw new AppException('PHOTO_NOT_FOUND', 'Không tìm thấy ảnh.', HttpStatus.NOT_FOUND);
     // The file is cleaned up with other orphaned uploads.
-    await this.db.query(`UPDATE uploads SET status = 'ORPHANED' WHERE storage_key = $1 AND user_id = $2`, [rows[0].storage_key, userId]);
+    await this.db.query(`UPDATE uploads SET status = 'ORPHANED' WHERE storage_key = $1 AND user_id = $2`, [row.storage_key, userId]);
   }
 
   private async requireOwn(userId: string): Promise<ProfileRow> {

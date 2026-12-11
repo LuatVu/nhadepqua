@@ -3,7 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
 import { ownerActive } from '../../common/owner-active.js';
 import { CatalogService } from '../catalog/catalog.service.js';
-import type { PostDetailDto, PostListResponseDto, PostSummaryDto } from './dto/post.dto.js';
+import { KIND_LISTING_LABELS, landingPath, type LandingKind } from '../projects/landing-rules.js';
+import { landingLive } from '../projects/landing-visibility.js';
+import type { PostDetailDto, PostListResponseDto, PostOwnerPageDto, PostProjectRefDto, PostSummaryDto } from './dto/post.dto.js';
 import type { PostSearchQuery, PostSort } from './dto/post-search.dto.js';
 import { PostEntity, PostImageEntity } from './post.entities.js';
 import { PostsMapper } from './posts.mapper.js';
@@ -71,6 +73,27 @@ export class PostsService {
     return rows.map((row) => this.mapper.summary(row, snapshot));
   }
 
+  /**
+   * Visible posts shown on a landing page (UC-POST-10, UC-PROFILE-03): those attached to a
+   * project and not hidden by its owner, or every post of an agent/business page owner.
+   */
+  async forLanding(
+    filter: { projectId: string } | { userId: string },
+    page: number,
+    pageSize: number,
+  ): Promise<PostListResponseDto> {
+    const qb = this.visible();
+    if ('projectId' in filter) {
+      qb.andWhere('p.project_id = :projectId AND p.hidden_from_project = false', { projectId: filter.projectId });
+    } else {
+      qb.andWhere('p.user_id = :userId', { userId: filter.userId });
+    }
+    this.applySort(qb, 'default');
+    const [rows, total] = await qb.skip((page - 1) * pageSize).take(pageSize).getManyAndCount();
+    const snapshot = await this.catalog.get();
+    return { data: rows.map((row) => this.mapper.summary(row, snapshot)), meta: { page, pageSize, total } };
+  }
+
   /** A post its owner deleted (soft delete, BR-07). */
   async isDeleted(publicId: number): Promise<boolean> {
     return this.posts
@@ -83,11 +106,43 @@ export class PostsService {
   async findPublic(publicId: number): Promise<PostDetailDto | null> {
     const post = await this.findPublicEntity(publicId);
     if (!post) return null;
-    const [images, snapshot] = await Promise.all([
+    const [images, snapshot, project, ownerPage] = await Promise.all([
       this.images.find({ where: { postId: post.id }, order: { position: 'ASC' } }),
       this.catalog.get(),
+      this.projectRef(post.projectId),
+      this.ownerPage(post.userId),
     ]);
-    return this.mapper.detail(post, images, snapshot);
+    return this.mapper.detail(post, images, snapshot, project, ownerPage);
+  }
+
+  /** The poster's live agent page, else their live business page (one of each per user). */
+  private async ownerPage(userId: string): Promise<PostOwnerPageDto | null> {
+    const [row]: { title: string; slug: string; public_id: string; kind: LandingKind; summary: string | null; avatar_key: string | null }[] =
+      await this.posts.query(
+        `SELECT l.title, l.slug, l.public_id, l.kind, l.summary, l.avatar_key FROM landing_pages l
+         WHERE l.owner_user_id = $1 AND l.kind IN ('AGENT_PAGE', 'BUSINESS_PAGE') AND ${landingLive('l')}
+         ORDER BY (l.kind = 'AGENT_PAGE') DESC LIMIT 1`,
+        [userId],
+      );
+    if (!row) return null;
+    return {
+      kind: row.kind,
+      kindLabel: KIND_LISTING_LABELS[row.kind],
+      title: row.title,
+      summary: row.summary,
+      avatarUrl: this.mapper.mediaUrl(row.avatar_key),
+      path: landingPath({ kind: row.kind, slug: row.slug, publicId: Number(row.public_id) }),
+    };
+  }
+
+  /** Name and link of the post's project while that page is live; null otherwise. */
+  private async projectRef(projectId: string | null): Promise<PostProjectRefDto | null> {
+    if (!projectId) return null;
+    const [row]: { title: string; slug: string; public_id: string; kind: LandingKind }[] = await this.posts.query(
+      `SELECT l.title, l.slug, l.public_id, l.kind FROM landing_pages l WHERE l.id = $1 AND ${landingLive('l')}`,
+      [projectId],
+    );
+    return row ? { title: row.title, path: landingPath({ kind: row.kind, slug: row.slug, publicId: Number(row.public_id) }) } : null;
   }
 
   async findPublicEntity(publicId: number): Promise<PostEntity | null> {

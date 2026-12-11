@@ -15,7 +15,7 @@ import {
   DesignListResponseDto,
   DesignSearchQuery,
 } from './dto/design.dto.js';
-import { DesignerProfileResponseDto } from './dto/designer.dto.js';
+import { DesignerListResponseDto, DesignerProfileResponseDto, DesignerSearchQuery } from './dto/designer.dto.js';
 
 const publicIdPipe = new ParseIntPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND });
 
@@ -52,6 +52,13 @@ export class DesignsController {
   })
   async downloads(@CurrentUser() user: UserEntity, @Param('publicId', publicIdPipe) publicId: number): Promise<DesignDownloadsResponseDto> {
     return { data: await this.designs.downloads(user.id, publicId) };
+  }
+
+  @Public()
+  @Get('designers')
+  @ApiOperation({ summary: 'Nhà thiết kế có mẫu nhà đang hiển thị (/nha-thiet-ke), tìm theo tên, xếp theo số mẫu hoặc mới tham gia' })
+  designerList(@Query() query: DesignerSearchQuery): Promise<DesignerListResponseDto> {
+    return this.designers.search(query);
   }
 
   @Public()

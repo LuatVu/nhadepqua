@@ -45,11 +45,12 @@ export async function changeRole(em: EntityManager, change: RoleChange): Promise
         throw new AppException('LAST_ADMIN', 'Không thể gỡ quyền của quản trị viên cuối cùng.', HttpStatus.CONFLICT);
       }
     }
-    const removed: unknown[] = await em.query('DELETE FROM user_roles WHERE user_id = $1 AND role = $2 RETURNING role', [
-      userId,
-      role,
-    ]);
-    if (removed.length === 0) return false;
+    // DELETE ... RETURNING answers [rows, rowCount] in TypeORM
+    const [, removed]: [unknown[], number] = await em.query(
+      'DELETE FROM user_roles WHERE user_id = $1 AND role = $2 RETURNING role',
+      [userId, role],
+    );
+    if (removed === 0) return false;
   } else {
     if (user.status !== 'ACTIVE') {
       throw new AppException('USER_NOT_ACTIVE', 'Chỉ gán quyền cho tài khoản đang hoạt động.', HttpStatus.CONFLICT);

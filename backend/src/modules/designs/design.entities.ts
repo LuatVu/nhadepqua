@@ -81,6 +81,13 @@ export function designPath(design: Pick<DesignEntity, 'slug' | 'publicId'>): str
   return `/${design.slug}-md${design.publicId}`;
 }
 
+/** SQL: display key of the cover render of design alias `d` (chosen cover, else the first ready render), or NULL. */
+export function designCoverKeySql(d: string): string {
+  return `(SELECT m.display_key FROM design_media m
+    WHERE m.design_id = ${d}.id AND m.kind = 'RENDER' AND m.processing_status = 'READY'
+    ORDER BY (m.id = ${d}.cover_media_id) DESC, m.position, m.created_at LIMIT 1)`;
+}
+
 export function designerPath(profile: { slug: string; publicId: number }): string {
   return `/${profile.slug}-tk${profile.publicId}`;
 }

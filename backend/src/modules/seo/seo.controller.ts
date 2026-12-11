@@ -42,6 +42,12 @@ export class SeoController {
     return { data: await this.seo.sitemapDesigns() };
   }
 
+  @Get('sitemap/landing-pages')
+  @ApiOperation({ summary: 'Trang danh sách dự án, môi giới, doanh nghiệp có trang, và mọi trang đang hiển thị' })
+  async sitemapLandings(): Promise<SitemapEntriesResponseDto> {
+    return { data: await this.seo.sitemapLandings() };
+  }
+
   @Get('sitemap/posts')
   @ApiOperation({ summary: 'Một chunk (45.000 URL) tin đang hiển thị' })
   async sitemapPosts(@Query() query: SitemapPostsQuery): Promise<SitemapEntriesResponseDto> {

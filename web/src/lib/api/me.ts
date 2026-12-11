@@ -197,3 +197,33 @@ export async function getSeoPages(token: string, q: string | undefined, page: nu
 export async function getSeoRedirects(token: string, q: string | undefined, page: number) {
   return unwrap(await api.GET("/api/v1/admin/seo/redirects", { headers: auth(token), params: { query: { q, page } } }));
 }
+
+export type MyLanding = Schemas["MyLandingSummaryDto"];
+export type MyLandingDetail = Schemas["MyLandingDetailDto"];
+export type LandingFee = Schemas["LandingFeeDto"];
+export type Lead = Schemas["LeadDto"];
+export type LeadsParams = NonNullable<operations["MyLandingPagesController_leadList"]["parameters"]["query"]>;
+export type MyProjectPostsParams = NonNullable<operations["MyLandingPagesController_projectPosts"]["parameters"]["query"]>;
+
+export async function getMyLandings(token: string): Promise<MyLanding[]> {
+  return unwrap(await api.GET("/api/v1/me/landing-pages", { headers: auth(token) })).data;
+}
+
+/** null when the page is not the user's (or does not exist). */
+export async function getMyLanding(token: string, id: string): Promise<MyLandingDetail | null> {
+  const result = await orNull(api.GET("/api/v1/me/landing-pages/{id}", { headers: auth(token), params: { path: { id } } }));
+  return result?.data ?? null;
+}
+
+export async function getLandingFees(token: string): Promise<LandingFee[]> {
+  return unwrap(await api.GET("/api/v1/me/landing-pages/fees", { headers: auth(token) })).data;
+}
+
+export async function getMyProjectPosts(token: string, id: string, query: MyProjectPostsParams) {
+  const result = await orNull(api.GET("/api/v1/me/landing-pages/{id}/posts", { headers: auth(token), params: { path: { id }, query } }));
+  return result ?? null;
+}
+
+export async function getLeads(token: string, query: LeadsParams) {
+  return unwrap(await api.GET("/api/v1/me/leads", { headers: auth(token), params: { query } }));
+}

@@ -106,10 +106,10 @@
 
 | Mã | Use case | Nền tảng | Nguồn | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
-| UC-PROJECT-01 | Tìm kiếm, xem dự án | W, A | Kế thừa | MVP | Dàn ý |
+| UC-PROJECT-01 | Tìm kiếm, xem dự án | W, A | Kế thừa | MVP | Đã làm (web, đợt 5) |
 | UC-PROJECT-02 | Thiết kế landing page dự án bằng trình thiết kế. **Chỉ trên web desktop** (Q7). App chỉ xem landing page, không có trình thiết kế | W (desktop) | Kế thừa | MVP | Đã chốt (Q7) |
 | UC-PROJECT-03 | Xuất bản / gia hạn / xoá landing page (trừ số dư ví, Q3). Phí gia hạn = trọng số × phí xuất bản (mặc định 100%, quản trị viên chỉnh). Trên app: xuất bản, gia hạn, xoá được; chỉnh sửa nội dung chỉ trên web (Q22) | W, A | Kế thừa | MVP | Đã chốt (Q22) |
-| UC-PROJECT-04 | Thu thập khách quan tâm (form đăng ký tư vấn tích hợp sẵn thay cho Google Form) | W, A | Mới | P2 | Dàn ý |
+| UC-PROJECT-04 | Thu thập khách quan tâm (form đăng ký tư vấn tích hợp sẵn thay cho Google Form) | W, A | Mới | MVP (L4) | Đã làm (web, đợt 5) |
 
 ### 2.7 WALLET: Ví & thanh toán
 
@@ -313,6 +313,8 @@ Dùng khi chuyển một use case từ `Dàn ý` sang `Đang bàn` / `Đã chố
 | Ngày | Quyết định | Liên quan |
 |---|---|---|
 | 2026-11-25 | Tạo dàn ý v0.1 | — |
+| 2026-12-11 | Điều hướng: menu và footer có Dự án, Môi giới, Doanh nghiệp, Nhà thiết kế; trang danh sách `/nha-thiet-ke`; chi tiết tin dẫn tới trang môi giới hoặc doanh nghiệp của người đăng. Quyết định kỹ thuật T71 | `../decisions.md` |
+| 2026-12-11 | Đợt 5 đã làm trên web: landing page dự án, môi giới, doanh nghiệp (UC-PROJECT-01..04, phần landing page của UC-PROFILE-03), tin gắn dự án (UC-POST-10), form đăng ký tư vấn kèm email báo chủ trang. Chốt L1–L12, bản đồ Google Maps Embed. Quyết định kỹ thuật T65–T70 | `PROJECT_USE_CASES.md`, `../decisions.md` |
 | 2026-12-08 | Đợt 6 (quản trị): viết chi tiết UC-ADMIN-01, 02, 05, 06, 07, 08, 09 kèm câu hỏi mở A1–A13; đợt 5 làm sau. UC-ADMIN-03, 04 chưa nằm trong đợt này | `ADMIN_USE_CASES.md` |
 | 2026-12-09 | Đợt 6 đã làm: chấp nhận đề xuất A1–A13 (A5: giá mới áp dụng từ kỳ gia hạn kế tiếp). Quyết định kỹ thuật T57–T63 | `ADMIN_USE_CASES.md`, `decisions.md` |
 | 2026-12-08 | Làm đợt 4 trên web (MVP): UC-DESIGN-01, 02, 05, 06, 07, 09, 11, 13 và UC-AFF-01, 02, 04 kèm quản trị tối thiểu (duyệt mẫu, sản phẩm nội thất, báo cáo). Hồ sơ nhà thiết kế thêm liên hệ và ảnh đội ngũ (UC-DESIGN-07). Quyết định kỹ thuật T50–T56 | `../decisions.md` |

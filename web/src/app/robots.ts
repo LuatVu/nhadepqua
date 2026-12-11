@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/dang-nhap", "/tai-khoan", "/dang-tin", "/quan-ly-tin", "/tin-da-luu", "/vi-tien", "/goi-dang-tin", "/thiet-ke", "/admin", "/go/", "/khong-tim-thay", "/da-go", "/*?*utm_"],
+      disallow: ["/api/", "/dang-nhap", "/tai-khoan", "/dang-tin", "/quan-ly-tin", "/tin-da-luu", "/vi-tien", "/goi-dang-tin", "/thiet-ke", "/landing-page", "/khach-dang-ky", "/admin", "/go/", "/khong-tim-thay", "/da-go", "/*?*utm_"],
     },
     sitemap: `${siteUrl()}/sitemap.xml`,
   };

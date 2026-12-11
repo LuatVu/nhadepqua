@@ -6,6 +6,7 @@ import type { Env } from '../config/env.validation.js';
 import { BillingJobs } from './billing-jobs.service.js';
 import { DesignMediaJobs } from './design-media-jobs.service.js';
 import { JobRunner } from './job-runner.service.js';
+import { NotificationJobs } from './notification-jobs.service.js';
 
 const QUEUE = 'scheduled-jobs';
 const MINUTE = 60_000;
@@ -16,12 +17,18 @@ export interface ScheduledJob {
 }
 
 /** Every scheduled job and how often it runs. */
-export function scheduledJobs(billing: BillingJobs, designMedia: DesignMediaJobs): Record<string, ScheduledJob> {
+export function scheduledJobs(
+  billing: BillingJobs,
+  designMedia: DesignMediaJobs,
+  notifications: NotificationJobs,
+): Record<string, ScheduledJob> {
   return {
     'payments.expire-topups': { every: 5 * MINUTE, run: () => billing.expireTopups() },
     'packages.renew-subscriptions': { every: 10 * MINUTE, run: () => billing.renewSubscriptions() },
     'wallet.expire-promo': { every: 60 * MINUTE, run: () => billing.expirePromo() },
     'designs.process-media': { every: MINUTE / 2, run: () => designMedia.processPending() },
+    'mail.send': { every: MINUTE, run: () => notifications.sendMail() },
+    'leads.purge': { every: 24 * 60 * MINUTE, run: () => notifications.purgeLeads() },
   };
 }
 
@@ -43,8 +50,9 @@ export class SchedulerService implements OnApplicationBootstrap, OnApplicationSh
     private readonly runner: JobRunner,
     billing: BillingJobs,
     designMedia: DesignMediaJobs,
+    notifications: NotificationJobs,
   ) {
-    this.jobs = scheduledJobs(billing, designMedia);
+    this.jobs = scheduledJobs(billing, designMedia, notifications);
   }
 
   async onApplicationBootstrap(): Promise<void> {

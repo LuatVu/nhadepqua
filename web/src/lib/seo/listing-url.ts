@@ -23,3 +23,15 @@ export function listingPath(opts: {
 /** Query parameters that only filter or sort: pages using them are noindex (seo.md). */
 export const FILTER_PARAMS = ["q", "gia-tu", "gia-den", "dien-tich-tu", "dien-tich-den", "phong-ngu", "sap-xep"] as const;
 export const PAGE_PARAM = "trang";
+
+/** Landing page listings (L6): /du-an, /moi-gioi, /doanh-nghiep, each with -{province}. */
+export const LANDING_LISTING = {
+  PROJECT: { root: "du-an", label: "Dự án" },
+  AGENT_PAGE: { root: "moi-gioi", label: "Môi giới" },
+  BUSINESS_PAGE: { root: "doanh-nghiep", label: "Doanh nghiệp" },
+} as const;
+
+export function landingListingPath(kind: keyof typeof LANDING_LISTING, provinceSlug?: string | null): string {
+  const root = LANDING_LISTING[kind].root;
+  return provinceSlug ? `/${root}-${provinceSlug}` : `/${root}`;
+}

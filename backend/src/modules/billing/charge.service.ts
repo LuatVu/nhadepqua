@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
 import { PackagesService } from '../packages/packages.service.js';
-import { FeesService } from './fees.service.js';
+import { FeesService, type LandingFeeAction } from './fees.service.js';
 import { LedgerService, type Reference } from './ledger.service.js';
 
 export type PostAction = 'POST_PUBLISH' | 'POST_RENEW' | 'POST_BUMP' | 'POST_UPGRADE';
@@ -45,12 +45,8 @@ export class ChargeService {
     const fee = await this.fees.fee(action, vipLevel, em);
     const quotaReplay = await this.packages.findSpent(em, key);
     if (quotaReplay) return { paidBy: 'QUOTA', amount: 0, promo: 0, main: 0, durationDays: fee.durationDays, replayed: true };
-    const walletReplay = await this.ledger.findByKey(em, key);
-    if (walletReplay.length) {
-      const paid = -walletReplay.reduce((total, entry) => total + entry.amount, 0);
-      const promo = -walletReplay.filter((e) => e.balanceType === 'PROMO').reduce((t, e) => t + e.amount, 0);
-      return { paidBy: 'WALLET', amount: paid, promo, main: paid - promo, durationDays: fee.durationDays, replayed: true };
-    }
+    const walletReplay = await this.walletReplay(em, key, fee.durationDays);
+    if (walletReplay) return walletReplay;
 
     this.ledger.assertCanSpend(wallet);
     if (QUOTA_ACTIONS.has(action)) {
@@ -64,17 +60,44 @@ export class ChargeService {
       );
       if (used) return { paidBy: 'QUOTA', amount: 0, promo: 0, main: 0, durationDays: fee.durationDays, replayed: false };
     }
-    if (fee.amount === 0) {
-      return { paidBy: 'WALLET', amount: 0, promo: 0, main: 0, durationDays: fee.durationDays, replayed: false };
-    }
-    const debit = await this.ledger.debit(em, userId, { amount: fee.amount, key, reason: action, reference });
-    return {
-      paidBy: 'WALLET',
-      amount: fee.amount,
-      promo: debit.promo,
-      main: debit.main,
-      durationDays: fee.durationDays,
-      replayed: false,
-    };
+    return this.debitFee(em, userId, { action, amount: fee.amount, durationDays: fee.durationDays, key, reference });
+  }
+
+  /**
+   * Pays a landing page fee (publish or renew, one pair per page kind) from the wallet,
+   * promotional balance first, inside the caller's transaction. Package posts never pay
+   * for landing pages. Not enough: 402 INSUFFICIENT_BALANCE.
+   */
+  async chargeLanding(
+    em: EntityManager,
+    userId: string,
+    params: { action: LandingFeeAction; key: string; reference: Reference },
+  ): Promise<ChargeResult> {
+    const { action, key, reference } = params;
+    const wallet = await this.ledger.lockWallet(em, userId);
+    const fee = await this.fees.fee(action, null, em);
+    const replay = await this.walletReplay(em, key, fee.durationDays);
+    if (replay) return replay;
+    this.ledger.assertCanSpend(wallet);
+    return this.debitFee(em, userId, { action, amount: fee.amount, durationDays: fee.durationDays, key, reference });
+  }
+
+  private async walletReplay(em: EntityManager, key: string, durationDays: number | null): Promise<ChargeResult | null> {
+    const entries = await this.ledger.findByKey(em, key);
+    if (!entries.length) return null;
+    const paid = -entries.reduce((total, entry) => total + entry.amount, 0);
+    const promo = -entries.filter((e) => e.balanceType === 'PROMO').reduce((t, e) => t + e.amount, 0);
+    return { paidBy: 'WALLET', amount: paid, promo, main: paid - promo, durationDays, replayed: true };
+  }
+
+  private async debitFee(
+    em: EntityManager,
+    userId: string,
+    params: { action: PostAction | LandingFeeAction; amount: number; durationDays: number | null; key: string; reference: Reference },
+  ): Promise<ChargeResult> {
+    const { action, amount, durationDays, key, reference } = params;
+    if (amount === 0) return { paidBy: 'WALLET', amount: 0, promo: 0, main: 0, durationDays, replayed: false };
+    const debit = await this.ledger.debit(em, userId, { amount, key, reason: action, reference });
+    return { paidBy: 'WALLET', amount, promo: debit.promo, main: debit.main, durationDays, replayed: false };
   }
 }

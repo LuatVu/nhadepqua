@@ -9,20 +9,39 @@ export type FeeAction =
   | 'POST_RENEW'
   | 'POST_BUMP'
   | 'POST_UPGRADE'
-  | 'LANDING_PUBLISH'
-  | 'LANDING_RENEW';
+  | 'PROJECT_PUBLISH'
+  | 'PROJECT_RENEW'
+  | 'AGENT_PAGE_PUBLISH'
+  | 'AGENT_PAGE_RENEW'
+  | 'BUSINESS_PAGE_PUBLISH'
+  | 'BUSINESS_PAGE_RENEW';
 
 export const FEE_ACTION_LABELS: Record<FeeAction, string> = {
   POST_PUBLISH: 'Đăng tin',
   POST_RENEW: 'Gia hạn tin',
   POST_BUMP: 'Đẩy tin',
   POST_UPGRADE: 'Nâng cấp VIP',
-  LANDING_PUBLISH: 'Xuất bản landing page',
-  LANDING_RENEW: 'Gia hạn landing page',
+  PROJECT_PUBLISH: 'Xuất bản trang dự án',
+  PROJECT_RENEW: 'Gia hạn trang dự án',
+  AGENT_PAGE_PUBLISH: 'Xuất bản trang môi giới',
+  AGENT_PAGE_RENEW: 'Gia hạn trang môi giới',
+  BUSINESS_PAGE_PUBLISH: 'Xuất bản trang doanh nghiệp',
+  BUSINESS_PAGE_RENEW: 'Gia hạn trang doanh nghiệp',
 };
 
+/** Landing page fees: one publish/renew pair per page kind (L10). */
+export const LANDING_FEE_ACTIONS = [
+  'PROJECT_PUBLISH',
+  'PROJECT_RENEW',
+  'AGENT_PAGE_PUBLISH',
+  'AGENT_PAGE_RENEW',
+  'BUSINESS_PAGE_PUBLISH',
+  'BUSINESS_PAGE_RENEW',
+] as const;
+export type LandingFeeAction = (typeof LANDING_FEE_ACTIONS)[number];
+
 /** Fees that set how long the item shows (days). */
-export const FEES_WITH_DURATION: readonly FeeAction[] = ['POST_PUBLISH', 'POST_RENEW', 'LANDING_PUBLISH', 'LANDING_RENEW'];
+export const FEES_WITH_DURATION: readonly FeeAction[] = ['POST_PUBLISH', 'POST_RENEW', ...LANDING_FEE_ACTIONS];
 
 export const POST_FEE_ACTIONS = ['POST_PUBLISH', 'POST_RENEW', 'POST_BUMP', 'POST_UPGRADE'] as const;
 

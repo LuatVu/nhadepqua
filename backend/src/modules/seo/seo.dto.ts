@@ -47,6 +47,43 @@ export class ResolvedDesignListingDto {
   indexMinDesigns: number;
 }
 
+export class ResolvedLandingListingDto {
+  /** PROJECT, AGENT_PAGE or BUSINESS_PAGE */
+  kind: string;
+  provinceCode: string | null;
+  h1: string;
+  /** Page title: the custom one (UC-ADMIN-06) or the h1 */
+  title: string;
+  description: string;
+  /** Custom intro in limited Markdown, shown under the list on page 1 */
+  intro: string | null;
+  breadcrumbs: BreadcrumbDto[];
+  /** Listing pages with fewer live pages than this are noindex and left out of the sitemap */
+  indexMin: number;
+}
+
+export class ResolvedDesignerListingDto {
+  h1: string;
+  /** Page title: the custom one (UC-ADMIN-06) or the h1 */
+  title: string;
+  description: string;
+  /** Custom intro in limited Markdown, shown under the list on page 1 */
+  intro: string | null;
+  breadcrumbs: BreadcrumbDto[];
+  /** With fewer listed designers than this the page is noindex and left out of the sitemap */
+  indexMin: number;
+}
+
+export class ResolvedLandingDto {
+  /** PROJECT, AGENT_PAGE or BUSINESS_PAGE */
+  kind: string;
+  publicId: number;
+  /** PUBLISHED or EXPIRED (notice + noindex) */
+  status: string;
+  /** page: the landing page; posts: its full post list /{slug}-da{id}/tin-dang */
+  view: 'page' | 'posts';
+}
+
 export class ResolvedObjectDto {
   publicId: number;
 }
@@ -62,7 +99,18 @@ export class ResolvedPostDto {
  * listing/post = 200, redirect = 301/308 to location, gone = 410, not_found = 404.
  */
 export class ResolveResultDto {
-  kind: 'listing' | 'post' | 'design-listing' | 'design' | 'designer' | 'redirect' | 'gone' | 'not_found';
+  kind:
+    | 'listing'
+    | 'post'
+    | 'design-listing'
+    | 'design'
+    | 'designer'
+    | 'designer-listing'
+    | 'landing-listing'
+    | 'landing'
+    | 'redirect'
+    | 'gone'
+    | 'not_found';
   canonicalPath?: string;
   listing?: ResolvedListingDto;
   post?: ResolvedPostDto;
@@ -71,6 +119,12 @@ export class ResolveResultDto {
   design?: ResolvedObjectDto;
   /** kind designer */
   designer?: ResolvedObjectDto;
+  /** kind designer-listing (/nha-thiet-ke) */
+  designerListing?: ResolvedDesignerListingDto;
+  /** kind landing-listing */
+  landingListing?: ResolvedLandingListingDto;
+  /** kind landing */
+  landing?: ResolvedLandingDto;
   location?: string;
   statusCode?: number;
 }

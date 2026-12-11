@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Báo cáo vi phạm" };
 
 const TABS: { slug: string; label: string; status: NonNullable<AdminReportsParams["status"]> }[] = [
   { slug: "", label: "Đang mở", status: "OPEN" },
-  { slug: "da-go", label: "Đã gỡ mẫu", status: "RESOLVED" },
+  { slug: "da-go", label: "Đã gỡ", status: "RESOLVED" },
   { slug: "bo-qua", label: "Đã bỏ qua", status: "DISMISSED" },
 ];
 const PAGE_SIZE = 20;
@@ -68,17 +68,19 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/bao-cao">, "sear
             <div className="flex flex-col gap-1">
               <p className="text-sm text-text-muted">
                 {formatDateTime(report.createdAt)} · {report.reporterName ?? "Người dùng"}
-                {report.openReportsOnTarget > 1 ? ` · ${report.openReportsOnTarget} báo cáo đang mở trên mẫu này` : ""}
+                {report.openReportsOnTarget > 1 ? ` · ${report.openReportsOnTarget} báo cáo đang mở trên nội dung này` : ""}
               </p>
               <p className="font-medium">
-                {report.target.status === "APPROVED" ? (
+                {["APPROVED", "PUBLISHED", "EXPIRED"].includes(report.target.status) ? (
                   <Link href={report.target.path} target="_blank" className="text-action-hover hover:underline">
                     {report.target.title}
                   </Link>
                 ) : (
                   report.target.title
                 )}{" "}
-                <span className="text-sm font-normal text-text-muted">(MD{report.target.publicId})</span>
+                <span className="text-sm font-normal text-text-muted">
+                  ({report.target.type === "LANDING_PAGE" ? `Landing page ${report.target.publicId}` : `MD${report.target.publicId}`})
+                </span>
               </p>
               <p>
                 <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-caption font-bold text-danger">{report.reason.label}</span>
@@ -90,7 +92,7 @@ async function Reports({ searchParams }: Pick<PageProps<"/admin/bao-cao">, "sear
                 </p>
               ) : null}
             </div>
-            {report.status === "OPEN" ? <ResolveReport reportId={report.id} /> : null}
+            {report.status === "OPEN" ? <ResolveReport reportId={report.id} takeDownLabel={report.target.type === "LANDING_PAGE" ? "Gỡ trang" : "Gỡ mẫu"} /> : null}
           </li>
         ))}
       </ul>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FeaturedPosts } from "@/features/home/featured-posts";
+import { FeaturedProjects } from "@/features/home/featured-projects";
 import { Hero } from "@/features/home/hero";
 import { ProvinceLinks } from "@/features/home/province-links";
 import { JsonLd, siteUrl } from "@/lib/seo/json-ld";
@@ -43,6 +44,9 @@ export default function HomePage() {
       <Hero />
       <Suspense fallback={<SectionSkeleton />}>
         <FeaturedPosts />
+      </Suspense>
+      <Suspense fallback={null}>
+        <FeaturedProjects />
       </Suspense>
       <Suspense fallback={<SectionSkeleton />}>
         <ProvinceLinks />

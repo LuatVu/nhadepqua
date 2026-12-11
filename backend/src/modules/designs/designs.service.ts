@@ -12,6 +12,7 @@ import {
   DesignEntity,
   DesignHotspotEntity,
   DesignMediaEntity,
+  designCoverKeySql,
   designPath,
   designerPath,
 } from './design.entities.js';
@@ -305,11 +306,8 @@ export class DesignsService {
 
   private async covers(designs: DesignEntity[]): Promise<Map<string, string | null>> {
     if (designs.length === 0) return new Map();
-    const rows: { design_id: string; display_key: string }[] = await this.db.query(
-      `SELECT DISTINCT ON (m.design_id) m.design_id, m.display_key FROM design_media m
-       JOIN designs d ON d.id = m.design_id
-       WHERE m.design_id = ANY($1) AND m.kind = 'RENDER' AND m.processing_status = 'READY'
-       ORDER BY m.design_id, (m.id = d.cover_media_id) DESC, m.position, m.created_at`,
+    const rows: { design_id: string; display_key: string | null }[] = await this.db.query(
+      `SELECT d.id AS design_id, ${designCoverKeySql('d')} AS display_key FROM designs d WHERE d.id = ANY($1)`,
       [designs.map((d) => d.id)],
     );
     return new Map(rows.map((row) => [row.design_id, this.media.url(row.display_key)]));

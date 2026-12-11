@@ -51,6 +51,10 @@ export class PostEntity {
   @Column('timestamptz', { name: 'expires_at', nullable: true }) expiresAt: Date | null;
   @Column('timestamptz', { name: 'bumped_at', nullable: true }) bumpedAt: Date | null;
   @Column('text', { name: 'cover_image_key', nullable: true }) coverImageKey: string | null;
+  /** Project the post belongs to (UC-POST-10) */
+  @Column('uuid', { name: 'project_id', nullable: true }) projectId: string | null;
+  /** Hidden from the project page by the project owner */
+  @Column({ type: 'boolean', name: 'hidden_from_project', insert: false }) hiddenFromProject: boolean;
   @Column({ type: 'timestamptz', name: 'created_at', insert: false, update: false }) createdAt: Date;
   @Column({ type: 'timestamptz', name: 'updated_at', insert: false, update: false }) updatedAt: Date;
   @Column('timestamptz', { name: 'deleted_at', nullable: true }) deletedAt: Date | null;

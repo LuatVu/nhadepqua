@@ -9,6 +9,7 @@ import { TRANSACTION_TYPES } from '../catalog/catalog.labels.js';
 import { CatalogService, type CatalogSnapshot } from '../catalog/catalog.service.js';
 import { ChargeService, type ChargeResult } from '../billing/charge.service.js';
 import { PostEntity, PostImageEntity, postPath } from '../posts/post.entities.js';
+import { LandingPagesService } from '../projects/landing-pages.service.js';
 import { UploadEntity } from '../uploads/upload.entity.js';
 import { UploadsService } from '../uploads/uploads.service.js';
 import type {
@@ -69,6 +70,7 @@ export class MyPostsService {
     private readonly uploads: UploadsService,
     private readonly charges: ChargeService,
     private readonly media: MediaUrlService,
+    private readonly landingPages: LandingPagesService,
   ) {}
 
   async list(userId: string, query: MyPostsQuery): Promise<MyPostListResponseDto> {
@@ -123,12 +125,14 @@ export class MyPostsService {
     const snapshot = await this.catalog.get();
     this.validatePlace(body, snapshot);
     const images = await this.uploads.requireUsable(userId, body.imageUploadIds ?? [], 'POST_IMAGE');
+    const projectId = await this.projectId(body, null);
     return this.db.transaction(async (em) => {
       const id = uuidv7();
       await em.insert(PostEntity, {
         id,
         userId,
         ...this.content(body, snapshot),
+        projectId,
         vipLevel: 'NORMAL',
         status: 'DRAFT',
         publishedAt: null,
@@ -150,13 +154,15 @@ export class MyPostsService {
     const snapshot = await this.catalog.get();
     this.validatePlace(body, snapshot);
     return this.db.transaction(async (em) => {
-      await this.lockOwn(em, userId, id);
+      const post = await this.lockOwn(em, userId, id);
+      const projectId = await this.projectId(body, post.projectId);
       const current = await em.findBy(PostImageEntity, { postId: id });
       const currentKeys = new Set(current.map((image) => image.storageKey));
       const images = await this.uploads.requireUsable(userId, body.imageUploadIds ?? [], 'POST_IMAGE', currentKeys);
       await em.update(PostEntity, { id }, {
         ...this.content(body, snapshot),
         coverImageKey: images[0]?.storageKey ?? null,
+        projectId,
       });
       await em.query('UPDATE posts SET updated_at = now() WHERE id = $1', [id]);
       await this.replaceImages(em, id, images, currentKeys);
@@ -341,6 +347,23 @@ export class MyPostsService {
     return post;
   }
 
+  /**
+   * UC-POST-10: the project a post belongs to. Keeping the current one is always allowed;
+   * a new one must be a live project page in the post's province. Omitted = keep.
+   */
+  private async projectId(body: PostBody, currentId: string | null): Promise<string | null> {
+    if (body.projectPublicId === undefined) return currentId;
+    if (body.projectPublicId === null) return null;
+    if (currentId && (await this.landingPages.projectForPost(currentId))?.publicId === body.projectPublicId) return currentId;
+    const project = await this.landingPages.liveProject(body.projectPublicId);
+    if (!project || project.provinceCode !== body.provinceCode) {
+      throw new AppException('VALIDATION_ERROR', 'Dữ liệu không hợp lệ.', HttpStatus.BAD_REQUEST, {
+        fields: [{ field: 'projectPublicId', message: 'Dự án không còn hiển thị hoặc không cùng tỉnh/thành với tin.' }],
+      });
+    }
+    return project.id;
+  }
+
   private validatePlace(body: PostBody, snapshot: CatalogSnapshot): void {
     const fields: { field: string; message: string }[] = [];
     if (!snapshot.propertyTypes.some((t) => t.code === body.propertyType)) {
@@ -449,6 +472,7 @@ export class MyPostsService {
       : [];
     const uploadByKey = new Map(uploads.map((u) => [u.storageKey, u.id]));
     const status = effectiveStatus(post);
+    const project = post.projectId ? await this.landingPages.projectForPost(post.projectId) : null;
     return {
       id: post.id,
       publicId: post.publicId,
@@ -480,6 +504,7 @@ export class MyPostsService {
         width: image.width,
         height: image.height,
       })),
+      project,
       publishedAt: post.publishedAt?.toISOString() ?? null,
       expiresAt: post.expiresAt?.toISOString() ?? null,
       bumpedAt: post.bumpedAt?.toISOString() ?? null,

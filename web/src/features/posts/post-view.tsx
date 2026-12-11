@@ -1,5 +1,6 @@
-import { CircleAlert, MapPin, Phone } from "lucide-react";
+import { Building2, ChevronRight, CircleAlert, MapPin, Phone } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { FavoriteButton } from "@/features/favorites/favorite-button";
 import { VipBadge } from "@/components/vip-badge";
@@ -119,6 +120,17 @@ export async function PostView({ post }: { post: PostDetail }) {
             <MapPin size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
             {[post.address, post.ward.name, post.province.name].filter(Boolean).join(", ")}
           </p>
+          {post.project ? (
+            <p className="mt-1 flex items-start gap-1 text-text-secondary">
+              <Building2 size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
+              <span>
+                Thuộc dự án{" "}
+                <Link href={post.project.path} className="font-medium text-action-hover hover:underline">
+                  {post.project.title}
+                </Link>
+              </span>
+            </p>
+          ) : null}
 
           <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 border-y border-border py-4 tabular-nums">
             <div>
@@ -173,9 +185,45 @@ export async function PostView({ post }: { post: PostDetail }) {
                 <FavoriteButton publicId={post.publicId} variant="inline" />
               </div>
             ) : null}
+            {post.ownerPage ? <OwnerPageLink page={post.ownerPage} /> : null}
           </div>
         </aside>
       </div>
     </main>
+  );
+}
+
+/** The poster's agent or business page, when live (the backend picks which). */
+function OwnerPageLink({ page }: { page: NonNullable<PostDetail["ownerPage"]> }) {
+  return (
+    <div className="mt-4 border-t border-border pt-4">
+      <div className="flex items-center gap-3">
+        <span
+          className={`relative flex size-12 shrink-0 items-center justify-center overflow-hidden bg-action-soft font-bold text-action-hover ${
+            page.kind === "BUSINESS_PAGE" ? "rounded-sm" : "rounded-full"
+          }`}
+        >
+          {page.avatarUrl ? (
+            <Image src={page.avatarUrl} alt="" fill sizes="48px" className="object-cover" />
+          ) : (
+            page.title.charAt(0).toUpperCase()
+          )}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate font-bold">{page.title}</p>
+          <span className="mt-0.5 inline-block rounded-full bg-action-soft px-2 py-0.5 text-caption font-bold text-action-hover">
+            {page.kindLabel}
+          </span>
+        </div>
+      </div>
+      {page.summary ? <p className="mt-2 line-clamp-2 text-sm text-text-secondary">{page.summary}</p> : null}
+      <Link
+        href={page.path}
+        className="mt-2 flex min-h-11 items-center justify-between font-medium text-action-hover hover:underline"
+      >
+        Xem trang {page.kindLabel.toLowerCase()}
+        <ChevronRight size={18} aria-hidden="true" />
+      </Link>
+    </div>
   );
 }

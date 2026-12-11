@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, CircleUserRound, DraftingCompass, Heart, LayoutList, LogOut, Package, ShieldCheck, Wallet } from "lucide-react";
+import { ChevronDown, CircleUserRound, DraftingCompass, Heart, LayoutList, LayoutTemplate, LogOut, Package, ShieldCheck, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -11,6 +11,8 @@ import { useSignedInUser } from "./use-signed-in-user";
 
 const ITEMS = [
   { href: "/quan-ly-tin", label: "Quản lý tin", icon: LayoutList },
+  { href: "/landing-page", label: "Landing page của tôi", icon: LayoutTemplate },
+  { href: "/khach-dang-ky", label: "Khách đăng ký", icon: Users },
   { href: "/vi-tien", label: "Ví tiền", icon: Wallet },
   { href: "/goi-dang-tin", label: "Gói đăng tin", icon: Package },
   { href: "/tin-da-luu", label: "Đã lưu", icon: Heart },
@@ -29,14 +31,16 @@ export function UserMenu() {
   const router = useRouter();
   const menu = useRef<HTMLDetailsElement>(null);
   // Roles load when the menu first opens, so cached public pages make no extra request.
-  const [roles, setRoles] = useState<{ user: string; roles: string[] } | null>(null);
+  const [roles, setRoles] = useState<{ user: string; roles: string[]; newLeads: number } | null>(null);
   const loadRoles = () => {
     if (!name || roles?.user === name) return;
-    void bff
-      .GET("/api/v1/me")
-      .then((result) => setRoles({ user: name, roles: result.data?.data.roles ?? [] }))
+    void Promise.all([bff.GET("/api/v1/me"), bff.GET("/api/v1/me/leads/summary")])
+      .then(([me, leads]) =>
+        setRoles({ user: name, roles: me.data?.data.roles ?? [], newLeads: leads.data?.data.newCount ?? 0 }),
+      )
       .catch(() => undefined);
   };
+  const newLeads = roles?.user === name ? roles.newLeads : 0;
   const items = [
     ...ITEMS,
     ...ROLE_ITEMS.filter(
@@ -70,7 +74,7 @@ export function UserMenu() {
     <details ref={menu} className="group relative" onToggle={loadRoles}>
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-sm px-3 font-medium hover:bg-action-soft [&::-webkit-details-marker]:hidden">
         <CircleUserRound size={22} aria-hidden="true" />
-        <span className="max-w-36 truncate">{name}</span>
+        <span className="max-w-20 truncate sm:max-w-36">{name}</span>
         <ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180" />
       </summary>
       <div className="absolute right-0 z-30 mt-2 w-56 rounded-md border border-border bg-surface py-2 shadow-pop">
@@ -79,7 +83,13 @@ export function UserMenu() {
             <li key={href}>
               <Link href={href} onClick={close} className="flex min-h-11 items-center gap-3 px-4 hover:bg-action-soft hover:text-action-hover">
                 <Icon size={20} aria-hidden="true" />
-                {label}
+                <span className="flex-1">{label}</span>
+                {href === "/khach-dang-ky" && newLeads > 0 ? (
+                  <span className="rounded-full bg-danger px-2 text-caption font-bold text-surface">
+                    {newLeads > 99 ? "99+" : newLeads}
+                    <span className="sr-only"> khách mới</span>
+                  </span>
+                ) : null}
               </Link>
             </li>
           ))}

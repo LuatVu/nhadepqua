@@ -11,8 +11,18 @@ import { useSignedInUser } from "../auth/use-signed-in-user";
 
 type Reason = Schemas["CreateReportBody"]["reason"];
 
-/** Copyright or content report on a design (UC-DESIGN-13); an admin handles it. */
-export function ReportLink({ publicId, reasons }: { publicId: number; reasons: Schemas["CodeLabelDto"][] }) {
+/** Content report on a design (UC-DESIGN-13) or a landing page; a moderator handles it. */
+export function ReportLink({
+  publicId,
+  reasons,
+  targetType = "DESIGN",
+  label = "Báo cáo vi phạm bản quyền hoặc nội dung",
+}: {
+  publicId: number;
+  reasons: Schemas["CodeLabelDto"][];
+  targetType?: Schemas["CreateReportBody"]["targetType"];
+  label?: string;
+}) {
   const user = useSignedInUser();
   const router = useRouter();
   const id = useId();
@@ -31,7 +41,7 @@ export function ReportLink({ publicId, reasons }: { publicId: number; reasons: S
     setBusy(true);
     const result = await bff
       .POST("/api/v1/reports", {
-        body: { targetType: "DESIGN", targetPublicId: publicId, reason, detail: detail.trim() || null },
+        body: { targetType, targetPublicId: publicId, reason, detail: detail.trim() || null },
       })
       .catch(() => null);
     setBusy(false);
@@ -57,7 +67,7 @@ export function ReportLink({ publicId, reasons }: { publicId: number; reasons: S
         className="inline-flex min-h-11 items-center gap-2 text-sm text-text-secondary underline hover:text-action-hover"
       >
         <Flag size={16} aria-hidden="true" />
-        Báo cáo vi phạm bản quyền hoặc nội dung
+        {label}
       </button>
       {open ? (
         <Dialog title="Báo cáo mẫu nhà" onClose={() => setOpen(false)}>

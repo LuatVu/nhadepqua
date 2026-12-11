@@ -67,6 +67,16 @@ export const envValidationSchema = Joi.object({
   PAYOS_API_KEY: Joi.string().allow('').default(''),
   PAYOS_CHECKSUM_KEY: Joi.string().allow('').default(''),
   PAYOS_API_URL: Joi.string().uri().default('https://api-merchant.payos.vn'),
+
+  // Transactional e-mail (T34, Google Workspace SMTP relay). Empty SMTP_HOST = e-mails are
+  // only written to the log (development); in production they wait until it is set.
+  SMTP_HOST: Joi.string().allow('').default(''),
+  SMTP_PORT: Joi.number().port().default(587),
+  // true for port 465 (TLS from the start); false uses STARTTLS
+  SMTP_SECURE: Joi.boolean().default(false),
+  SMTP_USER: Joi.string().allow('').default(''),
+  SMTP_PASSWORD: Joi.string().allow('').default(''),
+  MAIL_FROM: Joi.string().default('Nhà Đẹp Quá <no-reply@nhadepqua.com.vn>'),
 }).custom((env: { NODE_ENV: string; DEV_LOGIN_ENABLED: boolean }) => {
   if (env.NODE_ENV === 'production' && env.DEV_LOGIN_ENABLED) {
     throw new Error('DEV_LOGIN_ENABLED must be false in production');
@@ -112,4 +122,10 @@ export interface Env {
   PAYOS_API_KEY: string;
   PAYOS_CHECKSUM_KEY: string;
   PAYOS_API_URL: string;
+  SMTP_HOST: string;
+  SMTP_PORT: number;
+  SMTP_SECURE: boolean;
+  SMTP_USER: string;
+  SMTP_PASSWORD: string;
+  MAIL_FROM: string;
 }

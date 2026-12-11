@@ -11,6 +11,7 @@ import type { Schemas } from "@/lib/api/client";
 import type { PostOptions, PropertyType, Province } from "@/lib/api/public";
 import { formatPrice } from "@/lib/format/price";
 import { ACCEPTED_TYPES, uploadPublicImage, type PublicImage } from "../uploads/upload-file";
+import { ProjectPicker, type ProjectChoice } from "./project-picker";
 
 type PostDetail = Schemas["MyPostDetailDto"];
 type PostBody = Schemas["PostBody"];
@@ -39,6 +40,7 @@ interface Values {
   legalStatus: string;
   contactName: string;
   contactPhone: string;
+  project: ProjectChoice | null;
 }
 
 const str = (value: number | string | null | undefined) => (value === null || value === undefined ? "" : String(value));
@@ -66,6 +68,7 @@ function initialValues(post: PostDetail | null, contact: { name: string; phone: 
     legalStatus: post?.legalStatus ?? "",
     contactName: post?.contactName ?? contact.name,
     contactPhone: post?.contactPhone ?? contact.phone,
+    project: post?.project ? { publicId: post.project.publicId, title: post.project.title } : null,
   };
 }
 
@@ -91,6 +94,7 @@ export function toBody(values: Values, images: PublicImage[]): PostBody {
     contactName: values.contactName.trim(),
     contactPhone: values.contactPhone.trim(),
     imageUploadIds: images.map((image) => image.uploadId),
+    projectPublicId: values.project?.publicId ?? null,
   };
 }
 
@@ -136,7 +140,7 @@ export function PostForm({
   const invalid = (name: string) => (errors[name] ? { "aria-invalid": true, "aria-describedby": `${fid(name)}-error` } : {});
 
   async function chooseProvince(code: string) {
-    setValues((v) => ({ ...v, provinceCode: code, wardCode: "" }));
+    setValues((v) => ({ ...v, provinceCode: code, wardCode: "", project: null }));
     setWards([]);
     if (!code) return;
     const response = await fetch(`/api/catalog/provinces/${code}/wards`).catch(() => null);
@@ -302,6 +306,13 @@ export function PostForm({
           <Field label="Địa chỉ (số nhà, đường)" htmlFor={fid("address")} error={errors.address} className="md:col-span-2">
             <input id={fid("address")} className={inputClass} value={values.address} maxLength={200} onChange={(e) => set("address", e.target.value)} {...invalid("address")} />
           </Field>
+          <ProjectPicker
+            id={fid("projectPublicId")}
+            provinceCode={values.provinceCode}
+            value={values.project}
+            error={errors.projectPublicId}
+            onChange={(project) => set("project", project)}
+          />
         </div>
       </section>
 

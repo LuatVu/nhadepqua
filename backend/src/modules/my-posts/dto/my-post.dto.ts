@@ -13,6 +13,7 @@ import {
   MaxLength,
   Min,
   MinLength,
+  ValidateIf,
 } from 'class-validator';
 import { VN_PHONE_PATTERN, normalizePhone } from '../../../common/phone.js';
 import { CodeLabelDto, PageMetaDto, PlaceRefDto } from '../../posts/dto/post.dto.js';
@@ -54,6 +55,15 @@ export class PostBody {
   contactPhone: string;
   /** Completed POST_IMAGE uploads, in display order; the first is the cover */
   @IsArray() @ArrayMaxSize(MAX_POST_IMAGES) @IsUUID('all', { each: true }) imageUploadIds?: string[];
+  /** Public id of a live project in the same province (UC-POST-10); null = none */
+  @IsOptional() @ValidateIf((_, v) => v !== null) @Type(() => Number) @IsInt() @Min(1) projectPublicId?: number | null;
+}
+
+export class MyPostProjectDto {
+  publicId: number;
+  title: string;
+  /** false: the project page is no longer live, the link is not shown on the post */
+  live: boolean;
 }
 
 export const MY_POST_STATUSES = ['DRAFT', 'PUBLISHED', 'HIDDEN', 'EXPIRED'] as const;
@@ -141,6 +151,7 @@ export class MyPostDetailDto {
   contactPhone: string;
   vipLevel: string;
   images: MyPostImageDto[];
+  project: MyPostProjectDto | null;
   publishedAt: string | null;
   expiresAt: string | null;
   bumpedAt: string | null;

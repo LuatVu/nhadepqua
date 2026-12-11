@@ -14,6 +14,7 @@
     "api:generate": "openapi-typescript ../backend/openapi.json -o src/lib/api/schema.d.ts"
   },
   "dependencies": {
+    "leaflet": "^1.9.4",
     "lucide-react": "^1.88.0",
     "next": "16.5.0",
     "openapi-fetch": "^0.17.0",
@@ -27,6 +28,7 @@
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^24.19.4",
     "@types/react": "^19",
     "@types/react-dom": "^19",

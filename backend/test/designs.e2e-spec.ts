@@ -267,6 +267,31 @@ describe('Designs and furniture (e2e)', () => {
     expect(mineNow.body.data).toMatchObject({ status: 'REJECTED', reviewNote: 'Ảnh render của đơn vị khác' });
     const audit = await db.query(`SELECT action FROM admin_audit_logs WHERE target_id = $1 ORDER BY id`, [id]);
     expect(audit.map((row: { action: string }) => row.action)).toEqual(['DESIGN_APPROVE', 'DESIGN_TAKEDOWN']);
+    const [closed] = await db.query(`SELECT after_data FROM admin_audit_logs WHERE action = 'REPORT_TAKE_DOWN' AND target_id = $1`, [mine[0].id]);
+    expect(closed.after_data).toEqual({ closed: [mine[0].id] });
+  });
+
+  it('removes only its own profile photo and orphans the upload', async () => {
+    const designer = await userWith('photos', 'DESIGNER');
+    const other = await userWith('photos-other', 'DESIGNER');
+    const storageKey = `e2e/profile-${uuidv7()}.webp`;
+    await db.query(
+      `INSERT INTO uploads (id, user_id, bucket, storage_key, purpose, mime_type, width, height, status, attached_at)
+       VALUES ($1, $2, 'PUBLIC', $3, 'PROFILE_GALLERY', 'image/webp', 800, 600, 'ATTACHED', now())`,
+      [uuidv7(), designer.user.id, storageKey],
+    );
+    const photoId = uuidv7();
+    await db.query(
+      `INSERT INTO profile_media (id, user_id, storage_key, width, height, position) VALUES ($1, $2, $3, 800, 600, 0)`,
+      [photoId, designer.user.id, storageKey],
+    );
+
+    const foreign = await http.delete(`/api/v1/me/designer-profile/photos/${photoId}`).set(as(other.accessToken)).expect(404);
+    expect(foreign.body.error.code).toBe('PHOTO_NOT_FOUND');
+    await http.delete(`/api/v1/me/designer-profile/photos/${photoId}`).set(as(designer.accessToken)).expect(204);
+    const [upload] = await db.query('SELECT status FROM uploads WHERE storage_key = $1', [storageKey]);
+    expect(upload.status).toBe('ORPHANED');
+    await http.delete(`/api/v1/me/designer-profile/photos/${photoId}`).set(as(designer.accessToken)).expect(404);
   });
 
   it('resolves design listing pages', async () => {
@@ -276,6 +301,39 @@ describe('Designs and furniture (e2e)', () => {
     expect(type.body.data.designListing).toMatchObject({ houseType: 'NHA_ONG', style: null });
     const style = await http.get('/api/v1/seo/resolve').query({ path: '/mau-nha-hien-dai' }).expect(200);
     expect(style.body.data.designListing).toMatchObject({ houseType: null, style: 'HIEN_DAI' });
+  });
+
+  it('lists designers with approved designs on /nha-thiet-ke, searchable by name', async () => {
+    const tag = `dl${Date.now().toString(36)}`;
+    const designer = await userWith(tag, 'DESIGNER');
+    const admin = await userWith(`${tag}-admin`, 'ADMIN');
+    const search = async () =>
+      (await http.get('/api/v1/designers').query({ q: tag, sort: 'newest' }).expect(200)).body as {
+        data: { displayName: string; designCount: number; houseTypes: string[]; previewUrls: string[] }[];
+        meta: { total: number };
+      };
+    // No approved design yet: not listed.
+    expect((await search()).meta.total).toBe(0);
+
+    const created = await http.post('/api/v1/me/designs').set(as(designer.accessToken)).send(designBody).expect(201);
+    await readyMedia(created.body.data.id);
+    await http.post(`/api/v1/me/designs/${created.body.data.id}/submit`).set(as(designer.accessToken)).expect(200);
+    await http.post(`/api/v1/admin/designs/${created.body.data.id}/approve`).set(as(admin.accessToken)).expect(200);
+
+    const listed = await search();
+    expect(listed.meta.total).toBe(1);
+    expect(listed.data[0]).toMatchObject({ designCount: 1, houseTypes: ['Nhà ống'] });
+    expect(listed.data[0].previewUrls).toHaveLength(1);
+    await http.get('/api/v1/designers').query({ sort: 'cheapest' }).expect(400);
+
+    const resolved = await http.get('/api/v1/seo/resolve').query({ path: '/nha-thiet-ke' }).expect(200);
+    expect(resolved.body.data).toMatchObject({
+      kind: 'designer-listing',
+      canonicalPath: '/nha-thiet-ke',
+      designerListing: { h1: 'Nhà thiết kế, kiến trúc sư', indexMin: 1 },
+    });
+    const sitemap = await http.get('/api/v1/seo/sitemap/designs').expect(200);
+    expect(sitemap.body.data.map((e: { path: string }) => e.path)).toContain('/nha-thiet-ke');
   });
 
   it('keeps a product link ID when its URL is unchanged and requires one primary link', async () => {

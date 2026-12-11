@@ -242,6 +242,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/seo/sitemap/landing-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trang danh sách dự án, môi giới, doanh nghiệp có trang, và mọi trang đang hiển thị */
+        get: operations["SeoController_sitemapLandings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/seo/sitemap/posts": {
         parameters: {
             query?: never;
@@ -307,6 +324,23 @@ export interface paths {
          * @description Mỗi lần gọi ghi lịch sử tải. Giới hạn 30 lần/giờ mỗi người.
          */
         post: operations["DesignsController_downloads"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/designers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nhà thiết kế có mẫu nhà đang hiển thị (/nha-thiet-ke), tìm theo tên, xếp theo số mẫu hoặc mới tham gia */
+        get: operations["DesignsController_designerList"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -764,6 +798,335 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trang đang hiển thị của một loại, lọc theo tỉnh, loại hình, tình trạng, tên; mới xuất bản trước (L6) */
+        get: operations["LandingPagesController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing-pages/provinces": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tỉnh có trang đang hiển thị của một loại, kèm số trang (link theo tỉnh trên trang danh sách, L6) */
+        get: operations["LandingPagesController_provinces"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing-pages/{kind}/{publicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chi tiết trang (đang hiển thị hoặc đã hết hạn); nháp, bị gỡ, chủ bị khoá: 404 */
+        get: operations["LandingPagesController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing-pages/{kind}/{publicId}/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tin trên trang: tin gắn vào dự án (trừ tin chủ dự án ẩn), hoặc tin của chủ trang môi giới/doanh nghiệp */
+        get: operations["LandingPagesController_posts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing-pages/{kind}/{publicId}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đếm một lượt xem trang đang hiển thị (web gọi sau khi trang tải xong) */
+        post: operations["LandingPagesController_view"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/landing-pages/{kind}/{publicId}/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Khách đăng ký tư vấn (UC-PROJECT-04), không cần đăng nhập
+         * @description Chỉ nhận khi trang đang hiển thị. Tối đa 5 lần/giờ mỗi IP; cùng SĐT trên cùng trang trong 24 giờ được gộp, quá 3 lần: 429. Khách mới: gửi email cho chủ trang.
+         */
+        post: operations["LandingPagesController_lead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dự án đang hiển thị trong một tỉnh, cho ô "Thuộc dự án" của form đăng tin (UC-POST-10) */
+        get: operations["LandingPagesController_projectOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/featured": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dự án mới xuất bản có ảnh bìa (khối "Dự án nổi bật" trang chủ) */
+        get: operations["LandingPagesController_featured"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/landing-pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Landing page của tôi, kèm lượt xem và số khách đăng ký */
+        get: operations["MyLandingPagesController_list"];
+        put?: never;
+        /** Tạo trang nháp; tối đa 1 trang môi giới và 1 trang doanh nghiệp mỗi tài khoản (409 LANDING_KIND_LIMIT) */
+        post: operations["MyLandingPagesController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/landing-pages/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Phí xuất bản và gia hạn đang áp dụng cho từng loại trang (L10) */
+        get: operations["MyLandingPagesController_fees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/landing-pages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trang của tôi để sửa */
+        get: operations["MyLandingPagesController_detail"];
+        /** Lưu nội dung (nháp hoặc đang hiển thị), không mất phí; trang đang hiển thị đổi ngay */
+        put: operations["MyLandingPagesController_update"];
+        post?: never;
+        /** Xoá trang (xoá mềm, trang công khai trả 410, không hoàn phí) */
+        delete: operations["MyLandingPagesController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/landing-pages/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Xuất bản trang nháp: trừ phí xuất bản của loại trang từ ví (khuyến mãi trước). Thiếu thông tin: 400 LANDING_INCOMPLETE; không đủ tiền: 402, trang vẫn là nháp. Gọi lại không trừ lần hai */
+        post: operations["MyLandingPagesController_publish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/landing-pages/{id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gia hạn trang đang hiển thị hoặc đã hết hạn: cộng số ngày của phí gia hạn, trừ từ ví */
+        post: operations["MyLandingPagesController_renew"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/landing-pages/{id}/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tin người khác gắn vào dự án của tôi, kèm trạng thái ẩn khỏi trang dự án */
+        get: operations["MyLandingPagesController_projectPosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/landing-pages/{id}/posts/{postPublicId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Ẩn hoặc hiện lại một tin trên trang dự án của tôi */
+        put: operations["MyLandingPagesController_setPostHidden"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Khách đăng ký tư vấn trên các trang của tôi, mới gửi trước */
+        get: operations["MyLandingPagesController_leadList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/leads/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Số khách mới (hiện trên menu tài khoản) */
+        get: operations["MyLandingPagesController_leadSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/leads/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Xuất CSV khách đăng ký (tối đa 10.000 dòng) */
+        get: operations["MyLandingPagesController_exportCsv"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/leads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Đổi trạng thái xử lý (mới, đã liên hệ, bỏ qua) hoặc ghi chú riêng */
+        patch: operations["MyLandingPagesController_updateLead"];
         trace?: never;
     };
     "/api/v1/hero-slides": {
@@ -1328,7 +1691,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lý do báo cáo vi phạm mẫu nhà */
+        /** Lý do báo cáo vi phạm của một loại đối tượng (mặc định: mẫu nhà) */
         get: operations["ReportsController_reasons"];
         put?: never;
         post?: never;
@@ -1347,7 +1710,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Báo cáo vi phạm bản quyền / nội dung của mẫu nhà (UC-DESIGN-13). Cần đăng nhập */
+        /** Báo cáo vi phạm mẫu nhà (UC-DESIGN-13) hoặc landing page. Cần đăng nhập */
         post: operations["ReportsController_create"];
         delete?: never;
         options?: never;
@@ -1362,7 +1725,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Báo cáo vi phạm mẫu nhà, đang mở cũ trước */
+        /** Báo cáo vi phạm mẫu nhà và landing page, đang mở cũ trước */
         get: operations["ReportsController_list"];
         put?: never;
         post?: never;
@@ -1381,7 +1744,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Xử lý báo cáo: gỡ mẫu (từ chối kèm ghi chú, đóng mọi báo cáo của mẫu) hoặc bỏ qua */
+        /** Xử lý báo cáo: gỡ (mẫu bị từ chối, landing page bị gỡ; đóng mọi báo cáo của đối tượng) hoặc bỏ qua */
         post: operations["ReportsController_resolve"];
         delete?: never;
         options?: never;
@@ -1985,6 +2348,22 @@ export interface components {
             height: number | null;
             alt: string;
         };
+        PostProjectRefDto: {
+            title: string;
+            /** @description Project page, e.g. /song-hong-garden-da45 */
+            path: string;
+        };
+        PostOwnerPageDto: {
+            /** @description AGENT_PAGE or BUSINESS_PAGE */
+            kind: string;
+            /** @description Môi giới / Doanh nghiệp */
+            kindLabel: string;
+            title: string;
+            summary: string | null;
+            avatarUrl: string | null;
+            /** @description Agent or business page, e.g. /nguyen-van-an-mg38 */
+            path: string;
+        };
         PostDetailDto: {
             id: string;
             publicId: number;
@@ -2020,6 +2399,10 @@ export interface components {
             contactName: string;
             contactPhone: string;
             images: components["schemas"]["PostImageDto"][];
+            /** @description The project the post belongs to, while that project page is live (UC-POST-10) */
+            project: components["schemas"]["PostProjectRefDto"] | null;
+            /** @description The poster's live agent page, else their live business page */
+            ownerPage: components["schemas"]["PostOwnerPageDto"] | null;
             expiresAt: string | null;
             updatedAt: string;
         };
@@ -2068,9 +2451,46 @@ export interface components {
         ResolvedObjectDto: {
             publicId: number;
         };
+        ResolvedDesignerListingDto: {
+            h1: string;
+            /** @description Page title: the custom one (UC-ADMIN-06) or the h1 */
+            title: string;
+            description: string;
+            /** @description Custom intro in limited Markdown, shown under the list on page 1 */
+            intro: string | null;
+            breadcrumbs: components["schemas"]["BreadcrumbDto"][];
+            /** @description With fewer listed designers than this the page is noindex and left out of the sitemap */
+            indexMin: number;
+        };
+        ResolvedLandingListingDto: {
+            /** @description PROJECT, AGENT_PAGE or BUSINESS_PAGE */
+            kind: string;
+            provinceCode: string | null;
+            h1: string;
+            /** @description Page title: the custom one (UC-ADMIN-06) or the h1 */
+            title: string;
+            description: string;
+            /** @description Custom intro in limited Markdown, shown under the list on page 1 */
+            intro: string | null;
+            breadcrumbs: components["schemas"]["BreadcrumbDto"][];
+            /** @description Listing pages with fewer live pages than this are noindex and left out of the sitemap */
+            indexMin: number;
+        };
+        ResolvedLandingDto: {
+            /** @description PROJECT, AGENT_PAGE or BUSINESS_PAGE */
+            kind: string;
+            publicId: number;
+            /** @description PUBLISHED or EXPIRED (notice + noindex) */
+            status: string;
+            /**
+             * @description page: the landing page; posts: its full post list /{slug}-da{id}/tin-dang
+             * @enum {string}
+             */
+            view: "posts" | "page";
+        };
         ResolveResultDto: {
             /** @enum {string} */
-            kind: "design" | "designer" | "listing" | "post" | "design-listing" | "redirect" | "gone" | "not_found";
+            kind: "landing" | "design" | "designer" | "listing" | "post" | "design-listing" | "designer-listing" | "landing-listing" | "redirect" | "gone" | "not_found";
             canonicalPath?: string;
             listing?: components["schemas"]["ResolvedListingDto"];
             post?: components["schemas"]["ResolvedPostDto"];
@@ -2079,6 +2499,12 @@ export interface components {
             design?: components["schemas"]["ResolvedObjectDto"];
             /** @description kind designer */
             designer?: components["schemas"]["ResolvedObjectDto"];
+            /** @description kind designer-listing (/nha-thiet-ke) */
+            designerListing?: components["schemas"]["ResolvedDesignerListingDto"];
+            /** @description kind landing-listing */
+            landingListing?: components["schemas"]["ResolvedLandingListingDto"];
+            /** @description kind landing */
+            landing?: components["schemas"]["ResolvedLandingDto"];
             location?: string;
             statusCode?: number;
         };
@@ -2213,6 +2639,24 @@ export interface components {
         };
         DesignDownloadsResponseDto: {
             data: components["schemas"]["DesignDownloadDto"][];
+        };
+        DesignerCardDto: {
+            publicId: number;
+            path: string;
+            displayName: string;
+            avatarUrl: string | null;
+            verified: boolean;
+            /** @description First service province, if any */
+            provinceName: string | null;
+            designCount: number;
+            /** @description Up to two house types with the most designs */
+            houseTypes: string[];
+            /** @description Cover images of up to three newest designs */
+            previewUrls: string[];
+        };
+        DesignerListResponseDto: {
+            data: components["schemas"]["DesignerCardDto"][];
+            meta: components["schemas"]["PageMetaDto"];
         };
         DesignerProvinceDto: {
             code: string;
@@ -2467,7 +2911,7 @@ export interface components {
              * @description DESIGN_* and PROFILE_* need the DESIGNER role, PRODUCT_IMAGE the ADMIN role
              * @enum {string}
              */
-            purpose: "POST_IMAGE" | "AVATAR" | "PROFILE_COVER" | "PROFILE_GALLERY" | "DESIGN_RENDER" | "DESIGN_DRAWING" | "PRODUCT_IMAGE" | "HERO_SLIDE";
+            purpose: "POST_IMAGE" | "AVATAR" | "PROFILE_COVER" | "PROFILE_GALLERY" | "LANDING_IMAGE" | "DESIGN_RENDER" | "DESIGN_DRAWING" | "PRODUCT_IMAGE" | "HERO_SLIDE";
             /**
              * @description image/jpeg, image/png or image/webp; application/pdf only for DESIGN_DRAWING (SVG is never accepted)
              * @enum {string}
@@ -2573,6 +3017,362 @@ export interface components {
             status?: "ACTIVE" | "DISCONTINUED";
             /** @description Replaces every link; exactly one primary when there are links */
             links: components["schemas"]["ProductLinkBody"][];
+        };
+        ProjectFactsDto: {
+            investor: string | null;
+            propertyTypes: components["schemas"]["CodeLabelDto"][];
+            scale: string | null;
+            /** @description VND */
+            priceFrom: number | null;
+            status: components["schemas"]["CodeLabelDto"] | null;
+        };
+        LandingCardDto: {
+            publicId: number;
+            kind: components["schemas"]["CodeLabelDto"];
+            path: string;
+            title: string;
+            summary: string | null;
+            coverUrl: string | null;
+            avatarUrl: string | null;
+            province: components["schemas"]["PlaceRefDto"] | null;
+            ward: components["schemas"]["PlaceRefDto"] | null;
+            /** @description PROJECT only */
+            project: components["schemas"]["ProjectFactsDto"] | null;
+            publishedAt: string | null;
+        };
+        LandingListResponseDto: {
+            data: components["schemas"]["LandingCardDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        LandingProvinceDto: {
+            code: string;
+            name: string;
+            slug: string;
+            /** @description Live pages of the kind in this province */
+            total: number;
+        };
+        LandingProvincesResponseDto: {
+            /** @description Only provinces with at least one live page, in catalog order */
+            data: components["schemas"]["LandingProvinceDto"][];
+        };
+        MapPointDto: {
+            latitude: number;
+            longitude: number;
+        };
+        SectionImageDto: {
+            url: string;
+            width: number | null;
+            height: number | null;
+            caption: string | null;
+            /** @description Owner views only: the upload to send back when saving */
+            uploadId: string | null;
+        };
+        AmenityDto: {
+            icon: string;
+            label: string;
+        };
+        LandingSectionDto: {
+            /** @enum {string} */
+            type: "TEXT" | "IMAGE" | "TEXT_IMAGE" | "GALLERY" | "AMENITIES" | "PRICE_TABLE" | "VIDEO" | "MAP";
+            /** @enum {string} */
+            background: "BRAND" | "WHITE" | "SOFT";
+            title: string | null;
+            body: string | null;
+            image: components["schemas"]["SectionImageDto"] | null;
+            imageRight: boolean;
+            images: components["schemas"]["SectionImageDto"][];
+            items: components["schemas"]["AmenityDto"][];
+            columns: string[];
+            rows: string[][];
+            /** @description YouTube video id (embed at youtube-nocookie.com/embed/{id}) */
+            videoId: string | null;
+        };
+        LandingPageDto: {
+            publicId: number;
+            kind: components["schemas"]["CodeLabelDto"];
+            path: string;
+            title: string;
+            summary: string | null;
+            coverUrl: string | null;
+            avatarUrl: string | null;
+            province: components["schemas"]["PlaceRefDto"] | null;
+            ward: components["schemas"]["PlaceRefDto"] | null;
+            /** @description PROJECT only */
+            project: components["schemas"]["ProjectFactsDto"] | null;
+            publishedAt: string | null;
+            /** @description PUBLISHED, or EXPIRED (still shown with a notice, noindex, L8) */
+            status: string;
+            address: string | null;
+            contactPhone: string | null;
+            zaloPhone: string | null;
+            point: components["schemas"]["MapPointDto"] | null;
+            sections: components["schemas"]["LandingSectionDto"][];
+            /** @description Visible posts shown on the page: attached to the project, or the owner's posts for agent/business pages */
+            postCount: number;
+            /** @description BUSINESS_PAGE: the owner's live projects */
+            projects: components["schemas"]["LandingCardDto"][];
+            updatedAt: string;
+        };
+        LandingPageResponseDto: {
+            data: components["schemas"]["LandingPageDto"];
+        };
+        CreateLeadBody: {
+            fullName: string;
+            phone: string;
+            /** @enum {string} */
+            need: "BUY" | "RENT" | "ADVICE";
+            message?: string | null;
+            /** @description "Chủ trang được liên hệ lại với tôi" must be ticked */
+            consent: boolean;
+            /** @description Hidden field: people leave it empty, bots fill it in */
+            website?: string;
+        };
+        ProjectOptionDto: {
+            publicId: number;
+            title: string;
+            /** @description "Hồng Hà, Hà Nội · Chủ đầu tư" */
+            place: string;
+            coverUrl: string | null;
+        };
+        ProjectOptionsResponseDto: {
+            data: components["schemas"]["ProjectOptionDto"][];
+        };
+        FeaturedProjectsResponseDto: {
+            data: components["schemas"]["LandingCardDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        LandingStatusDto: {
+            code: string;
+            label: string;
+        };
+        MyLandingSummaryDto: {
+            id: string;
+            publicId: number;
+            kind: components["schemas"]["CodeLabelDto"];
+            path: string;
+            title: string;
+            /** @description DRAFT, PUBLISHED, EXPIRED (time ran out) or REMOVED (taken down for a violation) */
+            status: components["schemas"]["LandingStatusDto"];
+            coverUrl: string | null;
+            viewCount: number;
+            leadCount: number;
+            newLeadCount: number;
+            /** @description Set when REMOVED */
+            removalNote: string | null;
+            publishedAt: string | null;
+            expiresAt: string | null;
+            updatedAt: string;
+        };
+        MyLandingListResponseDto: {
+            data: components["schemas"]["MyLandingSummaryDto"][];
+        };
+        LandingFeeDto: {
+            kind: components["schemas"]["CodeLabelDto"];
+            /** @description VND */
+            publishAmount: number | null;
+            publishDays: number | null;
+            renewAmount: number | null;
+            renewDays: number | null;
+        };
+        LandingFeesResponseDto: {
+            data: components["schemas"]["LandingFeeDto"][];
+        };
+        GalleryImageBody: {
+            /** Format: uuid */
+            uploadId: string;
+            caption?: string | null;
+        };
+        AmenityBody: {
+            /** @enum {string} */
+            icon: "POOL" | "PARK" | "SCHOOL" | "HOSPITAL" | "MALL" | "SECURITY" | "GYM" | "PARKING" | "PLAYGROUND" | "TRANSPORT" | "RESTAURANT" | "OTHER";
+            label: string;
+        };
+        LandingSectionBody: {
+            /** @enum {string} */
+            type: "TEXT" | "IMAGE" | "TEXT_IMAGE" | "GALLERY" | "AMENITIES" | "PRICE_TABLE" | "VIDEO" | "MAP";
+            /** @enum {string} */
+            background?: "WHITE" | "SOFT" | "BRAND";
+            title?: string | null;
+            /** @description TEXT, TEXT_IMAGE: limited Markdown (## heading, - list, **bold**, [text](/path or https://)) */
+            body?: string | null;
+            /**
+             * Format: uuid
+             * @description IMAGE, TEXT_IMAGE: a LANDING_IMAGE upload
+             */
+            imageUploadId?: string | null;
+            /** @description TEXT_IMAGE: image on the right (default) or left */
+            imageRight?: boolean;
+            /** @description IMAGE */
+            caption?: string | null;
+            /** @description GALLERY: 2-12 images */
+            images?: components["schemas"]["GalleryImageBody"][];
+            /** @description AMENITIES */
+            items?: components["schemas"]["AmenityBody"][];
+            /** @description PRICE_TABLE: up to 6 columns */
+            columns?: string[];
+            /** @description PRICE_TABLE: up to 30 rows, as many cells as columns */
+            rows?: string[][];
+            /** @description VIDEO: youtube.com or youtu.be link */
+            videoUrl?: string | null;
+        };
+        LandingPageBody: {
+            /**
+             * @description Cannot change after the first publish
+             * @enum {string}
+             */
+            kind: "PROJECT" | "AGENT_PAGE" | "BUSINESS_PAGE";
+            /** @description Project, agent or business name */
+            title: string;
+            /** @description Up to 300 characters, used as meta description and on cards */
+            summary?: string | null;
+            provinceCode?: string | null;
+            /** @description Must belong to provinceCode */
+            wardCode?: string | null;
+            address?: string | null;
+            contactPhone?: string | null;
+            zaloPhone?: string | null;
+            /** @description Map point (pin dragged in the editor); send both or neither */
+            latitude?: number | null;
+            longitude?: number | null;
+            /** @description A Google Maps link instead of the point: the server reads the point from it */
+            mapLink?: string | null;
+            /**
+             * Format: uuid
+             * @description LANDING_IMAGE upload; required to publish
+             */
+            coverUploadId?: string | null;
+            /**
+             * Format: uuid
+             * @description Agent photo or business logo (LANDING_IMAGE)
+             */
+            avatarUploadId?: string | null;
+            /** @description PROJECT only */
+            investor?: string | null;
+            /** @description PROJECT only: property type codes (GET /catalog) */
+            propertyTypes?: string[];
+            /** @description PROJECT only, e.g. "12 ha · 1.200 căn" */
+            scale?: string | null;
+            /** @description PROJECT only, VND */
+            priceFrom?: number | null;
+            /**
+             * @description PROJECT only
+             * @enum {string|null}
+             */
+            projectStatus?: "UPCOMING" | "SELLING" | "HANDED_OVER" | null;
+            sections: components["schemas"]["LandingSectionBody"][];
+        };
+        LandingImageRefDto: {
+            uploadId: string | null;
+            url: string;
+        };
+        MyLandingDetailDto: {
+            id: string;
+            publicId: number;
+            path: string;
+            /** @enum {string} */
+            kind: "PROJECT" | "AGENT_PAGE" | "BUSINESS_PAGE";
+            /** @description false once published: the kind is fixed */
+            kindEditable: boolean;
+            status: components["schemas"]["LandingStatusDto"];
+            title: string;
+            summary: string | null;
+            provinceCode: string | null;
+            wardCode: string | null;
+            address: string | null;
+            contactPhone: string | null;
+            zaloPhone: string | null;
+            point: components["schemas"]["MapPointDto"] | null;
+            cover: components["schemas"]["LandingImageRefDto"] | null;
+            avatar: components["schemas"]["LandingImageRefDto"] | null;
+            investor: string | null;
+            propertyTypes: string[];
+            scale: string | null;
+            priceFrom: number | null;
+            /** @enum {string|null} */
+            projectStatus: "UPCOMING" | "SELLING" | "HANDED_OVER" | null;
+            sections: components["schemas"]["LandingSectionDto"][];
+            /** @description Fields still missing to publish */
+            missingToPublish: string[];
+            removalNote: string | null;
+            publishedAt: string | null;
+            expiresAt: string | null;
+            updatedAt: string;
+        };
+        MyLandingDetailResponseDto: {
+            data: components["schemas"]["MyLandingDetailDto"];
+        };
+        PaymentInfoDto: {
+            /**
+             * @description QUOTA: one post of a package; WALLET: the fee from the wallet (0 = free action)
+             * @enum {string}
+             */
+            paidBy: "WALLET" | "QUOTA";
+            /** @description VND taken from the wallet */
+            amount: number;
+            /** @description of which from the promotional balance */
+            promo: number;
+            /** @description of which from the main balance */
+            main: number;
+            /** @description true: this Idempotency-Key was already paid, nothing was taken again */
+            replayed: boolean;
+        };
+        LandingActionResponseDto: {
+            data: components["schemas"]["MyLandingDetailDto"];
+            payment: components["schemas"]["PaymentInfoDto"];
+        };
+        MyProjectPostDto: {
+            publicId: number;
+            path: string;
+            title: string;
+            ownerName: string;
+            /** @description true: hidden from this project's page by its owner */
+            hidden: boolean;
+            publishedAt: string | null;
+        };
+        MyProjectPostsResponseDto: {
+            data: components["schemas"]["MyProjectPostDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        ProjectPostVisibilityBody: {
+            hidden: boolean;
+        };
+        LeadPageRefDto: {
+            id: string;
+            title: string;
+            path: string;
+        };
+        LeadDto: {
+            id: string;
+            fullName: string;
+            phone: string;
+            need: components["schemas"]["CodeLabelDto"] | null;
+            message: string | null;
+            status: components["schemas"]["CodeLabelDto"];
+            ownerNote: string | null;
+            /** @description Times this person sent the form within 24 hours (merged) */
+            submitCount: number;
+            landingPage: components["schemas"]["LeadPageRefDto"];
+            createdAt: string;
+            lastSubmittedAt: string;
+        };
+        LeadListResponseDto: {
+            data: components["schemas"]["LeadDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        LeadSummaryDto: {
+            /** @description NEW leads on all my pages (account menu badge) */
+            newCount: number;
+        };
+        LeadSummaryResponseDto: {
+            data: components["schemas"]["LeadSummaryDto"];
+        };
+        UpdateLeadBody: {
+            /** @enum {string} */
+            status?: "NEW" | "CONTACTED" | "CLOSED";
+            ownerNote?: string | null;
+        };
+        LeadResponseDto: {
+            data: components["schemas"]["LeadDto"];
         };
         HeroSlideDto: {
             id: string;
@@ -2743,6 +3543,8 @@ export interface components {
             contactPhone: string;
             /** @description Completed POST_IMAGE uploads, in display order; the first is the cover */
             imageUploadIds?: string[];
+            /** @description Public id of a live project in the same province (UC-POST-10); null = none */
+            projectPublicId?: number | null;
         };
         MyPostImageDto: {
             /** @description null for images that did not come through /uploads: sending the form again drops them */
@@ -2750,6 +3552,12 @@ export interface components {
             url: string;
             width: number | null;
             height: number | null;
+        };
+        MyPostProjectDto: {
+            publicId: number;
+            title: string;
+            /** @description false: the project page is no longer live, the link is not shown on the post */
+            live: boolean;
         };
         MyPostDetailDto: {
             id: string;
@@ -2777,6 +3585,7 @@ export interface components {
             contactPhone: string;
             vipLevel: string;
             images: components["schemas"]["MyPostImageDto"][];
+            project: components["schemas"]["MyPostProjectDto"] | null;
             publishedAt: string | null;
             expiresAt: string | null;
             bumpedAt: string | null;
@@ -2792,21 +3601,6 @@ export interface components {
              * @enum {string}
              */
             vipLevel?: "DIAMOND" | "GOLD" | "SILVER" | "NORMAL";
-        };
-        PaymentInfoDto: {
-            /**
-             * @description QUOTA: one post of a package; WALLET: the fee from the wallet (0 = free action)
-             * @enum {string}
-             */
-            paidBy: "WALLET" | "QUOTA";
-            /** @description VND taken from the wallet */
-            amount: number;
-            /** @description of which from the promotional balance */
-            promo: number;
-            /** @description of which from the main balance */
-            main: number;
-            /** @description true: this Idempotency-Key was already paid, nothing was taken again */
-            replayed: boolean;
         };
         PostActionResponseDto: {
             data: components["schemas"]["MyPostDetailDto"];
@@ -2983,13 +3777,16 @@ export interface components {
         };
         CreateReportBody: {
             /**
-             * @description Only designs for now (UC-DESIGN-13)
+             * @description DESIGN (UC-DESIGN-13) or LANDING_PAGE (project, agent, business page)
              * @enum {string}
              */
-            targetType: "DESIGN";
+            targetType: "DESIGN" | "LANDING_PAGE";
             targetPublicId: number;
-            /** @enum {string} */
-            reason: "COPYRIGHT" | "INAPPROPRIATE" | "WRONG_INFO" | "OTHER";
+            /**
+             * @description One of GET /reports/reasons?targetType=
+             * @enum {string}
+             */
+            reason: "COPYRIGHT" | "INAPPROPRIATE" | "WRONG_INFO" | "SCAM" | "OTHER";
             detail?: string | null;
         };
         ReportTargetDto: {
@@ -2998,7 +3795,7 @@ export interface components {
             publicId: number;
             title: string;
             path: string;
-            /** @description Current status of the design (APPROVED, REJECTED...) */
+            /** @description Current status: design APPROVED, REJECTED...; landing page PUBLISHED, EXPIRED, REMOVED... */
             status: string;
         };
         AdminReportDto: {
@@ -3021,7 +3818,8 @@ export interface components {
         };
         ResolveReportBody: {
             /**
-             * @description TAKE_DOWN rejects the design with the note as the reason; DISMISS closes the report
+             * @description TAKE_DOWN: a design is rejected with the note as the reason; a landing page is removed
+             *     (the owner sees the note, nothing is refunded, L11). DISMISS closes the report.
              * @enum {string}
              */
             action: "TAKE_DOWN" | "DISMISS";
@@ -3213,13 +4011,13 @@ export interface components {
         FeeChangeBody: {
             reason: string;
             /** @enum {string} */
-            action: "POST_PUBLISH" | "POST_RENEW" | "POST_BUMP" | "POST_UPGRADE" | "LANDING_PUBLISH" | "LANDING_RENEW";
+            action: "POST_PUBLISH" | "POST_RENEW" | "POST_BUMP" | "POST_UPGRADE" | "PROJECT_PUBLISH" | "PROJECT_RENEW" | "AGENT_PAGE_PUBLISH" | "AGENT_PAGE_RENEW" | "BUSINESS_PAGE_PUBLISH" | "BUSINESS_PAGE_RENEW";
             /** @description Required for post fees, absent for landing page fees */
             vipLevel?: string | null;
             /** @description VND, a multiple of 1.000đ */
             amount?: number | null;
             /** @enum {string|null} */
-            baseAction?: "POST_PUBLISH" | "POST_RENEW" | "POST_BUMP" | "POST_UPGRADE" | "LANDING_PUBLISH" | "LANDING_RENEW" | null;
+            baseAction?: "POST_PUBLISH" | "POST_RENEW" | "POST_BUMP" | "POST_UPGRADE" | "PROJECT_PUBLISH" | "PROJECT_RENEW" | "AGENT_PAGE_PUBLISH" | "AGENT_PAGE_RENEW" | "BUSINESS_PAGE_PUBLISH" | "BUSINESS_PAGE_RENEW" | null;
             /** @description 0 < percent ≤ 100, at most two decimals */
             pricePercent?: number | null;
             /** @description Days shown, for publish and renew fees */
@@ -3845,6 +4643,25 @@ export interface operations {
             };
         };
     };
+    SeoController_sitemapLandings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SitemapEntriesResponseDto"];
+                };
+            };
+        };
+    };
     SeoController_sitemapPosts: {
         parameters: {
             query?: {
@@ -3940,6 +4757,31 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DesignDownloadsResponseDto"];
+                };
+            };
+        };
+    };
+    DesignsController_designerList: {
+        parameters: {
+            query?: {
+                q?: string;
+                /** @description designs (most designs, default) or newest (joined most recently) */
+                sort?: "designs" | "newest";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignerListResponseDto"];
                 };
             };
         };
@@ -4699,6 +5541,499 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminProductResponseDto"];
+                };
+            };
+        };
+    };
+    LandingPagesController_search: {
+        parameters: {
+            query: {
+                kind: "PROJECT" | "AGENT_PAGE" | "BUSINESS_PAGE";
+                provinceCode?: string;
+                /** @description PROJECT: property type code */
+                propertyType?: string;
+                /** @description PROJECT */
+                projectStatus?: "UPCOMING" | "SELLING" | "HANDED_OVER";
+                q?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandingListResponseDto"];
+                };
+            };
+        };
+    };
+    LandingPagesController_provinces: {
+        parameters: {
+            query: {
+                kind: "PROJECT" | "AGENT_PAGE" | "BUSINESS_PAGE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandingProvincesResponseDto"];
+                };
+            };
+        };
+    };
+    LandingPagesController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "PROJECT" | "AGENT_PAGE" | "BUSINESS_PAGE";
+                publicId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandingPageResponseDto"];
+                };
+            };
+        };
+    };
+    LandingPagesController_posts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                kind: "PROJECT" | "AGENT_PAGE" | "BUSINESS_PAGE";
+                publicId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PostListResponseDto"];
+                };
+            };
+        };
+    };
+    LandingPagesController_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "PROJECT" | "AGENT_PAGE" | "BUSINESS_PAGE";
+                publicId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LandingPagesController_lead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "PROJECT" | "AGENT_PAGE" | "BUSINESS_PAGE";
+                publicId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateLeadBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    LandingPagesController_projectOptions: {
+        parameters: {
+            query: {
+                provinceCode: string;
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOptionsResponseDto"];
+                };
+            };
+        };
+    };
+    LandingPagesController_featured: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeaturedProjectsResponseDto"];
+                };
+            };
+        };
+    };
+    MyLandingPagesController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLandingListResponseDto"];
+                };
+            };
+        };
+    };
+    MyLandingPagesController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LandingPageBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLandingDetailResponseDto"];
+                };
+            };
+        };
+    };
+    MyLandingPagesController_fees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandingFeesResponseDto"];
+                };
+            };
+        };
+    };
+    MyLandingPagesController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLandingDetailResponseDto"];
+                };
+            };
+        };
+    };
+    MyLandingPagesController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LandingPageBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLandingDetailResponseDto"];
+                };
+            };
+        };
+    };
+    MyLandingPagesController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyLandingPagesController_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandingActionResponseDto"];
+                };
+            };
+        };
+    };
+    MyLandingPagesController_renew: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Mã duy nhất cho mỗi thao tác của người dùng (UUID). Gửi lại cùng mã không bị trừ tiền lần hai. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandingActionResponseDto"];
+                };
+            };
+        };
+    };
+    MyLandingPagesController_projectPosts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyProjectPostsResponseDto"];
+                };
+            };
+        };
+    };
+    MyLandingPagesController_setPostHidden: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                postPublicId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectPostVisibilityBody"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MyLandingPagesController_leadList: {
+        parameters: {
+            query?: {
+                /** @description One landing page of mine; omit for all */
+                landingPageId?: string;
+                status?: "NEW" | "CONTACTED" | "CLOSED";
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadListResponseDto"];
+                };
+            };
+        };
+    };
+    MyLandingPagesController_leadSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadSummaryResponseDto"];
+                };
+            };
+        };
+    };
+    MyLandingPagesController_exportCsv: {
+        parameters: {
+            query?: {
+                landingPageId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    MyLandingPagesController_updateLead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateLeadBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LeadResponseDto"];
                 };
             };
         };
@@ -5554,7 +6889,9 @@ export interface operations {
     };
     ReportsController_reasons: {
         parameters: {
-            query?: never;
+            query?: {
+                targetType?: "DESIGN" | "LANDING_PAGE";
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -5596,6 +6933,8 @@ export interface operations {
         parameters: {
             query?: {
                 status?: "OPEN" | "RESOLVED" | "DISMISSED";
+                /** @description Omit for every target */
+                targetType?: "DESIGN" | "LANDING_PAGE";
                 page?: number;
                 pageSize?: number;
             };
@@ -5978,7 +7317,7 @@ export interface operations {
     AdminPricingController_history: {
         parameters: {
             query: {
-                action: "POST_PUBLISH" | "POST_RENEW" | "POST_BUMP" | "POST_UPGRADE" | "LANDING_PUBLISH" | "LANDING_RENEW";
+                action: "POST_PUBLISH" | "POST_RENEW" | "POST_BUMP" | "POST_UPGRADE" | "PROJECT_PUBLISH" | "PROJECT_RENEW" | "AGENT_PAGE_PUBLISH" | "AGENT_PAGE_RENEW" | "BUSINESS_PAGE_PUBLISH" | "BUSINESS_PAGE_RENEW";
                 vipLevel?: string;
             };
             header?: never;

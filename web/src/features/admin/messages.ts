@@ -59,6 +59,7 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
   DESIGN_APPROVE: "Duyệt mẫu nhà",
   DESIGN_REJECT: "Từ chối mẫu nhà",
   TAKE_DOWN: "Gỡ mẫu nhà",
+  LANDING_TAKE_DOWN: "Gỡ landing page",
 };
 
 export const CATALOG_KINDS = [

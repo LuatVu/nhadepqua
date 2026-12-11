@@ -15,6 +15,7 @@ import { HeroModule } from './modules/hero/hero.module.js';
 import { MyPostsModule } from './modules/my-posts/my-posts.module.js';
 import { PackagesModule } from './modules/packages/packages.module.js';
 import { PostsModule } from './modules/posts/posts.module.js';
+import { ProjectsModule } from './modules/projects/projects.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
 import { SeoModule } from './modules/seo/seo.module.js';
 import { UploadsModule } from './modules/uploads/uploads.module.js';
@@ -59,6 +60,7 @@ import { WalletModule } from './modules/wallet/wallet.module.js';
     AffiliateModule,
     DesignsModule,
     ReportsModule,
+    ProjectsModule,
     AdminModule,
   ],
 })

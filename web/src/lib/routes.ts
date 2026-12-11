@@ -19,6 +19,8 @@ export const STATIC_SEGMENTS = [
   "vi-tien",
   "goi-dang-tin",
   "thiet-ke",
+  "landing-page",
+  "khach-dang-ky",
   "admin",
   "go",
 ] as const;
@@ -32,6 +34,8 @@ export const SIGNED_IN_SEGMENTS = [
   "vi-tien",
   "goi-dang-tin",
   "thiet-ke",
+  "landing-page",
+  "khach-dang-ky",
   "admin",
 ] as const;
 

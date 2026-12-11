@@ -44,3 +44,6 @@ infra/app/certs/
 
 # Local dev state (scripts/dev.sh background mode)
 /.dev/
+
+# Git worktrees of background Claude Code sessions
+.claude/worktrees/
