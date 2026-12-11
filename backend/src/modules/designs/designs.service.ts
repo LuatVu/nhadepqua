@@ -1,7 +1,7 @@
+import { ownerActive } from '../../common/owner-active.js';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
-import { In } from 'typeorm';
 import { AppException } from '../../common/exceptions/app.exception.js';
 import { MediaUrlService } from '../../common/media-url.service.js';
 import { ProductsService } from '../affiliate/products.service.js';
@@ -34,7 +34,7 @@ const MAX_FAVORITES = 500;
 export const designNotFound = () => new AppException('DESIGN_NOT_FOUND', 'Không tìm thấy mẫu nhà.', HttpStatus.NOT_FOUND);
 
 /** Visible to the public: approved, not deleted (Q23). */
-const VISIBLE = `d.status = 'APPROVED' AND d.deleted_at IS NULL`;
+const VISIBLE = `d.status = 'APPROVED' AND d.deleted_at IS NULL AND ${ownerActive('d.designer_user_id')}`;
 
 interface DesignerRow {
   user_id: string;
@@ -95,10 +95,10 @@ export class DesignsService {
   async summaries(ids: string[]): Promise<DesignSummaryDto[]> {
     if (ids.length === 0) return [];
     const [designs, snapshot] = await Promise.all([
-      this.db.getRepository(DesignEntity).findBy({ id: In(ids), status: 'APPROVED' }),
+      this.db.getRepository(DesignEntity).createQueryBuilder('d').where('d.id IN (:...ids)', { ids }).andWhere(VISIBLE).getMany(),
       this.catalog.get(),
     ]);
-    const live = designs.filter((d) => !d.deletedAt);
+    const live = designs;
     const [covers, designers] = await Promise.all([this.covers(live), this.designers(live.map((d) => d.designerUserId))]);
     const byId = new Map(live.map((d) => [d.id, d]));
     return ids.flatMap((id) => {
@@ -236,9 +236,20 @@ export class DesignsService {
   }
 
   async findVisible(publicId: number): Promise<DesignEntity> {
-    const design = await this.db.getRepository(DesignEntity).findOneBy({ publicId, status: 'APPROVED' });
-    if (!design || design.deletedAt) throw designNotFound();
+    const design = await this.db
+      .getRepository(DesignEntity)
+      .createQueryBuilder('d')
+      .where('d.public_id = :publicId', { publicId })
+      .andWhere(VISIBLE)
+      .getOne();
+    if (!design) throw designNotFound();
     return design;
+  }
+
+  /** Approved, not deleted, and its designer's account is active. */
+  async isVisible(publicId: number): Promise<boolean> {
+    const rows: unknown[] = await this.db.query(`SELECT 1 FROM designs d WHERE d.public_id = $1 AND ${VISIBLE}`, [publicId]);
+    return rows.length > 0;
   }
 
   /** For the URL resolver: the design whatever its state, or null. */

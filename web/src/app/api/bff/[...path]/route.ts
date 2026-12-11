@@ -17,8 +17,20 @@ import { sharedResolveCache } from "@/lib/seo/resolve-cache";
 const ALLOWED =
   /^((me|uploads|admin|furniture-products)(\/[A-Za-z0-9_-]+)*|reports|designs\/\d+\/downloads)$/;
 
-/** Writes that change what public design pages show (designs, designer pages, products). */
-const DESIGN_WRITES = /^(me\/designs|me\/designer-profile|admin\/designs|admin\/reports|admin\/furniture-products)(\/|$)/;
+/**
+ * Writes that change what public pages show, and the cache tags to drop (T41, T44): posts,
+ * designs (designer pages, products), prices, catalogs, hero slides, SEO texts and redirects.
+ */
+const PUBLIC_WRITES: [RegExp, string[]][] = [
+  [/^me\/posts(\/|$)|^me$/, ["posts"]],
+  [/^(me\/designs|me\/designer-profile|admin\/designs|admin\/reports|admin\/furniture-products)(\/|$)/, ["designs"]],
+  // Locking or unlocking an account hides or shows all its posts and designs (A1).
+  [/^admin\/users\/[^/]+\/(lock|unlock)$/, ["posts", "designs"]],
+  [/^admin\/(fees|packages)(\/|$)/, ["pricing"]],
+  [/^admin\/catalogs\//, ["catalog", "posts", "designs"]],
+  [/^admin\/hero-slides(\/|$)/, ["hero-slides"]],
+  [/^admin\/seo\//, []],
+];
 
 function error(status: number, code: string, message: string) {
   return NextResponse.json({ error: { code, message } }, { status });
@@ -69,15 +81,11 @@ async function forward(request: NextRequest, { params }: RouteContext<"/api/bff/
 
   // Account deleted: the cookies are useless now.
   if (response.ok && request.method === "DELETE" && path === "me") clearSession(jar);
-  // A post was published, edited, hidden or deleted (or the account with all its posts):
-  // public pages must not keep showing the old state.
-  if (response.ok && request.method !== "GET" && (path.startsWith("me/posts") || path === "me")) {
-    revalidateTag("posts", { expire: 0 });
-    revalidateTag("seo-resolve", { expire: 0 });
-    sharedResolveCache().clear();
-  }
-  if (response.ok && request.method !== "GET" && DESIGN_WRITES.test(path)) {
-    revalidateTag("designs", { expire: 0 });
+  // Public pages must not keep showing the old state; every such write may also change
+  // what a URL resolves to (status, custom SEO texts, redirects).
+  const writes = PUBLIC_WRITES.filter(([pattern]) => pattern.test(path));
+  if (response.ok && request.method !== "GET" && writes.length > 0) {
+    for (const tag of new Set(writes.flatMap(([, tags]) => tags))) revalidateTag(tag, { expire: 0 });
     revalidateTag("seo-resolve", { expire: 0 });
     sharedResolveCache().clear();
   }

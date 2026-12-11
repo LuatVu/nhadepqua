@@ -12,7 +12,7 @@ const uuid = new ParseUUIDPipe();
 @ApiBearerAuth()
 @Controller('admin/designs')
 @UseGuards(RolesGuard)
-@Roles('ADMIN')
+@Roles('ADMIN', 'MODERATOR')
 export class AdminDesignsController {
   constructor(private readonly review: ReviewService) {}
 

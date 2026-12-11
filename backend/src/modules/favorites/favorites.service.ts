@@ -1,3 +1,4 @@
+import { ownerActive } from '../../common/owner-active.js';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, In } from 'typeorm';
@@ -20,7 +21,8 @@ export class FavoritesService {
 
   async add(userId: string, publicId: number): Promise<void> {
     const [post]: { id: string }[] = await this.db.query(
-      `SELECT id FROM posts WHERE public_id = $1 AND status = 'PUBLISHED' AND deleted_at IS NULL AND expires_at > now()`,
+      `SELECT id FROM posts WHERE public_id = $1 AND status = 'PUBLISHED' AND deleted_at IS NULL AND expires_at > now()
+         AND ${ownerActive('posts.user_id')}`,
       [publicId],
     );
     if (!post) throw new AppException('POST_NOT_FOUND', 'Không tìm thấy tin đăng.', HttpStatus.NOT_FOUND);

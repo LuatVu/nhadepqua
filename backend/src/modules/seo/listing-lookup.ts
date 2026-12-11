@@ -37,7 +37,8 @@ export function listingKeyId(key: ListingKey): string {
  */
 export function buildListingLookup(catalog: CatalogSnapshot): Map<string, ListingKey> {
   const lookup = new Map<string, ListingKey>();
-  const typeCodes: (string | null)[] = [null, ...catalog.propertyTypes.map((t) => t.code)];
+  // Turned-off types keep their pages (UC-ADMIN-08): old links and indexed URLs do not break.
+  const typeCodes: (string | null)[] = [null, ...catalog.propertyTypeByCode.keys()];
   const add = (key: ListingKey) => {
     const slug = listingSlug(key, catalog);
     const existing = lookup.get(slug);

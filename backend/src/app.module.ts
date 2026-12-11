@@ -5,6 +5,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { envValidationSchema, type Env } from './config/env.validation.js';
 import { DatabaseModule } from './database/database.module.js';
 import { AccountModule } from './modules/account/account.module.js';
+import { AdminModule } from './modules/admin/admin.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { AffiliateModule } from './modules/affiliate/affiliate.module.js';
 import { CatalogModule } from './modules/catalog/catalog.module.js';
@@ -58,6 +59,7 @@ import { WalletModule } from './modules/wallet/wallet.module.js';
     AffiliateModule,
     DesignsModule,
     ReportsModule,
+    AdminModule,
   ],
 })
 export class AppModule {}

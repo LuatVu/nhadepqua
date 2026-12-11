@@ -1,3 +1,4 @@
+import { ownerActive } from '../../common/owner-active.js';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { v7 as uuidv7 } from 'uuid';
@@ -88,7 +89,7 @@ export class DesignersService {
       `SELECT pp.slug, pp.public_id, greatest(pp.updated_at, max(d.updated_at)) AS updated_at
        FROM professional_profiles pp JOIN designs d ON d.designer_user_id = pp.user_id AND d.status = 'APPROVED' AND d.deleted_at IS NULL
        JOIN user_roles r ON r.user_id = pp.user_id AND r.role = 'DESIGNER'
-       WHERE pp.kind = 'DESIGNER' GROUP BY pp.user_id ORDER BY pp.public_id`,
+       WHERE pp.kind = 'DESIGNER' AND ${ownerActive('pp.user_id')} GROUP BY pp.user_id ORDER BY pp.public_id`,
     );
     return rows.map((row) => ({ path: designerPath({ slug: row.slug, publicId: Number(row.public_id) }), updatedAt: row.updated_at }));
   }

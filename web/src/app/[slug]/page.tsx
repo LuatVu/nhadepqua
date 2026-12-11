@@ -83,7 +83,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
     const query = parseDesignParams(await searchParams);
     const { meta } = await searchDesigns(designListingSearch(designListing, query));
     const thin = meta.total < designListing.indexMinDesigns;
-    const title = query.page > 1 ? `${designListing.h1} - Trang ${query.page}` : designListing.h1;
+    const title = query.page > 1 ? `${designListing.title} - Trang ${query.page}` : designListing.title;
     const filtered = query.hasFilters;
     return {
       title,
@@ -98,7 +98,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const query = parseListingParams(await searchParams);
   const { meta } = await searchPosts(listingSearch(listing, query));
   const thin = meta.total < listing.indexMinPosts;
-  const title = query.page > 1 ? `${listing.h1} - Trang ${query.page}` : listing.h1;
+  const title = query.page > 1 ? `${listing.title} - Trang ${query.page}` : listing.title;
   return {
     title,
     description: listing.description,

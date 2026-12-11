@@ -10,6 +10,7 @@ export const UPLOAD_PURPOSES = [
   'DESIGN_RENDER',
   'DESIGN_DRAWING',
   'PRODUCT_IMAGE',
+  'HERO_SLIDE',
 ] as const;
 export type UploadPurpose = (typeof UPLOAD_PURPOSES)[number];
 
@@ -37,7 +38,9 @@ export const PURPOSE_RULES: Record<UploadPurpose, PurposeRule> = {
   DESIGN_RENDER: { folder: 'designs', bucket: 'PUBLIC', maxBytes: 25 * 1024 * 1024, allowPdf: false, roles: ['DESIGNER'], sizeLabel: '25 MB' },
   // Original drawings stay private; only watermarked previews are public.
   DESIGN_DRAWING: { folder: 'drawings', bucket: 'PRIVATE', maxBytes: 50 * 1024 * 1024, allowPdf: true, roles: ['DESIGNER'], sizeLabel: '50 MB' },
-  PRODUCT_IMAGE: { folder: 'products', bucket: 'PUBLIC', maxBytes: MAX_IMAGE_BYTES, allowPdf: false, roles: ['ADMIN'], sizeLabel: '10 MB' },
+  PRODUCT_IMAGE: { folder: 'products', bucket: 'PUBLIC', maxBytes: MAX_IMAGE_BYTES, allowPdf: false, roles: ['ADMIN', 'MODERATOR'], sizeLabel: '10 MB' },
+  // Home page backgrounds (UC-ADMIN-09): wide photos, larger than post images.
+  HERO_SLIDE: { folder: 'hero', bucket: 'PUBLIC', maxBytes: 15 * 1024 * 1024, allowPdf: false, roles: ['ADMIN', 'MODERATOR'], sizeLabel: '15 MB' },
 };
 
 /** "%PDF-" at the start of the file. */

@@ -17,6 +17,7 @@ export const MAX_BYTES = 10 * 1024 * 1024;
 const LIMITS: Partial<Record<UploadPurpose, { maxBytes: number; label: string; pdf: boolean }>> = {
   DESIGN_RENDER: { maxBytes: 25 * 1024 * 1024, label: "25 MB", pdf: false },
   DESIGN_DRAWING: { maxBytes: 50 * 1024 * 1024, label: "50 MB", pdf: true },
+  HERO_SLIDE: { maxBytes: 15 * 1024 * 1024, label: "15 MB", pdf: false },
 };
 
 export interface UploadedFile {

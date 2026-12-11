@@ -123,3 +123,77 @@ export async function getAdminProduct(token: string, id: string): Promise<AdminP
 export async function getAdminReports(token: string, query: AdminReportsParams) {
   return unwrap(await api.GET("/api/v1/admin/reports", { headers: auth(token), params: { query } }));
 }
+
+// ---- Admin screens of phase 6 (docs/product/ADMIN_USE_CASES.md) ----
+export type AdminUserSummary = Schemas["AdminUserSummaryDto"];
+export type AdminUserDetail = Schemas["AdminUserDetailDto"];
+export type AdminUsersParams = NonNullable<operations["AdminUsersController_list"]["parameters"]["query"]>;
+export type AuditLog = Schemas["AuditLogDto"];
+export type AuditLogParams = NonNullable<operations["AdminUsersController_auditLog"]["parameters"]["query"]>;
+export type StaffMember = Schemas["StaffMemberDto"];
+export type AdminFee = Schemas["AdminFeeDto"];
+export type AdminPackage = Schemas["AdminPackageDto"];
+export type Dashboard = Schemas["DashboardDto"];
+export type CatalogKind = Schemas["CatalogItemListResponseDto"]["kind"];
+export type CatalogItem = Schemas["CatalogItemDto"];
+export type AdminHeroSlide = Schemas["AdminHeroSlideDto"];
+export type SeoPage = Schemas["SeoPageDto"];
+export type SeoRedirect = Schemas["SeoRedirectDto"];
+
+export async function getAdminDashboard(token: string, from: string, to: string): Promise<Dashboard> {
+  return unwrap(await api.GET("/api/v1/admin/dashboard", { headers: auth(token), params: { query: { from, to } } })).data;
+}
+
+export async function getAdminUsers(token: string, query: AdminUsersParams) {
+  return unwrap(await api.GET("/api/v1/admin/users", { headers: auth(token), params: { query } }));
+}
+
+export async function getAdminUser(token: string, id: string): Promise<AdminUserDetail | null> {
+  const result = await orNull(api.GET("/api/v1/admin/users/{id}", { headers: auth(token), params: { path: { id } } }));
+  return result?.data ?? null;
+}
+
+export async function getAdminUserWalletEntries(token: string, id: string, page: number) {
+  return unwrap(
+    await api.GET("/api/v1/admin/users/{id}/wallet-entries", {
+      headers: auth(token),
+      params: { path: { id }, query: { page, pageSize: 50 } },
+    }),
+  );
+}
+
+export async function getStaff(token: string): Promise<StaffMember[]> {
+  return unwrap(await api.GET("/api/v1/admin/staff", { headers: auth(token) })).data;
+}
+
+export async function getAuditLogs(token: string, query: AuditLogParams) {
+  return unwrap(await api.GET("/api/v1/admin/audit-logs", { headers: auth(token), params: { query } }));
+}
+
+export async function getAuditActions(token: string): Promise<string[]> {
+  return unwrap(await api.GET("/api/v1/admin/audit-logs/actions", { headers: auth(token) })).data;
+}
+
+export async function getAdminFees(token: string): Promise<AdminFee[]> {
+  return unwrap(await api.GET("/api/v1/admin/fees", { headers: auth(token) })).data;
+}
+
+export async function getAdminPackages(token: string): Promise<AdminPackage[]> {
+  return unwrap(await api.GET("/api/v1/admin/packages", { headers: auth(token) })).data;
+}
+
+export async function getAdminCatalog(token: string, kind: CatalogKind): Promise<CatalogItem[]> {
+  return unwrap(await api.GET("/api/v1/admin/catalogs/{kind}", { headers: auth(token), params: { path: { kind } } })).data;
+}
+
+export async function getAdminHeroSlides(token: string) {
+  return unwrap(await api.GET("/api/v1/admin/hero-slides", { headers: auth(token) }));
+}
+
+export async function getSeoPages(token: string, q: string | undefined, page: number) {
+  return unwrap(await api.GET("/api/v1/admin/seo/pages", { headers: auth(token), params: { query: { q, page } } }));
+}
+
+export async function getSeoRedirects(token: string, q: string | undefined, page: number) {
+  return unwrap(await api.GET("/api/v1/admin/seo/redirects", { headers: auth(token), params: { query: { q, page } } }));
+}

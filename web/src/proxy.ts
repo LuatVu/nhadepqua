@@ -1,8 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { apiOrigin } from "@/lib/api/client";
+import { api, apiOrigin } from "@/lib/api/client";
 import { clientIp } from "@/lib/auth/client-ip";
 import { ACCESS_COOKIE, REFRESH_COOKIE, clearSession, writeSession } from "@/lib/auth/cookies";
 import { refreshSession } from "@/lib/auth/refresh";
+import { isSiteEntry, isStaff } from "@/lib/auth/staff";
 import { isSignedInSegment, isStaticSegment } from "@/lib/routes";
 import { sharedResolveCache, type Resolution } from "@/lib/seo/resolve-cache";
 
@@ -81,11 +82,44 @@ async function signedIn(request: NextRequest): Promise<NextResponse> {
   return response;
 }
 
+/**
+ * Opening the home page with a staff session lands in /admin. Only for page loads that
+ * enter the site, so the logo and "Trang chủ" still show the home page. Anything that
+ * fails (API down, expired session) just shows the home page.
+ */
+async function staffEntry(request: NextRequest): Promise<NextResponse> {
+  let accessToken = request.cookies.get(ACCESS_COOKIE)?.value;
+  let tokens: Awaited<ReturnType<typeof refreshSession>> = null;
+  if (!accessToken) {
+    const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
+    if (!refreshToken) return NextResponse.next();
+    tokens = await refreshSession(refreshToken, clientIp(request.headers));
+    // A refused refresh token is spent: drop the cookies, as signed-in pages do.
+    if (!tokens) {
+      const response = NextResponse.next();
+      clearSession(response.cookies);
+      return response;
+    }
+    accessToken = tokens.accessToken;
+  }
+  const me = await api
+    .GET("/api/v1/me", { headers: { Authorization: `Bearer ${accessToken}` }, signal: AbortSignal.timeout(3000) })
+    .catch(() => null);
+  const response = me?.data && isStaff(me.data.data.roles) ? NextResponse.redirect(new URL("/admin", request.url)) : NextResponse.next();
+  // The refresh token was rotated: the browser must keep the new pair.
+  if (tokens) writeSession(response.cookies, tokens);
+  return response;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const first = pathname.split("/")[1] ?? "";
   if (isSignedInSegment(first)) return signedIn(request);
-  if (pathname === "/" || isStaticSegment(first)) return NextResponse.next();
+  if (pathname === "/") {
+    const hasSession = request.cookies.has(ACCESS_COOKIE) || request.cookies.has(REFRESH_COOKIE);
+    return hasSession && isSiteEntry(request.headers) ? staffEntry(request) : NextResponse.next();
+  }
+  if (isStaticSegment(first)) return NextResponse.next();
 
   let result: Resolution;
   try {

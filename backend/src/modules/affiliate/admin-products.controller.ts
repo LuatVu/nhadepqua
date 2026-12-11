@@ -15,7 +15,7 @@ import { ProductsService } from './products.service.js';
 @ApiBearerAuth()
 @Controller('admin/furniture-products')
 @UseGuards(RolesGuard)
-@Roles('ADMIN')
+@Roles('ADMIN', 'MODERATOR')
 export class AdminProductsController {
   constructor(private readonly products: ProductsService) {}
 

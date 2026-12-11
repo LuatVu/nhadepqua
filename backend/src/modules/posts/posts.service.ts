@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, SelectQueryBuilder } from 'typeorm';
+import { ownerActive } from '../../common/owner-active.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import type { PostDetailDto, PostListResponseDto, PostSummaryDto } from './dto/post.dto.js';
 import type { PostSearchQuery, PostSort } from './dto/post-search.dto.js';
@@ -96,6 +97,7 @@ export class PostsService {
       .where('p.public_id = :publicId', { publicId })
       .andWhere("p.status IN ('PUBLISHED', 'EXPIRED')")
       .andWhere('p.deleted_at IS NULL')
+      .andWhere(ownerActive('p.user_id'))
       .getOne();
   }
 
@@ -130,7 +132,7 @@ export class PostsService {
       SELECT transaction_type, property_type, province_code, ward_code,
              count(*) AS total, max(coalesce(bumped_at, published_at)) AS last_published_at
       FROM posts
-      WHERE status = 'PUBLISHED' AND deleted_at IS NULL AND expires_at > now()
+      WHERE status = 'PUBLISHED' AND deleted_at IS NULL AND expires_at > now() AND ${ownerActive('posts.user_id')}
       GROUP BY GROUPING SETS (
         (transaction_type),
         (transaction_type, property_type),
@@ -172,7 +174,8 @@ export class PostsService {
       .createQueryBuilder('p')
       .where("p.status = 'PUBLISHED'")
       .andWhere('p.deleted_at IS NULL')
-      .andWhere('p.expires_at > now()');
+      .andWhere('p.expires_at > now()')
+      .andWhere(ownerActive('p.user_id'));
   }
 
   private applyFilters(

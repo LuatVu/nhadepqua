@@ -22,7 +22,11 @@ export class ResolvedListingDto {
   provinceCode: string | null;
   wardCode: string | null;
   h1: string;
+  /** Page title: the custom one (UC-ADMIN-06) or the h1 */
+  title: string;
   description: string;
+  /** Custom intro in limited Markdown, shown under the list on page 1 */
+  intro: string | null;
   breadcrumbs: BreadcrumbDto[];
   /** Listing pages with fewer visible posts than this are noindex and left out of the sitemap */
   indexMinPosts: number;
@@ -33,7 +37,11 @@ export class ResolvedDesignListingDto {
   houseType: string | null;
   style: string | null;
   h1: string;
+  /** Page title: the custom one (UC-ADMIN-06) or the h1 */
+  title: string;
   description: string;
+  /** Custom intro in limited Markdown, shown under the list on page 1 */
+  intro: string | null;
   breadcrumbs: BreadcrumbDto[];
   /** Design listing pages with fewer approved designs than this are noindex */
   indexMinDesigns: number;

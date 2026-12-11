@@ -1,3 +1,4 @@
+import { ownerActive } from '../../common/owner-active.js';
 import { createHash } from 'node:crypto';
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -39,7 +40,7 @@ export class ClicksService {
       ? await this.db.query(
           `SELECT d.id AS design_id, h.id AS hotspot_id FROM designs d
            LEFT JOIN design_hotspots h ON h.design_id = d.id AND h.id = $2 AND h.product_id = $3
-           WHERE d.public_id = $1 AND d.status = 'APPROVED' AND d.deleted_at IS NULL`,
+           WHERE d.public_id = $1 AND d.status = 'APPROVED' AND d.deleted_at IS NULL AND ${ownerActive('d.designer_user_id')}`,
           [query.design, query.hotspot ?? null, link.product_id],
         )
       : [];

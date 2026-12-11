@@ -253,6 +253,71 @@ export class LedgerService {
     return { replayed: false };
   }
 
+  /**
+   * An administrator adds to or takes from one balance (UC-ADMIN-01), with the reason as
+   * the entry note. Taking more than the balance holds is refused: an adjustment never
+   * makes a balance negative (A2). Crediting PROMO sets the shared promo expiry (D2) when
+   * one is given. The same key again changes nothing.
+   */
+  async adjust(
+    em: EntityManager,
+    userId: string,
+    params: {
+      balanceType: BalanceType;
+      /** Signed VND: positive adds, negative takes */
+      amount: number;
+      key: string;
+      actorId: string;
+      note: string;
+      promoExpiresAt?: Date | null;
+    },
+  ): Promise<{ replayed: boolean; wallet: WalletState }> {
+    const { amount, balanceType, key } = params;
+    if (!Number.isSafeInteger(amount) || amount === 0) throw new Error(`Invalid adjustment ${amount}`);
+    const wallet = await this.lockWallet(em, userId);
+    if ((await this.findByKey(em, key)).length) return { replayed: true, wallet };
+    const before = balanceType === 'MAIN' ? wallet.mainBalance : wallet.promoBalance;
+    if (before + amount < 0) {
+      throw new AppException(
+        'ADJUSTMENT_EXCEEDS_BALANCE',
+        'Số tiền trừ lớn hơn số dư hiện có.',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        { balance: before },
+      );
+    }
+    await this.insert(em, userId, {
+      balanceType,
+      amount,
+      balanceAfter: before + amount,
+      source: 'ADMIN',
+      reason: 'ADMIN_ADJUST',
+      reference: { type: 'USER', id: userId },
+      key,
+      note: params.note,
+      createdBy: params.actorId,
+    });
+    const column = balanceType === 'MAIN' ? 'main_balance' : 'promo_balance';
+    const setExpiry = balanceType === 'PROMO' && amount > 0 && params.promoExpiresAt;
+    await em.query(
+      `UPDATE wallets SET ${column} = ${column} + $2${setExpiry ? ', promo_expires_at = $3' : ''}, updated_at = now()
+       WHERE user_id = $1`,
+      setExpiry ? [userId, amount, params.promoExpiresAt] : [userId, amount],
+    );
+    const [row]: WalletRow[] = await em.query(
+      'SELECT main_balance, promo_balance, promo_expires_at, is_frozen FROM wallets WHERE user_id = $1',
+      [userId],
+    );
+    return { replayed: false, wallet: toState(row) };
+  }
+
+  /** Clears the chargeback freeze (UC-WALLET-06) after an administrator's review. */
+  async unfreeze(em: EntityManager, userId: string): Promise<WalletState> {
+    const wallet = await this.lockWallet(em, userId);
+    if (!wallet.isFrozen) return wallet;
+    await em.query('UPDATE wallets SET is_frozen = false, updated_at = now() WHERE user_id = $1', [userId]);
+    return { ...wallet, isFrozen: false };
+  }
+
   /** Writes off a promotional balance whose time ran out (job). Returns the amount removed. */
   async expirePromo(em: EntityManager, userId: string): Promise<number> {
     const wallet = await this.lockWallet(em, userId);

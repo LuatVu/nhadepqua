@@ -144,17 +144,19 @@
 
 ### 2.12 ADMIN: Quản trị
 
+Mô tả chi tiết UC-ADMIN-01, 02, 05, 06, 07, 08, 09 (đợt 6) và câu hỏi mở A1–A13: [`ADMIN_USE_CASES.md`](ADMIN_USE_CASES.md).
+
 | Mã | Use case | Nền tảng | Nguồn | Ưu tiên | Trạng thái |
 |---|---|---|---|---|---|
-| UC-ADMIN-01 | Quản lý người dùng (khoá, mở, điều chỉnh số dư có ghi lý do) | W | Mới | MVP | Dàn ý |
-| UC-ADMIN-02 | Cấu hình gói, biểu phí, sản phẩm store trên giao diện. Giá ban đầu giữ nguyên hệ thống cũ (D1). Đổi phí = đóng mức cũ, thêm mức mới (giữ lịch sử giá); thêm/sửa gói, giá gốc 1 tháng, số lượt mỗi tháng theo cấp VIP; **trọng số (%) cho từng kỳ hạn và gói tự gia hạn** (100% = giữ giá, 90% = giảm 10%); phí tính theo trọng số của phí khác (ví dụ gia hạn landing page); ánh xạ sản phẩm Apple/Google (giá store phải chỉnh tay cho khớp). Mọi thay đổi ghi nhật ký quản trị | W | Mới | MVP | Đã chốt (D1) |
+| UC-ADMIN-01 | Quản lý người dùng (khoá, mở, điều chỉnh số dư có ghi lý do) | W | Mới | MVP | Đã làm (đợt 6) |
+| UC-ADMIN-02 | Cấu hình gói, biểu phí, sản phẩm store trên giao diện. Giá ban đầu giữ nguyên hệ thống cũ (D1). Đổi phí = đóng mức cũ, thêm mức mới (giữ lịch sử giá); thêm/sửa gói, giá gốc 1 tháng, số lượt mỗi tháng theo cấp VIP; **trọng số (%) cho từng kỳ hạn và gói tự gia hạn** (100% = giữ giá, 90% = giảm 10%); phí tính theo trọng số của phí khác (ví dụ gia hạn landing page); ánh xạ sản phẩm Apple/Google (giá store phải chỉnh tay cho khớp). Mọi thay đổi ghi nhật ký quản trị | W | Mới | MVP | Đã chốt (D1). Đã làm (đợt 6): biểu phí, gói; sản phẩm store hoãn (A6) |
 | UC-ADMIN-03 | Quản lý giao dịch, đối soát (PayOS, Apple, Google) | W | Mới | MVP | Dàn ý |
 | UC-ADMIN-04 | Quản lý job định kỳ | W | Mới | P2 | Dàn ý |
-| UC-ADMIN-05 | Dashboard (tin mới, doanh thu, người dùng) | W | Mới | P2 | Dàn ý |
-| UC-ADMIN-06 | Quản lý nội dung SEO (mô tả trang tỉnh/phường, banner) | W | Mới | P2 | Dàn ý |
-| UC-ADMIN-07 | Phân quyền nhân viên (admin, kiểm duyệt viên) | W | Mới | P2 | Dàn ý |
-| UC-ADMIN-08 | Quản lý danh mục: kiểu nhà, phong cách thiết kế, loại nội thất (thêm, sửa nhãn, sắp xếp, tắt/bật). Không xoá mục đang được dùng, chỉ tắt (D3) | W | Mới | MVP | Đã chốt (D3) |
-| UC-ADMIN-09 | Quản lý ảnh nền hero trang chủ: thêm ảnh (upload lên R2 hoặc đường dẫn https), chữ thay thế (bắt buộc), nguồn/tác giả, link tuỳ chọn, sắp xếp thứ tự, bật/tắt. Trang chủ hiện tối đa 10 ảnh đang bật, tự chuyển 6 giây (T38). Ảnh nên ngang, rộng ≥ 1920 px; chỉ dùng ảnh có quyền sử dụng thương mại | W | Mới | MVP | Đã chốt (T38). Đã làm: bảng `hero_slides`, `GET /hero-slides`, slideshow trên web. Chưa làm: màn hình quản trị (cần đăng nhập/phân quyền) |
+| UC-ADMIN-05 | Dashboard (tin mới, doanh thu, người dùng) | W | Mới | P2 | Đã làm (đợt 6) |
+| UC-ADMIN-06 | Quản lý nội dung SEO (mô tả trang tỉnh/phường, banner) | W | Mới | P2 | Đã làm (đợt 6) |
+| UC-ADMIN-07 | Phân quyền nhân viên (admin, kiểm duyệt viên) | W | Mới | P2 | Đã làm (đợt 6) |
+| UC-ADMIN-08 | Quản lý danh mục: kiểu nhà, phong cách thiết kế, loại nội thất (thêm, sửa nhãn, sắp xếp, tắt/bật). Không xoá mục đang được dùng, chỉ tắt (D3) | W | Mới | MVP | Đã chốt (D3). Đã làm (đợt 6), gồm loại BĐS (A13) |
+| UC-ADMIN-09 | Quản lý ảnh nền hero trang chủ: thêm ảnh (upload lên R2 hoặc đường dẫn https), chữ thay thế (bắt buộc), nguồn/tác giả, link tuỳ chọn, sắp xếp thứ tự, bật/tắt. Trang chủ hiện tối đa 10 ảnh đang bật, tự chuyển 6 giây (T38). Ảnh nên ngang, rộng ≥ 1920 px; chỉ dùng ảnh có quyền sử dụng thương mại | W | Mới | MVP | Đã chốt (T38). Đã làm: bảng `hero_slides`, `GET /hero-slides`, slideshow trên web. Đã làm (đợt 6): màn hình quản trị `/admin/anh-nen` |
 
 ### 2.13 SEO: Tối ưu tìm kiếm (chỉ Web)
 
@@ -245,7 +247,7 @@ Quy tắc mới (dự kiến):
 | PROJECT (thiết kế) | ✔ | ? | ? | Cần bàn |
 | WALLET | PayOS | IAP | Play Billing | Một ví hay tách ví? |
 | PACKAGE | ✔ | ✔ (IAP) | ✔ (Play Billing) | |
-| NOTIFY | Email / web push? | Push | Push | |
+| NOTIFY | web push | Push | Push | |
 | CHAT | ? | ? | ? | Cần bàn |
 | ADMIN / MOD | ✔ | — | — | |
 | DESIGN | ✔ (đăng mẫu chỉ trên desktop) | ✔ xem, tải bản vẽ | ✔ xem, tải bản vẽ | Upload file từ Blender chỉ trên web desktop; bản vẽ miễn phí nên không cần IAP |
@@ -311,6 +313,8 @@ Dùng khi chuyển một use case từ `Dàn ý` sang `Đang bàn` / `Đã chố
 | Ngày | Quyết định | Liên quan |
 |---|---|---|
 | 2026-11-25 | Tạo dàn ý v0.1 | — |
+| 2026-12-08 | Đợt 6 (quản trị): viết chi tiết UC-ADMIN-01, 02, 05, 06, 07, 08, 09 kèm câu hỏi mở A1–A13; đợt 5 làm sau. UC-ADMIN-03, 04 chưa nằm trong đợt này | `ADMIN_USE_CASES.md` |
+| 2026-12-09 | Đợt 6 đã làm: chấp nhận đề xuất A1–A13 (A5: giá mới áp dụng từ kỳ gia hạn kế tiếp). Quyết định kỹ thuật T57–T63 | `ADMIN_USE_CASES.md`, `decisions.md` |
 | 2026-12-08 | Làm đợt 4 trên web (MVP): UC-DESIGN-01, 02, 05, 06, 07, 09, 11, 13 và UC-AFF-01, 02, 04 kèm quản trị tối thiểu (duyệt mẫu, sản phẩm nội thất, báo cáo). Hồ sơ nhà thiết kế thêm liên hệ và ảnh đội ngũ (UC-DESIGN-07). Quyết định kỹ thuật T50–T56 | `../decisions.md` |
 | 2026-12-05 | Cấu trúc URL (T19): gộp phẳng tất cả ở cấp gốc; giao dịch bán `mua-ban-`; trang từng đối tượng có mã ID ở cuối (tin `-pr{id}`); slug kho xưởng `kho-xuong`; tải bản vẽ bắt buộc đăng nhập (Q25) | `../conventions/seo.md`, UC-SEARCH-03, UC-DESIGN-11 |
 | 2026-12-05 | Lượt gói không cộng dồn, hết tháng thì mất (D7). Giá tính theo trọng số làm tròn tới 1.000đ gần nhất (D8) | UC-PACKAGE-02/03, `../conventions/payments.md` |

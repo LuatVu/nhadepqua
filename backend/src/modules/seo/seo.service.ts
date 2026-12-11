@@ -46,29 +46,12 @@ export class SeoService {
     const segments = path.split('/').filter(Boolean);
     const snapshot = await this.catalog.get();
 
-    if (segments.length === 1) {
-      const [segment] = segments;
-      const object = OBJECT_PATH_RE.exec(segment);
-      if (object) return this.resolveObject(object[1], object[2], Number(object[3]));
-
-      const designKey = (await this.designListingLookup()).get(segment);
-      if (designKey) {
-        return {
-          kind: 'design-listing',
-          canonicalPath: `/${segment}`,
-          designListing: { ...designKey, ...designListingTexts(designKey, snapshot), indexMinDesigns: DESIGN_LISTING_INDEX_MIN },
-        };
-      }
-
-      const key = (await this.listingLookup()).get(segment);
-      if (key) {
-        const texts = listingTexts(key, snapshot);
-        return {
-          kind: 'listing',
-          canonicalPath: `/${segment}`,
-          listing: { ...key, ...texts, indexMinPosts: LISTING_INDEX_MIN_POSTS },
-        };
-      }
+    const page = await this.resolvePage(path);
+    if (page) {
+      const content = page.kind === 'listing' || page.kind === 'design-listing' ? await this.pageContent(page.canonicalPath!) : null;
+      if (page.listing) page.listing = withContent(page.listing, content);
+      if (page.designListing) page.designListing = withContent(page.designListing, content);
+      return page;
     }
 
     const redirect = await this.redirects.findOneBy({ fromPath: path });
@@ -89,6 +72,54 @@ export class SeoService {
       };
     }
     return { kind: 'not_found' };
+  }
+
+  /**
+   * A live page at this path (listing, design listing, post, design, designer, or their
+   * canonical redirect), without custom SEO content; null when the path is no page.
+   * Redirects and legacy paths are not looked at (admin checks use this too).
+   */
+  async resolvePage(rawPath: string): Promise<ResolveResultDto | null> {
+    const path = normalizePath(rawPath);
+    const segments = path.split('/').filter(Boolean);
+    if (segments.length !== 1) return null;
+    const [segment] = segments;
+    const snapshot = await this.catalog.get();
+    const object = OBJECT_PATH_RE.exec(segment);
+    if (object) {
+      const result = await this.resolveObject(object[1], object[2], Number(object[3]));
+      return result.kind === 'not_found' ? null : result;
+    }
+
+    const designKey = (await this.designListingLookup()).get(segment);
+    if (designKey) {
+      const texts = designListingTexts(designKey, snapshot);
+      return {
+        kind: 'design-listing',
+        canonicalPath: `/${segment}`,
+        designListing: { ...designKey, ...texts, title: texts.h1, intro: null, indexMinDesigns: DESIGN_LISTING_INDEX_MIN },
+      };
+    }
+
+    const key = (await this.listingLookup()).get(segment);
+    if (key) {
+      const texts = listingTexts(key, snapshot);
+      return {
+        kind: 'listing',
+        canonicalPath: `/${segment}`,
+        listing: { ...key, ...texts, title: texts.h1, intro: null, indexMinPosts: LISTING_INDEX_MIN_POSTS },
+      };
+    }
+    return null;
+  }
+
+  /** Custom title, description and intro of a listing page (UC-ADMIN-06), or null. */
+  private async pageContent(path: string): Promise<SeoPageContent | null> {
+    const [row]: { meta_title: string | null; meta_description: string | null; intro: string | null }[] = await this.redirects.query(
+      'SELECT meta_title, meta_description, intro FROM seo_page_contents WHERE path = $1',
+      [path],
+    );
+    return row ? { metaTitle: row.meta_title, metaDescription: row.meta_description, intro: row.intro } : null;
   }
 
   /** Listing pages with enough posts, for the sitemap. */
@@ -123,7 +154,7 @@ export class SeoService {
       if (!design) return { kind: 'not_found' };
       // Deleted by its designer: gone for good. Draft, waiting or rejected: may come back.
       if (design.deletedAt) return { kind: 'gone' };
-      if (design.status !== 'APPROVED') return { kind: 'not_found' };
+      if (!(await this.designs.isVisible(publicId))) return { kind: 'not_found' };
       const canonicalPath = designPath(design);
       if (slug !== design.slug) return { kind: 'redirect', location: canonicalPath, statusCode: 301 };
       return { kind: 'design', canonicalPath, design: { publicId } };
@@ -193,6 +224,23 @@ export class SeoService {
     }
     return this.lookup.map;
   }
+}
+
+export interface SeoPageContent {
+  metaTitle: string | null;
+  metaDescription: string | null;
+  intro: string | null;
+}
+
+/** Custom values replace the automatic title and description; the intro is added. */
+function withContent<T extends { title: string; description: string; intro: string | null }>(texts: T, content: SeoPageContent | null): T {
+  if (!content) return texts;
+  return {
+    ...texts,
+    title: content.metaTitle || texts.title,
+    description: content.metaDescription || texts.description,
+    intro: content.intro || null,
+  };
 }
 
 /** Decodes, drops the trailing slash and collapses repeated slashes. */

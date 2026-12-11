@@ -14,11 +14,13 @@ import {
 export interface CatalogSnapshot {
   provinces: ProvinceEntity[];
   wards: WardEntity[];
+  /** Active property types, in display order (forms, filters) */
   propertyTypes: PropertyTypeEntity[];
   vipLevels: VipLevelEntity[];
   provinceByCode: Map<string, ProvinceEntity>;
   wardByCode: Map<string, WardEntity>;
   wardsByProvince: Map<string, WardEntity[]>;
+  /** Every property type, active or not: a turned-off type keeps its labels and listing URLs */
   propertyTypeByCode: Map<string, PropertyTypeEntity>;
   /** Active design house types and styles, in display order */
   designHouseTypes: DesignHouseTypeEntity[];
@@ -61,6 +63,11 @@ export class CatalogService implements OnModuleInit {
     await this.get();
   }
 
+  /** Reload on the next read (an administrator changed a catalog, UC-ADMIN-08). */
+  invalidate(): void {
+    this.loadedAt = 0;
+  }
+
   async get(): Promise<CatalogSnapshot> {
     if (this.snapshot && Date.now() - this.loadedAt < RELOAD_INTERVAL_MS) {
       return this.snapshot;
@@ -75,7 +82,7 @@ export class CatalogService implements OnModuleInit {
     const [provinces, wards, propertyTypes, vipLevels, houseTypes, styles, furniture] = await Promise.all([
       this.provinces.find({ order: { sortOrder: 'ASC', name: 'ASC' } }),
       this.wards.find({ order: { name: 'ASC' } }),
-      this.propertyTypes.find({ where: { isActive: true }, order: { sortOrder: 'ASC' } }),
+      this.propertyTypes.find({ order: { sortOrder: 'ASC' } }),
       this.vipLevels.find({ order: { rank: 'DESC' } }),
       this.houseTypes.find({ order: { sortOrder: 'ASC' } }),
       this.styles.find({ order: { sortOrder: 'ASC' } }),
@@ -91,7 +98,7 @@ export class CatalogService implements OnModuleInit {
     this.snapshot = {
       provinces,
       wards,
-      propertyTypes,
+      propertyTypes: propertyTypes.filter((t) => t.isActive),
       vipLevels,
       provinceByCode: new Map(provinces.map((p) => [p.code, p])),
       wardByCode: new Map(wards.map((w) => [w.code, w])),

@@ -41,7 +41,7 @@ export class ReportsController {
   @Get('admin/reports')
   @ApiBearerAuth()
   @UseGuards(RolesGuard)
-  @Roles('ADMIN')
+  @Roles('ADMIN', 'MODERATOR')
   @ApiTags('admin')
   @ApiOperation({ summary: 'Báo cáo vi phạm mẫu nhà, đang mở cũ trước' })
   list(@Query() query: AdminReportsQuery): Promise<AdminReportListResponseDto> {
@@ -52,7 +52,7 @@ export class ReportsController {
   @HttpCode(204)
   @ApiBearerAuth()
   @UseGuards(RolesGuard)
-  @Roles('ADMIN')
+  @Roles('ADMIN', 'MODERATOR')
   @ApiTags('admin')
   @ApiOperation({ summary: 'Xử lý báo cáo: gỡ mẫu (từ chối kèm ghi chú, đóng mọi báo cáo của mẫu) hoặc bỏ qua' })
   async resolve(@CurrentUser() user: UserEntity, @Param('id', ParseUUIDPipe) id: string, @Body() body: ResolveReportBody): Promise<void> {

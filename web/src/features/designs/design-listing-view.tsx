@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { inputClass } from "@/components/form";
 import { Pagination } from "@/components/pagination";
+import { LimitedMarkdown } from "@/lib/markdown/limited-markdown";
 import type { Schemas } from "@/lib/api/client";
 import { getDesignOptions, searchDesigns, type DesignOptions } from "@/lib/api/public";
 import { JsonLd, absoluteUrl, breadcrumbLd } from "@/lib/seo/json-ld";
@@ -138,6 +139,12 @@ export async function DesignListingView({
         )}
         <Pagination page={params.page} totalPages={totalPages} hrefFor={(page) => `${path}${designQuery({ ...params, page })}`} />
       </div>
+
+      {listing.intro && params.page === 1 ? (
+        <section aria-label="Giới thiệu" className="mt-10 rounded-md border border-border bg-surface p-6">
+          <LimitedMarkdown source={listing.intro} />
+        </section>
+      ) : null}
 
       <nav aria-label="Mẫu nhà liên quan" className="mt-10 grid gap-6 rounded-md border border-border bg-surface p-6 md:grid-cols-2">
         <section>

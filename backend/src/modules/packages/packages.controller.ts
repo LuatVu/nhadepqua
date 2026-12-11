@@ -5,7 +5,7 @@ import { Throttle } from '@nestjs/throttler';
 import { ApiIdempotencyKey, IdempotencyKey } from '../../common/idempotency-key.js';
 import { AppThrottlerGuard } from '../../common/throttle.guard.js';
 import type { UserEntity } from '../users/user.entities.js';
-import { FeesService, POST_FEE_ACTIONS } from '../billing/fees.service.js';
+import { FEE_ACTION_LABELS, FeesService, POST_FEE_ACTIONS } from '../billing/fees.service.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import {
   FeeListResponseDto,
@@ -16,13 +16,6 @@ import {
   SubscriptionResponseDto,
 } from './dto/packages.dto.js';
 import { PackagePurchasesService } from './package-purchases.service.js';
-
-const ACTION_LABELS: Record<string, string> = {
-  POST_PUBLISH: 'Đăng tin',
-  POST_RENEW: 'Gia hạn tin',
-  POST_BUMP: 'Đẩy tin',
-  POST_UPGRADE: 'Nâng cấp VIP',
-};
 
 @ApiTags('packages')
 @Controller()
@@ -56,7 +49,7 @@ export class PackagesController {
             (vips.find((v) => v.code === b.vipLevel)?.rank ?? 0) - (vips.find((v) => v.code === a.vipLevel)?.rank ?? 0),
         )
         .map((fee) => ({
-          action: { code: fee.action, label: ACTION_LABELS[fee.action] ?? fee.action },
+          action: { code: fee.action, label: FEE_ACTION_LABELS[fee.action] ?? fee.action },
           vipLevel: { code: fee.vipLevel!, label: vips.find((v) => v.code === fee.vipLevel)?.label ?? fee.vipLevel! },
           amount: fee.amount,
           durationDays: fee.durationDays,

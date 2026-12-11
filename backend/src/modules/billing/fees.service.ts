@@ -12,6 +12,18 @@ export type FeeAction =
   | 'LANDING_PUBLISH'
   | 'LANDING_RENEW';
 
+export const FEE_ACTION_LABELS: Record<FeeAction, string> = {
+  POST_PUBLISH: 'Đăng tin',
+  POST_RENEW: 'Gia hạn tin',
+  POST_BUMP: 'Đẩy tin',
+  POST_UPGRADE: 'Nâng cấp VIP',
+  LANDING_PUBLISH: 'Xuất bản landing page',
+  LANDING_RENEW: 'Gia hạn landing page',
+};
+
+/** Fees that set how long the item shows (days). */
+export const FEES_WITH_DURATION: readonly FeeAction[] = ['POST_PUBLISH', 'POST_RENEW', 'LANDING_PUBLISH', 'LANDING_RENEW'];
+
 export const POST_FEE_ACTIONS = ['POST_PUBLISH', 'POST_RENEW', 'POST_BUMP', 'POST_UPGRADE'] as const;
 
 export interface Fee {

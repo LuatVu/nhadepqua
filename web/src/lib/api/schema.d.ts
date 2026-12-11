@@ -1389,6 +1389,475 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tìm người dùng theo tên, email, SĐT, mã; lọc trạng thái, vai trò, ví bị khoá */
+        get: operations["AdminUsersController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chi tiết một người dùng: phương thức đăng nhập, ví, gói, tin, mẫu, nhật ký */
+        get: operations["AdminUsersController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Khoá tài khoản: đăng xuất mọi thiết bị, ẩn tin và mẫu khỏi trang công khai */
+        post: operations["AdminUsersController_lock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mở khoá tài khoản */
+        post: operations["AdminUsersController_unlock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/wallet-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Toàn bộ lịch sử ví của một người dùng, mới nhất trước */
+        get: operations["AdminUsersController_walletEntries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/wallet-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cộng hoặc trừ số dư (MAIN/PROMO) kèm lý do; không làm số dư âm */
+        post: operations["AdminUsersController_adjust"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/wallet/unfreeze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mở khoá ví bị khoá do ngân hàng hoàn giao dịch (UC-WALLET-06) */
+        post: operations["AdminUsersController_unfreeze"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gán vai trò (ADMIN, MODERATOR, DESIGNER) cho tài khoản đang hoạt động */
+        post: operations["AdminUsersController_grant"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users/{id}/roles/{role}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Gỡ vai trò; không gỡ được quản trị viên cuối cùng hoặc quyền quản trị của chính mình */
+        post: operations["AdminUsersController_revoke"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nhân viên và nhà thiết kế (mọi người có vai trò) */
+        get: operations["AdminUsersController_staffList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nhật ký quản trị, mới nhất trước; lọc theo người làm, hành động, đối tượng, ngày */
+        get: operations["AdminUsersController_auditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/audit-logs/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Các loại hành động đã có trong nhật ký (cho bộ lọc) */
+        get: operations["AdminUsersController_auditActions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Biểu phí đang áp dụng theo hành động và cấp tin */
+        get: operations["AdminPricingController_fees"];
+        put?: never;
+        /** Đổi phí: đóng mức đang áp dụng, thêm mức mới có hiệu lực ngay (giữ lịch sử giá) */
+        post: operations["AdminPricingController_changeFee"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/fees/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lịch sử giá của một hành động / cấp tin, mới nhất trước */
+        get: operations["AdminPricingController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mọi gói (cả gói đã tắt), lượt mỗi tháng, kỳ hạn và giá tính ra */
+        get: operations["AdminPricingController_packages"];
+        put?: never;
+        /** Thêm gói */
+        post: operations["AdminPricingController_createPackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sửa gói: tên, giá 1 tháng, lượt, kỳ hạn và trọng số, bật/tắt. Kỳ hạn bỏ đi thì tắt, không xoá */
+        put: operations["AdminPricingController_updatePackage"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/packages/price-preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Giá từng kỳ hạn do server tính (giá 1 tháng × số tháng × trọng số, làm tròn 1.000đ) */
+        post: operations["AdminPricingController_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Số liệu theo khoảng ngày, so với kỳ trước; số tiền chỉ trả cho quản trị viên */
+        get: operations["AdminContentController_getDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalogs/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mục của một danh mục, kể cả mục đã tắt, kèm số đối tượng đang dùng */
+        get: operations["AdminContentController_catalog"];
+        put?: never;
+        /** Thêm mục; đường dẫn kiểm tra trùng với mọi trang danh sách, cố định sau khi tạo */
+        post: operations["AdminContentController_createItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalogs/{kind}/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Xoá mục chưa từng được dùng; mục đang dùng chỉ tắt được */
+        delete: operations["AdminContentController_deleteItem"];
+        options?: never;
+        head?: never;
+        /** Sửa nhãn, bật/tắt một mục */
+        patch: operations["AdminContentController_updateItem"];
+        trace?: never;
+    };
+    "/api/v1/admin/catalogs/{kind}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sắp xếp lại cả danh mục */
+        put: operations["AdminContentController_reorderItems"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/hero-slides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mọi ảnh nền trang chủ theo thứ tự, kể cả ảnh đã tắt */
+        get: operations["AdminContentController_heroSlides"];
+        put?: never;
+        /** Thêm ảnh nền (ảnh tải lên rộng từ 1280 px, hoặc đường dẫn https), xác nhận quyền sử dụng */
+        post: operations["AdminContentController_createSlide"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/hero-slides/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sắp xếp lại ảnh nền */
+        put: operations["AdminContentController_reorderSlides"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/hero-slides/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Sửa ảnh nền */
+        put: operations["AdminContentController_updateSlide"];
+        post?: never;
+        /** Xoá ảnh nền */
+        delete: operations["AdminContentController_deleteSlide"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/seo/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trang danh sách đã có tiêu đề, mô tả hoặc đoạn giới thiệu riêng */
+        get: operations["AdminContentController_seoPages"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/seo/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Nội dung SEO của một trang danh sách (tự động và riêng); 422 nếu không phải trang danh sách */
+        get: operations["AdminContentController_seoPage"];
+        /** Lưu nội dung riêng; để trống tất cả thì trang quay về nội dung tự động */
+        put: operations["AdminContentController_saveSeoPage"];
+        post?: never;
+        /** Xoá nội dung riêng của một trang */
+        delete: operations["AdminContentController_deleteSeoPage"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/seo/redirects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chuyển hướng 301/308 và đường dẫn đã gỡ (410), kèm số lượt */
+        get: operations["AdminContentController_redirects"];
+        /** Thêm hoặc sửa chuyển hướng; đường dẫn cũ không được là trang đang hoạt động, không tạo vòng lặp */
+        put: operations["AdminContentController_saveRedirect"];
+        post?: never;
+        /** Xoá chuyển hướng */
+        delete: operations["AdminContentController_deleteRedirect"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1568,7 +2037,11 @@ export interface components {
             provinceCode: string | null;
             wardCode: string | null;
             h1: string;
+            /** @description Page title: the custom one (UC-ADMIN-06) or the h1 */
+            title: string;
             description: string;
+            /** @description Custom intro in limited Markdown, shown under the list on page 1 */
+            intro: string | null;
             breadcrumbs: components["schemas"]["BreadcrumbDto"][];
             /** @description Listing pages with fewer visible posts than this are noindex and left out of the sitemap */
             indexMinPosts: number;
@@ -1583,7 +2056,11 @@ export interface components {
             houseType: string | null;
             style: string | null;
             h1: string;
+            /** @description Page title: the custom one (UC-ADMIN-06) or the h1 */
+            title: string;
             description: string;
+            /** @description Custom intro in limited Markdown, shown under the list on page 1 */
+            intro: string | null;
             breadcrumbs: components["schemas"]["BreadcrumbDto"][];
             /** @description Design listing pages with fewer approved designs than this are noindex */
             indexMinDesigns: number;
@@ -1593,7 +2070,7 @@ export interface components {
         };
         ResolveResultDto: {
             /** @enum {string} */
-            kind: "design" | "designer" | "post" | "listing" | "design-listing" | "redirect" | "gone" | "not_found";
+            kind: "design" | "designer" | "listing" | "post" | "design-listing" | "redirect" | "gone" | "not_found";
             canonicalPath?: string;
             listing?: components["schemas"]["ResolvedListingDto"];
             post?: components["schemas"]["ResolvedPostDto"];
@@ -1990,7 +2467,7 @@ export interface components {
              * @description DESIGN_* and PROFILE_* need the DESIGNER role, PRODUCT_IMAGE the ADMIN role
              * @enum {string}
              */
-            purpose: "POST_IMAGE" | "AVATAR" | "PROFILE_COVER" | "PROFILE_GALLERY" | "DESIGN_RENDER" | "DESIGN_DRAWING" | "PRODUCT_IMAGE";
+            purpose: "POST_IMAGE" | "AVATAR" | "PROFILE_COVER" | "PROFILE_GALLERY" | "DESIGN_RENDER" | "DESIGN_DRAWING" | "PRODUCT_IMAGE" | "HERO_SLIDE";
             /**
              * @description image/jpeg, image/png or image/webp; application/pdf only for DESIGN_DRAWING (SVG is never accepted)
              * @enum {string}
@@ -2549,6 +3026,502 @@ export interface components {
              */
             action: "TAKE_DOWN" | "DISMISS";
             note: string;
+        };
+        AdminUserSummaryDto: {
+            /** @enum {string} */
+            status: "ACTIVE" | "LOCKED" | "DELETED";
+            roles: ("ADMIN" | "MODERATOR" | "DESIGNER")[];
+            id: string;
+            displayName: string;
+            email: string | null;
+            phone: string | null;
+            /** @description Sign-in methods: GOOGLE, FACEBOOK, APPLE, DEV */
+            providers: string[];
+            mainBalance: number;
+            promoBalance: number;
+            walletFrozen: boolean;
+            visiblePosts: number;
+            createdAt: string;
+            lastLoginAt: string | null;
+        };
+        AdminUserListResponseDto: {
+            data: components["schemas"]["AdminUserSummaryDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        AdminIdentityDto: {
+            provider: string;
+            email: string | null;
+            lastUsedAt: string | null;
+        };
+        AdminWalletDto: {
+            mainBalance: number;
+            promoBalance: number;
+            promoExpiresAt: string | null;
+            isFrozen: boolean;
+        };
+        AdminQuotaDto: {
+            vipLevel: components["schemas"]["CodeLabelDto"];
+            remaining: number;
+            total: number;
+        };
+        AdminUserPackageDto: {
+            packageName: string;
+            isFree: boolean;
+            startsAt: string;
+            expiresAt: string;
+            quotas: components["schemas"]["AdminQuotaDto"][];
+        };
+        AdminSubscriptionDto: {
+            packageName: string;
+            months: number;
+            channel: string;
+            status: string;
+            autoRenew: boolean;
+            currentPeriodEnd: string;
+        };
+        StatusCountDto: {
+            status: string;
+            total: number;
+        };
+        UserRefDto: {
+            id: string;
+            displayName: string;
+            status: string;
+        };
+        AuditLogDto: {
+            id: number;
+            actor: {
+                id: string;
+                displayName: string;
+            };
+            action: string;
+            targetType: string;
+            targetId: string;
+            reason: string | null;
+            before: Record<string, never>;
+            after: Record<string, never>;
+            createdAt: string;
+        };
+        AdminUserDetailDto: {
+            /** @enum {string} */
+            status: "ACTIVE" | "LOCKED" | "DELETED";
+            roles: ("ADMIN" | "MODERATOR" | "DESIGNER")[];
+            id: string;
+            displayName: string;
+            email: string | null;
+            phone: string | null;
+            /** @description Sign-in methods: GOOGLE, FACEBOOK, APPLE, DEV */
+            providers: string[];
+            mainBalance: number;
+            promoBalance: number;
+            walletFrozen: boolean;
+            visiblePosts: number;
+            createdAt: string;
+            lastLoginAt: string | null;
+            avatarUrl: string | null;
+            identities: components["schemas"]["AdminIdentityDto"][];
+            wallet: components["schemas"]["AdminWalletDto"];
+            packages: components["schemas"]["AdminUserPackageDto"][];
+            subscriptions: components["schemas"]["AdminSubscriptionDto"][];
+            posts: components["schemas"]["StatusCountDto"][];
+            designs: components["schemas"]["StatusCountDto"][];
+            /** @description Other accounts with the same email (merging is handled later, A3) */
+            sameEmailUsers: components["schemas"]["UserRefDto"][];
+            recentEntries: components["schemas"]["WalletEntryDto"][];
+            recentAudit: components["schemas"]["AuditLogDto"][];
+        };
+        AdminUserResponseDto: {
+            data: components["schemas"]["AdminUserDetailDto"];
+        };
+        ReasonBody: {
+            reason: string;
+        };
+        AdminWalletEntriesResponseDto: {
+            data: components["schemas"]["WalletEntryDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        WalletAdjustBody: {
+            reason: string;
+            /** @enum {string} */
+            balanceType: "MAIN" | "PROMO";
+            /** @enum {string} */
+            direction: "CREDIT" | "DEBIT";
+            /** @description VND, whole number */
+            amount: number;
+            /** @description PROMO credit: new expiry of the whole promotional balance (D2) */
+            promoExpiresAt?: string;
+        };
+        AdminWalletResponseDto: {
+            data: components["schemas"]["AdminWalletDto"];
+        };
+        RoleBody: {
+            reason: string;
+            /** @enum {string} */
+            role: "ADMIN" | "MODERATOR" | "DESIGNER";
+        };
+        StaffMemberDto: {
+            /** @enum {string} */
+            role: "ADMIN" | "MODERATOR" | "DESIGNER";
+            userId: string;
+            displayName: string;
+            email: string | null;
+            grantedAt: string;
+            grantedBy: string | null;
+        };
+        StaffListResponseDto: {
+            data: components["schemas"]["StaffMemberDto"][];
+        };
+        AuditLogListResponseDto: {
+            data: components["schemas"]["AuditLogDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        AuditActionsResponseDto: {
+            data: string[];
+        };
+        AdminFeeDto: {
+            /** @description fee_schedules row in force */
+            id: string;
+            action: components["schemas"]["CodeLabelDto"];
+            /** @description null: landing page fees (no VIP level) */
+            vipLevel: components["schemas"]["CodeLabelDto"] | null;
+            /** @description Fixed amount (VND), or null when weighted */
+            amount: number | null;
+            /** @description Weighted on another fee of the same VIP level */
+            baseAction: components["schemas"]["CodeLabelDto"] | null;
+            pricePercent: number | null;
+            /** @description What users pay now, VND (weighted fees computed and rounded, D8) */
+            effectiveAmount: number | null;
+            durationDays: number | null;
+            activeFrom: string;
+        };
+        AdminFeeListResponseDto: {
+            data: components["schemas"]["AdminFeeDto"][];
+        };
+        AdminFeeHistoryDto: {
+            id: string;
+            amount: number | null;
+            baseAction: string | null;
+            pricePercent: number | null;
+            durationDays: number | null;
+            activeFrom: string;
+            activeTo: string | null;
+            createdBy: string | null;
+        };
+        AdminFeeHistoryResponseDto: {
+            data: components["schemas"]["AdminFeeHistoryDto"][];
+        };
+        FeeChangeBody: {
+            reason: string;
+            /** @enum {string} */
+            action: "POST_PUBLISH" | "POST_RENEW" | "POST_BUMP" | "POST_UPGRADE" | "LANDING_PUBLISH" | "LANDING_RENEW";
+            /** @description Required for post fees, absent for landing page fees */
+            vipLevel?: string | null;
+            /** @description VND, a multiple of 1.000đ */
+            amount?: number | null;
+            /** @enum {string|null} */
+            baseAction?: "POST_PUBLISH" | "POST_RENEW" | "POST_BUMP" | "POST_UPGRADE" | "LANDING_PUBLISH" | "LANDING_RENEW" | null;
+            /** @description 0 < percent ≤ 100, at most two decimals */
+            pricePercent?: number | null;
+            /** @description Days shown, for publish and renew fees */
+            durationDays?: number | null;
+        };
+        AdminPackageQuotaDto: {
+            vipLevel: components["schemas"]["CodeLabelDto"];
+            quantity: number;
+        };
+        AdminPackagePriceDto: {
+            id: string;
+            months: number;
+            isSubscription: boolean;
+            pricePercent: number;
+            isActive: boolean;
+            /** @description VND, computed by the server (D6, D8) */
+            amount: number;
+        };
+        AdminPackageDto: {
+            id: string;
+            code: string;
+            name: string;
+            description: string | null;
+            monthlyPrice: number;
+            isFree: boolean;
+            isActive: boolean;
+            sortOrder: number;
+            /** @description Every VIP level, 0 when the package gives none */
+            quotas: components["schemas"]["AdminPackageQuotaDto"][];
+            prices: components["schemas"]["AdminPackagePriceDto"][];
+            /** @description Wallet subscriptions still renewing */
+            activeSubscriptions: number;
+        };
+        AdminPackageListResponseDto: {
+            data: components["schemas"]["AdminPackageDto"][];
+        };
+        PackageQuotaInput: {
+            vipLevel: string;
+            quantity: number;
+        };
+        PackagePriceInput: {
+            months: number;
+            isSubscription: boolean;
+            pricePercent: number;
+            isActive: boolean;
+        };
+        CreatePackageBody: {
+            reason: string;
+            /** @description Fixed once created, e.g. "PLATINUM" */
+            code: string;
+            name: string;
+            description?: string | null;
+            /** @description VND for one month, a multiple of 1.000đ; 0 for the free package */
+            monthlyPrice: number;
+            isActive: boolean;
+            sortOrder: number;
+            quotas: components["schemas"]["PackageQuotaInput"][];
+            /** @description Terms on sale; a term left out is turned off (never deleted: old purchases point to it) */
+            prices: components["schemas"]["PackagePriceInput"][];
+        };
+        AdminPackageResponseDto: {
+            data: components["schemas"]["AdminPackageDto"];
+        };
+        PackageBody: {
+            reason: string;
+            name: string;
+            description?: string | null;
+            /** @description VND for one month, a multiple of 1.000đ; 0 for the free package */
+            monthlyPrice: number;
+            isActive: boolean;
+            sortOrder: number;
+            quotas: components["schemas"]["PackageQuotaInput"][];
+            /** @description Terms on sale; a term left out is turned off (never deleted: old purchases point to it) */
+            prices: components["schemas"]["PackagePriceInput"][];
+        };
+        PreviewTermInput: {
+            months: number;
+            pricePercent: number;
+        };
+        PricePreviewBody: {
+            monthlyPrice: number;
+            prices: components["schemas"]["PreviewTermInput"][];
+        };
+        PricePreviewDto: {
+            /** @description VND */
+            amount: number;
+            months: number;
+            pricePercent: number;
+        };
+        PricePreviewResponseDto: {
+            data: components["schemas"]["PricePreviewDto"][];
+        };
+        MetricDto: {
+            value: number;
+            /** @description null for snapshots that have no history (e.g. posts showing now) */
+            previous: number | null;
+        };
+        DashboardUsersDto: {
+            newUsers: components["schemas"]["MetricDto"];
+            /** @description Signed in during the range (last sign-in only, so an approximation) */
+            activeUsers: components["schemas"]["MetricDto"];
+            totalUsers: components["schemas"]["MetricDto"];
+        };
+        CodeAmountDto: {
+            code: string;
+            label: string;
+            value: number;
+        };
+        DashboardPostsDto: {
+            /** @description First published in the range */
+            newPosts: components["schemas"]["MetricDto"];
+            /** @description Showing now */
+            visiblePosts: components["schemas"]["MetricDto"];
+            /** @description Expiry date fell in the range */
+            expiredPosts: components["schemas"]["MetricDto"];
+            newPostsByVip: components["schemas"]["CodeAmountDto"][];
+        };
+        DashboardMoneyDto: {
+            /** @description Money paid in (PayOS; later App Store / Google Play), VND */
+            topups: components["schemas"]["MetricDto"];
+            topupsByChannel: components["schemas"]["CodeAmountDto"][];
+            /** @description Spent from the main balance on services (A8; promotional money excluded), VND */
+            usage: components["schemas"]["MetricDto"];
+            usageByReason: components["schemas"]["CodeAmountDto"][];
+        };
+        DashboardDesignsDto: {
+            /** @description Waiting for review now */
+            pendingReview: number;
+            openReports: number;
+            downloads: components["schemas"]["MetricDto"];
+            furnitureClicks: components["schemas"]["MetricDto"];
+        };
+        FailedJobDto: {
+            jobName: string;
+            finishedAt: string | null;
+            error: string | null;
+        };
+        DashboardAttentionDto: {
+            pendingDesigns: number;
+            openReports: number;
+            frozenWallets: number;
+            /** @description Failed job runs in the last 24 hours */
+            failedJobs: components["schemas"]["FailedJobDto"][];
+        };
+        DashboardDayDto: {
+            /** @description YYYY-MM-DD */
+            date: string;
+            newUsers: number;
+            newPosts: number;
+            /** @description null when the viewer may not see money (moderators) */
+            topups: number | null;
+        };
+        DashboardDto: {
+            from: string;
+            to: string;
+            previousFrom: string;
+            previousTo: string;
+            users: components["schemas"]["DashboardUsersDto"];
+            posts: components["schemas"]["DashboardPostsDto"];
+            /** @description Administrators only (A7) */
+            money: components["schemas"]["DashboardMoneyDto"] | null;
+            designs: components["schemas"]["DashboardDesignsDto"];
+            attention: components["schemas"]["DashboardAttentionDto"];
+            days: components["schemas"]["DashboardDayDto"][];
+        };
+        DashboardResponseDto: {
+            data: components["schemas"]["DashboardDto"];
+        };
+        CatalogItemDto: {
+            code: string;
+            label: string;
+            /** @description null for furniture categories (no public page) */
+            slug: string | null;
+            /** @description Public listing URL of this entry, null when it has none */
+            path: string | null;
+            sortOrder: number;
+            isActive: boolean;
+            /** @description Posts, designs or products using it; used entries cannot be deleted */
+            usage: number;
+        };
+        CatalogItemListResponseDto: {
+            /** @enum {string} */
+            kind: "property-types" | "house-types" | "design-styles" | "furniture-categories";
+            data: components["schemas"]["CatalogItemDto"][];
+        };
+        CreateCatalogItemBody: {
+            label: string;
+            /** @description Default: from the label, e.g. "WABI_SABI" */
+            code?: string;
+            /** @description Default: from the label, e.g. "wabi-sabi"; fixed once created */
+            slug?: string;
+        };
+        UpdateCatalogItemBody: {
+            label?: string;
+            isActive?: boolean;
+        };
+        CatalogOrderBody: {
+            /** @description Every code of the catalog, in the new order */
+            codes: string[];
+        };
+        AdminHeroSlideDto: {
+            id: string;
+            imageUrl: string;
+            alt: string;
+            caption: string | null;
+            credit: string | null;
+            linkUrl: string | null;
+            sortOrder: number;
+            isActive: boolean;
+            /** @description Shown on the home page now (first 10 active) */
+            isShown: boolean;
+        };
+        AdminHeroSlideListResponseDto: {
+            data: components["schemas"]["AdminHeroSlideDto"][];
+            /** @description How many active slides the home page uses */
+            maxShown: number;
+        };
+        CreateHeroSlideBody: {
+            /** @description The person adding the image confirms commercial rights (T38) */
+            rightsConfirmed: boolean;
+            /**
+             * Format: uuid
+             * @description An image uploaded for HERO_SLIDE, or
+             */
+            uploadId?: string;
+            /** @description an https:// image address the platform may use commercially */
+            imageUrl?: string;
+            alt: string;
+            caption?: string | null;
+            credit?: string | null;
+            /** @description https:// link or a path on this site */
+            linkUrl?: string | null;
+            isActive: boolean;
+        };
+        AdminHeroSlideResponseDto: {
+            data: components["schemas"]["AdminHeroSlideDto"];
+        };
+        HeroOrderBody: {
+            ids: string[];
+        };
+        UpdateHeroSlideBody: {
+            /**
+             * Format: uuid
+             * @description An image uploaded for HERO_SLIDE, or
+             */
+            uploadId?: string;
+            /** @description an https:// image address the platform may use commercially */
+            imageUrl?: string;
+            alt: string;
+            caption?: string | null;
+            credit?: string | null;
+            /** @description https:// link or a path on this site */
+            linkUrl?: string | null;
+            isActive: boolean;
+        };
+        SeoPageDto: {
+            path: string;
+            /** @description Custom values; null = the automatic one */
+            metaTitle: string | null;
+            metaDescription: string | null;
+            intro: string | null;
+            /** @description Automatic title and description of the page, for preview */
+            autoTitle: string;
+            autoDescription: string;
+            updatedBy: string | null;
+            updatedAt: string | null;
+        };
+        SeoPageListResponseDto: {
+            data: components["schemas"]["SeoPageDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        SeoPageResponseDto: {
+            data: components["schemas"]["SeoPageDto"];
+        };
+        SeoPageBody: {
+            path: string;
+            metaTitle?: string | null;
+            metaDescription?: string | null;
+            /** @description Limited Markdown: paragraphs, ## / ### headings, lists, **bold**, *italic*, [links](/...) */
+            intro?: string | null;
+        };
+        SeoRedirectDto: {
+            /** @enum {number} */
+            statusCode: 301 | 308 | 410;
+            fromPath: string;
+            toPath: string | null;
+            hits: number;
+            createdAt: string;
+        };
+        SeoRedirectListResponseDto: {
+            data: components["schemas"]["SeoRedirectDto"][];
+            meta: components["schemas"]["PageMetaDto"];
+        };
+        SeoRedirectBody: {
+            fromPath: string;
+            /** @description Path on this site; empty for 410 */
+            toPath?: string | null;
+            /** @enum {number} */
+            statusCode: 301 | 308 | 410;
+        };
+        SeoRedirectResponseDto: {
+            data: components["schemas"]["SeoRedirectDto"];
         };
     };
     responses: never;
@@ -4656,6 +5629,856 @@ export interface operations {
                 "application/json": components["schemas"]["ResolveReportBody"];
             };
         };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminUsersController_list: {
+        parameters: {
+            query?: {
+                /** @description Name, email (account or sign-in method), phone, or user ID */
+                q?: string;
+                status?: "ACTIVE" | "LOCKED" | "DELETED";
+                role?: "ADMIN" | "MODERATOR" | "DESIGNER";
+                /** @description Only users whose wallet is frozen (chargeback) */
+                frozen?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_lock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_unlock: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_walletEntries: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWalletEntriesResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_adjust: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Mã duy nhất cho mỗi thao tác của người dùng (UUID). Gửi lại cùng mã không bị trừ tiền lần hai. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WalletAdjustBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWalletResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_unfreeze: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminWalletResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_grant: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_revoke: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                role: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminUserResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_staffList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_auditLog: {
+        parameters: {
+            query?: {
+                action?: string;
+                targetType?: string;
+                targetId?: string;
+                /** @description Actor user ID */
+                actor?: string;
+                /** @description YYYY-MM-DD, Vietnam time */
+                from?: string;
+                to?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminUsersController_auditActions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditActionsResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPricingController_fees: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFeeListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPricingController_changeFee: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeeChangeBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFeeListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPricingController_history: {
+        parameters: {
+            query: {
+                action: "POST_PUBLISH" | "POST_RENEW" | "POST_BUMP" | "POST_UPGRADE" | "LANDING_PUBLISH" | "LANDING_RENEW";
+                vipLevel?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminFeeHistoryResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPricingController_packages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPackageListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPricingController_createPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePackageBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPackageResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPricingController_updatePackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPackageResponseDto"];
+                };
+            };
+        };
+    };
+    AdminPricingController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PricePreviewBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PricePreviewResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_getDashboard: {
+        parameters: {
+            query: {
+                /** @description First day, YYYY-MM-DD (Vietnam time) */
+                from: string;
+                /** @description Last day included, YYYY-MM-DD */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_catalog: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "property-types" | "house-types" | "design-styles" | "furniture-categories";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogItemListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_createItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "property-types" | "house-types" | "design-styles" | "furniture-categories";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCatalogItemBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogItemListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_deleteItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "property-types" | "house-types" | "design-styles" | "furniture-categories";
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogItemListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_updateItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "property-types" | "house-types" | "design-styles" | "furniture-categories";
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCatalogItemBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogItemListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_reorderItems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                kind: "property-types" | "house-types" | "design-styles" | "furniture-categories";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogOrderBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogItemListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_heroSlides: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHeroSlideListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_createSlide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateHeroSlideBody"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHeroSlideResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_reorderSlides: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HeroOrderBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHeroSlideListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_updateSlide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateHeroSlideBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminHeroSlideResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_deleteSlide: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminContentController_seoPages: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoPageListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_seoPage: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoPageResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_saveSeoPage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeoPageBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoPageResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_deleteSeoPage: {
+        parameters: {
+            query: {
+                path: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminContentController_redirects: {
+        parameters: {
+            query?: {
+                q?: string;
+                page?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoRedirectListResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_saveRedirect: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeoRedirectBody"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SeoRedirectResponseDto"];
+                };
+            };
+        };
+    };
+    AdminContentController_deleteRedirect: {
+        parameters: {
+            query: {
+                fromPath: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             204: {
                 headers: {

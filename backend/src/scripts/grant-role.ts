@@ -5,12 +5,13 @@
  *   pnpm role:grant you@example.com DESIGNER      (also creates the designer profile)
  *   pnpm role:grant you@example.com DESIGNER --revoke
  *
- * The user must have signed in once. Logged in admin_audit_logs as done by the user itself
- * (there is no admin UI for roles yet; MVP: only the project owner is admin and designer, Q26).
+ * The user must have signed in once. Logged in admin_audit_logs as done by the user itself.
+ * Needed for the first administrator; after that roles are managed at /admin/nhan-vien (UC-ADMIN-07).
+ * The rules (last admin, designer profile) are the admin API's (changeRole).
  */
 import { DataSource } from 'typeorm';
 import { buildDataSourceOptions, type DatabaseEnv } from '../database/data-source-options.js';
-import { ensureDesignerProfile } from '../modules/designs/designers.service.js';
+import { changeRole } from '../modules/admin/role-changes.js';
 import { ROLES, type Role } from '../modules/users/roles.service.js';
 
 try {
@@ -41,19 +42,10 @@ try {
     process.exitCode = 1;
   } else {
     const userId = users[0].id;
-    await ds.transaction(async (em) => {
-      if (revoke) {
-        await em.query('DELETE FROM user_roles WHERE user_id = $1 AND role = $2', [userId, role]);
-      } else {
-        await em.query('INSERT INTO user_roles (user_id, role) VALUES ($1, $2) ON CONFLICT DO NOTHING', [userId, role]);
-        if (role === 'DESIGNER') await ensureDesignerProfile(em, userId);
-      }
-      await em.query(
-        `INSERT INTO admin_audit_logs (actor_user_id, action, target_type, target_id, reason) VALUES ($1, $2, 'USER', $3, 'pnpm role:grant')`,
-        [userId, `${revoke ? 'ROLE_REVOKE' : 'ROLE_GRANT'}_${role}`, userId],
-      );
-    });
-    console.log(`${revoke ? 'Revoked' : 'Granted'} ${role} ${revoke ? 'from' : 'to'} ${email}`);
+    const changed = await ds.transaction((em) =>
+      changeRole(em, { actorId: userId, userId, role: role as Role, revoke, reason: 'pnpm role:grant', fromCli: true }),
+    );
+    console.log(changed ? `${revoke ? 'Revoked' : 'Granted'} ${role} ${revoke ? 'from' : 'to'} ${email}` : 'Nothing to change.');
   }
 } finally {
   await ds.destroy();

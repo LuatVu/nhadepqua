@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { bff } from "@/lib/api/bff";
+import { isStaff } from "@/lib/auth/staff";
 import { signOut } from "./sign-out";
 import { useSignedInUser } from "./use-signed-in-user";
 
@@ -19,7 +20,7 @@ const ITEMS = [
 /** Shown by role; the API decides the roles and checks them again on every call. */
 const ROLE_ITEMS = [
   { role: "DESIGNER", href: "/thiet-ke", label: "Mẫu nhà của tôi", icon: DraftingCompass },
-  { role: "ADMIN", href: "/admin", label: "Quản trị", icon: ShieldCheck },
+  { role: "STAFF", href: "/admin", label: "Quản trị", icon: ShieldCheck },
 ] as const;
 
 /** Header account area: "Đăng nhập" when signed out, a menu with the user's name otherwise. */
@@ -38,7 +39,9 @@ export function UserMenu() {
   };
   const items = [
     ...ITEMS,
-    ...ROLE_ITEMS.filter((item) => roles?.user === name && roles.roles.includes(item.role)),
+    ...ROLE_ITEMS.filter(
+      (item) => roles?.user === name && (item.role === "STAFF" ? isStaff(roles.roles) : roles.roles.includes(item.role)),
+    ),
   ];
   const close = () => {
     if (menu.current) menu.current.open = false;

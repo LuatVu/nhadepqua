@@ -36,7 +36,7 @@ export class AffiliateController {
   @Get('furniture-products')
   @ApiBearerAuth()
   @UseGuards(RolesGuard)
-  @Roles('DESIGNER', 'ADMIN')
+  @Roles('DESIGNER', 'ADMIN', 'MODERATOR')
   @ApiOperation({ summary: 'Tìm sản phẩm nội thất đang bán để gắn điểm lên ảnh render (nhà thiết kế)' })
   search(@Query() query: ProductSearchQuery): Promise<ProductListResponseDto> {
     return this.products.search(query);

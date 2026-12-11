@@ -343,7 +343,7 @@ export class MyPostsService {
 
   private validatePlace(body: PostBody, snapshot: CatalogSnapshot): void {
     const fields: { field: string; message: string }[] = [];
-    if (!snapshot.propertyTypeByCode.has(body.propertyType)) {
+    if (!snapshot.propertyTypes.some((t) => t.code === body.propertyType)) {
       fields.push({ field: 'propertyType', message: 'Loại nhà đất không hợp lệ.' });
     }
     if (!snapshot.provinceByCode.has(body.provinceCode)) {

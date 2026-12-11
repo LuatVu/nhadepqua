@@ -11,5 +11,6 @@ import { SeoService } from './seo.service.js';
   imports: [TypeOrmModule.forFeature([SeoRedirectEntity]), CatalogModule, PostsModule, DesignsModule],
   controllers: [SeoController],
   providers: [SeoService],
+  exports: [SeoService],
 })
 export class SeoModule {}

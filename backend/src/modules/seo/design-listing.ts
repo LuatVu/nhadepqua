@@ -26,8 +26,9 @@ export function buildDesignListingLookup(catalog: CatalogSnapshot): Map<string, 
     lookup.set(slug, key);
   };
   add({ houseType: null, style: null });
-  for (const type of catalog.designHouseTypes) add({ houseType: type.code, style: null });
-  for (const style of catalog.designStyles) add({ houseType: null, style: style.code });
+  // Turned-off entries keep their pages (UC-ADMIN-08).
+  for (const code of catalog.designHouseTypeByCode.keys()) add({ houseType: code, style: null });
+  for (const code of catalog.designStyleByCode.keys()) add({ houseType: null, style: code });
   return lookup;
 }
 

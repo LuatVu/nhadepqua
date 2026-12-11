@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { Pagination } from "@/components/pagination";
+import { LimitedMarkdown } from "@/lib/markdown/limited-markdown";
 import { PostGrid } from "@/components/post-card";
 import type { Schemas } from "@/lib/api/client";
 import { getPropertyTypes, getProvinces, getWardCounts, getWards, searchPosts } from "@/lib/api/public";
@@ -123,6 +124,12 @@ export async function ListingView({
           hrefFor={(page) => `${path}${listingQuery({ ...keep, page })}`}
         />
       </div>
+
+      {listing.intro && params.page === 1 ? (
+        <section aria-label="Giới thiệu" className="mt-10 rounded-md border border-border bg-surface p-6">
+          <LimitedMarkdown source={listing.intro} />
+        </section>
+      ) : null}
 
       <nav aria-label="Khu vực và loại nhà đất liên quan" className="mt-12 grid gap-8 md:grid-cols-2">
         <section>

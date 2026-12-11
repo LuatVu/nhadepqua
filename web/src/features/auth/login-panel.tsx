@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import type { AuthProviders } from "@/lib/api/public";
+import { afterSignIn } from "@/lib/auth/staff";
 import { hardNavigate } from "./hard-navigate";
 import { SocialButtons, type SocialCredential } from "./social-buttons";
 import { notifySessionChanged } from "./use-signed-in-user";
 
 type ErrorBody = { error?: { code?: string; message?: string } };
+type SignedIn = { data?: { user?: { roles?: string[] } } };
 
 /** Sign-in choices (UC-AUTH-01..03). An email already used by another account is never merged silently. */
 export function LoginPanel({ providers, next }: { providers: AuthProviders; next: string }) {
@@ -30,8 +32,9 @@ export function LoginPanel({ providers, next }: { providers: AuthProviders; next
         });
         return;
       }
+      const payload = (await response.json().catch(() => ({}))) as SignedIn;
       notifySessionChanged();
-      hardNavigate(next);
+      hardNavigate(afterSignIn(next, payload.data?.user?.roles ?? []));
     } catch {
       setError({ message: "Không kết nối được, vui lòng thử lại.", linkRequired: false });
     } finally {
